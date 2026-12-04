@@ -1,0 +1,9 @@
+import FA3.prepare_varlen_num_blocks_kernel.be785c1fa1.Internal.Structural.Structural
+import FA3.prepare_varlen_num_blocks_kernel.be785c1fa1.Internal.Concrete.Concrete
+import FA3.prepare_varlen_num_blocks_kernel.be785c1fa1.Internal.Functional.FinalValues
+
+namespace FA3.prepare_varlen_num_blocks_kernel.be785c1fa1.Functional
+abbrev memory_safety := @FA_3.prepare_varlen_num_blocks_kernel.be785c1fa1.Structural.all_structural_under_present
+abbrev operational_frame := @FA_3.prepare_varlen_num_blocks_kernel.be785c1fa1.Concrete.sgrid_frame_and_footprint
+abbrev value_equivalence := @FA_3.prepare_varlen_num_blocks_kernel.be785c1fa1.Functional.final_values
+end FA3.prepare_varlen_num_blocks_kernel.be785c1fa1.Functional

@@ -1,0 +1,351 @@
+import FA3.FlashAttnFwdCombine.sm90_8fccbc4242.Internal.Structural.Summary
+import FA3.FlashAttnFwdCombine.GroupB
+
+/-! Standalone, release-clean (`ProofCore`-only, zero `Check`, zero SMT, zero `sorryAx`,
+zero `native_decide`) Structural proof for `FlashAttnFwdCombine`
+(`8fccbc4242`, `kBlockM=16`, `kBlockK=64`, `kLogMaxSplits=8`, `Varlen=0`, `Element=half_t`, `sm90`). -/
+
+set_option linter.unusedSectionVars false
+set_option linter.unusedSimpArgs false
+set_option linter.unusedVariables false
+set_option linter.unreachableTactic false
+set_option linter.unusedTactic false
+set_option maxRecDepth 200000
+set_option maxHeartbeats 8000000
+
+open PtxSem.Semantics PtxSem.Symbolic Spec Spec.Lowering Spec.Numerics Frontend
+open PtxSem.Symbolic.Reconstruct.Summary PtxSem.Symbolic.Reconstruct.StructuralCert
+open PtxSem.Symbolic.Reconstruct.StructuralReplay
+open FA_3.FlashAttnFwdCombine.Common FA_3.FlashAttnFwdCombine.NonVarlen FA_3.FlashAttnFwdCombine.GroupA FA_3.FlashAttnFwdCombine.GroupB
+open _ZN7cutlass13device_kernelIN5flash19FlashAttnFwdCombineIN4cute5tupleIJNS3_1CILi16EEENS5_ILi64EEEEEELi8ELi256ELi1ELb0ELb0ENS_6half_tEfNS_4arch4Sm90EEEEEvNT_6ParamsE
+open CUDA.flash_attention_3.src.hopper.flash_fwd_combine_kernel
+  (FlashAttnFwdCombine_spec FlashAttnFwdCombine_In FlashAttnFwdCombine_State)
+
+namespace FA_3.FlashAttnFwdCombine.«8fccbc4242».Structural
+
+section StructuralProofs
+
+variable {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+  [FloorRing 𝕜] [Spec.Transcendental 𝕜]
+
+private def cfg : NonVarlenCfg params binding where
+  pName := "_ZN7cutlass13device_kernelIN5flash19FlashAttnFwdCombineIN4cute5tupleIJNS3_1CILi16EEENS5_ILi64EEEEEELi8ELi256ELi1ELb0ELb0ENS_6half_tEfNS_4arch4Sm90EEEEEvNT_6ParamsE_param_0"
+  kBlockM := 16
+  kBlockK := 64
+  kMaxSplits := 256
+  oFmt := .fp16
+  hkBlockM := by decide
+  hkBlockK := by decide
+  hparams := rfl
+  hVarlen := rfl
+  hBM := rfl
+  hBK := rfl
+  hMaxSplits := rfl
+  hElemsLoad := rfl
+  hMaxThr := rfl
+  hGridX := rfl
+  hGridY := rfl
+  hGridZ := rfl
+  hBlkX := rfl
+  hBlkY := rfl
+  hBlkZ := rfl
+  hp_b := rfl
+  hp_ptrOP := rfl
+  hp_sOP1 := rfl
+  hp_stOP0 := rfl
+  hp_stOP1 := rfl
+  hp_stOP2 := rfl
+  hp_stOP3 := rfl
+  hp_stOP4 := rfl
+  hp_ptrLP := rfl
+  hp_sLP0 := rfl
+  hp_sLP1 := rfl
+  hp_sLP2 := rfl
+  hp_stLP0 := rfl
+  hp_stLP1 := rfl
+  hp_stLP2 := rfl
+  hp_stLP3 := rfl
+  hp_ptrO := rfl
+  hp_stO0 := rfl
+  hp_stO1 := rfl
+  hp_stO2 := rfl
+  hp_stO3 := rfl
+  hp_ptrLSE := rfl
+  hp_stLSE0 := rfl
+  hp_stLSE1 := rfl
+  hp_stLSE2 := rfl
+  hp_fdDiv := rfl
+  hp_fdMul := rfl
+  hp_fdShr := rfl
+  hp_cu := rfl
+  hp_seqused := rfl
+  hp_nsPtr := rfl
+  hp_vbPtr := rfl
+  hp_sem := rfl
+  hp_nsPtr_none := fun k => by
+    rw [expr_get_var_toString, String.append_assoc]
+    exact list_lookup_append_none "params.num_splits_dynamic_ptr[" _ _ rfl
+  hp_vbPtr_none := fun k => by
+    rw [expr_get_var_toString, String.append_assoc]
+    exact list_lookup_append_none "params.varlen_batch_idx_ptr[" _ _ rfl
+
+def SafeNonVarlen (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes) (rv : RunVal 𝕜) : Prop :=
+  SafeNonVarlenRV 16 params binding L M₀ sz.B sz.H sz.Dv sz.seqlen_q sz.numSplits rv
+
+private def sp : List (ℕ × Width) :=
+  [(0, Width.w32), (224, Width.w64), (88, Width.w32), (80, Width.w32), (216, Width.w64), (84, Width.w32),
+   (72, Width.w64), (104, Width.w64), (176, Width.w32), (112, Width.w64), (96, Width.w64), (20, Width.w32),
+   (8, Width.w64), (64, Width.w64), (56, Width.w64), (40, Width.w64), (48, Width.w64), (152, Width.w64),
+   (160, Width.w64), (168, Width.w64), (120, Width.w64), (128, Width.w64), (136, Width.w64), (144, Width.w64),
+   (180, Width.w32), (184, Width.w32)]
+
+private theorem hsp : summary.params = sp := rfl
+
+private theorem summary_reqParams :
+    ∀ p ∈ reqParamsNV, p ∈ summary.params ∧ summary.isIntParam p.1 p.2 = true := by
+  simp only [StructuralSummary.isIntParam, hsp]; decide
+
+private theorem launch_pre_facts {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes}
+    {s_st : FlashAttnFwdCombine_State 𝕜 sz.B sz.H sz.Dv sz.seqlen_q}
+    {i_in : FlashAttnFwdCombine_In 𝕜 sz.B sz.H sz.Dv sz.seqlen_q sz.numSplits}
+    (hL : summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L) (hM : MemIntFits M₀)
+    (hpre : (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s_st i_in M₀) :
+    PreFactsNV 16 64 256 L M₀ sz.B sz.H sz.Dv sz.seqlen_q sz.numSplits :=
+  launch_pre_facts_nv cfg hL hM summary_reqParams hpre
+
+private theorem hc : GbCutFacts summary where
+  hntid := rfl
+  hcf2 := .tail _ (.tail _ (.head _))
+  hcf4 := .tail _ (.tail _ (.tail _ (.tail _ (.head _))))
+  hcf7 := .tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))
+  hcf10 := .tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))))))
+  hcf11 := .tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))))
+  hcf12 := .tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))))))))
+
+theorem launch_fits_of_cuda {L : Launch 𝕜}
+    (hL : CudaLaunchFits (memSpec (𝕜 := 𝕜)) L) :
+    summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L :=
+  launch_fits_of_cuda_nv cfg rfl (by rw [hsp]; decide) hL
+
+theorem view_forms : (memSpec (𝕜 := 𝕜)).HasViewForms :=
+  view_forms_combine (fun sz : Sizes => sz.B) (fun sz => sz.H) (fun sz => sz.Dv)
+    (fun sz => sz.seqlen_q) (fun sz => sz.numSplits) _
+
+theorem writes_land :
+    ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes)
+      (s_st : FlashAttnFwdCombine_State 𝕜 sz.B sz.H sz.Dv sz.seqlen_q)
+      (i_in : FlashAttnFwdCombine_In 𝕜 sz.B sz.H sz.Dv sz.seqlen_q sz.numSplits) (rv : RunVal 𝕜),
+      summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ → (memSpec (𝕜 := 𝕜)).Specialized L →
+      (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s_st i_in M₀ →
+      summary.CutValSatisfiesRV L M₀ rv →
+      ∀ w ∈ summary.writes, summary.WriteEventLandsRV (memSpec (𝕜 := 𝕜)) L M₀ sz s_st i_in rv w := by
+  intro L M₀ sz s_st i_in rv hL hM _ hpre hcuts w hw
+  let F := launch_pre_facts hL hM hpre
+  change w ∈ summary.writes at hw; dsimp only [summary] at hw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+  rcases hw with rfl | rfl | rfl
+  · exact gb_lse_write_lands cfg rfl rfl rfl hc F hcuts rfl rfl rfl rfl rfl rfl
+  · exact gb_o_write_lands_k cfg rfl rfl rfl hc F hcuts 0 2 1 (by decide) (by decide) (Or.inl ⟨rfl, rfl, rfl, rfl⟩) rfl rfl rfl rfl rfl rfl
+  · exact gb_o_write_lands_k cfg rfl rfl rfl hc F hcuts 2 2 1 (by decide) (by decide) (Or.inl ⟨rfl, rfl, rfl, rfl⟩) rfl rfl rfl rfl rfl rfl
+
+theorem read_events_land :
+    ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes)
+      (s_st : FlashAttnFwdCombine_State 𝕜 sz.B sz.H sz.Dv sz.seqlen_q)
+      (i_in : FlashAttnFwdCombine_In 𝕜 sz.B sz.H sz.Dv sz.seqlen_q sz.numSplits) (rv : RunVal 𝕜),
+      summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ → (memSpec (𝕜 := 𝕜)).Specialized L →
+      (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s_st i_in M₀ →
+      summary.CutValSatisfiesRV L M₀ rv →
+      ∀ r ∈ summary.reads, summary.ReadEventLandsRV (memSpec (𝕜 := 𝕜)) L M₀ sz s_st i_in rv r := by
+  intro L M₀ sz s_st i_in rv hL hM _ hpre hcuts r hr
+  let F := launch_pre_facts hL hM hpre
+  change r ∈ summary.reads at hr; dsimp only [summary] at hr
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · trivial
+  · trivial
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 0 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 16 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 32 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 48 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 64 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 80 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 96 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 112 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 128 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 144 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 160 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 176 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 192 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 208 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 224 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_lse_read_lands_k cfg rfl rfl rfl hc F hcuts 240 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_oaccum_unroll_lands cfg rfl rfl rfl hc F hcuts 0 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_oaccum_unroll_lands cfg rfl rfl rfl hc F hcuts 1 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_oaccum_unroll_lands cfg rfl rfl rfl hc F hcuts 2 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_oaccum_main_loop_lands cfg rfl rfl rfl hc F hcuts 0 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_oaccum_main_loop_lands cfg rfl rfl rfl hc F hcuts 1 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_oaccum_main_loop_lands cfg rfl rfl rfl hc F hcuts 2 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_oaccum_main_loop_lands cfg rfl rfl rfl hc F hcuts 3 (by decide) rfl rfl rfl rfl rfl
+  · exact gb_oaccum_rem_loop_lands cfg rfl rfl rfl hc F hcuts rfl rfl rfl rfl rfl
+
+theorem cuts_hold_under_safe :
+    ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes)
+      (s_st : FlashAttnFwdCombine_State 𝕜 sz.B sz.H sz.Dv sz.seqlen_q)
+      (i_in : FlashAttnFwdCombine_In 𝕜 sz.B sz.H sz.Dv sz.seqlen_q sz.numSplits) (rv : RunVal 𝕜),
+      SafeNonVarlen L M₀ sz rv →
+      summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ → (memSpec (𝕜 := 𝕜)).Specialized L →
+      (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s_st i_in M₀ →
+      summary.CutValSatisfiesRV L M₀ rv →
+      ∀ cl ∈ summary.cutLines, summary.CutLineHoldsAtRV L M₀ rv cl := by
+  intro L M₀ sz s_st i_in rv hSafe hL hM _ hpre hcuts cl hcl
+  let F := launch_pre_facts hL hM hpre
+  change cl ∈ summary.cutLines at hcl; dsimp only [summary] at hcl
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hcl
+  rcases hcl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact gb_cuts_hold_site28 hc F rfl rfl rfl rfl rfl
+  · exact gb_cuts_hold_site46 hc F rfl rfl rfl rfl rfl
+  · intro _ _ _ _ _ _ _; exact ⟨fun h => by simp [isValueCutCall, t96] at h, fun _ h => by simp at h⟩
+  · intro _ _ _ _ _ _ _; exact ⟨fun h => by simp [isValueCutCall, t99] at h, fun _ h => by simp at h⟩
+  · intro _ _ _ _ _ _ _; exact ⟨fun h => by simp [isValueCutCall, t49] at h, fun _ h => by simp at h⟩
+  · intro _ _ _ _ _ _ _; exact ⟨fun h => by simp [isValueCutCall, t58] at h, fun _ h => by simp at h⟩
+  · exact gb_cuts_hold_site500 (raw500 := t19390) (tMod16 := t17) cfg rfl rfl rfl hc F hSafe hcuts rfl rfl rfl rfl rfl rfl rfl (fun _ _ _ ctx => by have := ctx.ht_lt; slse16_eval_mvi ctx)
+  · exact gb_cuts_hold_site638 (raw500 := t19390) hc F hSafe hcuts
+      (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))) (by decide) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+  · intro _ _ _ _ _ _ _; exact ⟨fun h => by simp [isValueCutCall, t49] at h, fun _ h => by simp at h⟩
+  · intro _ _ _ _ _ _ _; exact ⟨fun h => by simp [isValueCutCall, t58] at h, fun _ h => by simp at h⟩
+  · exact gb_cuts_hold_site675 hc F hcuts rfl rfl rfl rfl rfl rfl
+  · exact gb_cuts_hold_site676 hc F hcuts rfl rfl rfl rfl rfl rfl
+  · exact gb_cuts_hold_site687 hc F hSafe hcuts
+      (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))) (by decide) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
+
+private theorem noPadding_writes :
+    ∀ w ∈ summary.writes, ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes)
+      (s_st : FlashAttnFwdCombine_State 𝕜 sz.B sz.H sz.Dv sz.seqlen_q)
+      (i_in : FlashAttnFwdCombine_In 𝕜 sz.B sz.H sz.Dv sz.seqlen_q sz.numSplits) (rv : RunVal 𝕜),
+      SafeNonVarlen L M₀ sz rv → summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ →
+      (memSpec (𝕜 := 𝕜)).Specialized L →
+      (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s_st i_in M₀ →
+      summary.CutValSatisfiesRV L M₀ rv →
+      ∀ layout, ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout → ∀ o, layout.outputs[w.elem.view]? = some o →
+      ∀ (cid : Dim3) (t iter : Nat), InGrid L summary.ntid cid t →
+      LoopSummary.InIterationRV rv w.loop (threadEnv L cid t) M₀ iter →
+      HoldsInRV rv (LoopSummary.envAt w.loop (threadEnv L cid t) iter) M₀ w.guard →
+      ∀ idx, w.elem.indicesAtRV rv (LoopSummary.envAt w.loop (threadEnv L cid t) iter) M₀ = some idx →
+      ∃ k < w.span, o.shape.InShape (bumpLast idx k) := by
+  intro w hw L M₀ sz s_st i_in rv _ hL hM _ hpre hcuts layout hlay o ho cid t iter hg hit hgd idx hidx
+  dsimp only [MemSpec.of, memSpec] at layout hlay o ho
+  let F := launch_pre_facts hL hM hpre
+  change w ∈ summary.writes at hw; dsimp only [summary] at hw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+  rcases hw with rfl | rfl | rfl
+  · exact gb_noPadding_lse cfg rfl rfl rfl hc F hcuts hlay ho rfl rfl rfl rfl hg hit hgd hidx
+  · exact gb_noPadding_o cfg rfl rfl rfl hc F hcuts 0 (by decide) (oW := .w16) rfl hlay ho rfl (by decide) rfl rfl hg hit hgd hidx
+  · exact gb_noPadding_o cfg rfl rfl rfl hc F hcuts 2 (by decide) (oW := .w16) rfl hlay ho rfl (by decide) rfl rfl hg hit hgd hidx
+
+theorem output_places :
+    ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (M₁ : CellFnMem 𝕜) (sz : Sizes)
+      (s_st : FlashAttnFwdCombine_State 𝕜 sz.B sz.H sz.Dv sz.seqlen_q)
+      (i_in : FlashAttnFwdCombine_In 𝕜 sz.B sz.H sz.Dv sz.seqlen_q sz.numSplits) (rv : RunVal 𝕜),
+      SafeNonVarlen L M₀ sz rv →
+      summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ → (memSpec (𝕜 := 𝕜)).Specialized L →
+      (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s_st i_in M₀ →
+      summary.CutValSatisfiesRV L M₀ rv → summary.WritesPlacedRV (memSpec (𝕜 := 𝕜)) L M₀ sz s_st i_in rv →
+      CellsReadInMemory ((memSpec (𝕜 := 𝕜)).spec sz) params binding L M₀ → summary.PreservesUnwrittenRV L M₀ M₁ rv →
+      ∀ layout, ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout → ∀ view ∈ layout.outputs, ∀ f_layout, view.f_layout = some f_layout →
+        ∀ idx : view.shape.Index,
+          eval binding params L M₁ (view.var[idx] + f_layout[idx]) =
+            eval binding params L M₀ (view.var[idx] + f_layout[idx]) :=
+  summary.outputPlacesRV_of_noPadding (memSpec (𝕜 := 𝕜)) noPadding_writes
+
+theorem one_writer :
+    ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes)
+      (s_st : FlashAttnFwdCombine_State 𝕜 sz.B sz.H sz.Dv sz.seqlen_q)
+      (i_in : FlashAttnFwdCombine_In 𝕜 sz.B sz.H sz.Dv sz.seqlen_q sz.numSplits) (rv : RunVal 𝕜),
+      SafeNonVarlen L M₀ sz rv →
+      summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ → (memSpec (𝕜 := 𝕜)).Specialized L →
+      (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s_st i_in M₀ →
+      summary.CutValSatisfiesRV L M₀ rv → summary.WritesPlacedRV (memSpec (𝕜 := 𝕜)) L M₀ sz s_st i_in rv →
+      ∀ w₁ ∈ summary.writes, summary.OneWriterWithRV (memSpec (𝕜 := 𝕜)) L M₀ sz s_st i_in rv w₁ := by
+  refine summary.oneWriterRV_of_aligned_noPadding (memSpec (𝕜 := 𝕜)) (fun _ => ⟨_, rfl⟩) noPadding_writes ?_
+  intro w₁ hw₁ w₂ hw₂ hv
+  change w₁ ∈ summary.writes at hw₁; change w₂ ∈ summary.writes at hw₂
+  dsimp only [summary] at hw₁ hw₂; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw₁ hw₂
+  rcases hw₁ with rfl | rfl | rfl <;> rcases hw₂ with rfl | rfl | rfl <;>
+    simp_all only [reduceCtorEq, Nat.one_ne_zero, Nat.zero_ne_one]
+  · refine ⟨trivial, trivial, fun L M₀ sz s_st i_in rv _ _ _ _ _ _ cid t iter idx _ _ _ hidx => ⟨?_, one_dvd _⟩⟩
+    simp only [ViewElem.indicesAtRV, List.mapM, List.mapM.loop] at hidx
+    cases hidx_eq : idx with
+    | nil => subst hidx_eq; simp [Option.bind_eq_some_iff] at hidx
+    | cons _ _ => exact List.cons_ne_nil _ _
+  · refine ⟨trivial, trivial, fun L M₀ sz s_st i_in rv _ hL hM _ hpre hcuts cid t iter idx hg hit hgd hidx =>
+      gb_oneWriter_o_aligned (w := summary.writes.tail.head!) hc (launch_pre_facts hL hM hpre) hcuts 0 rfl (by decide) rfl rfl rfl rfl hg hit hgd hidx⟩
+  · refine ⟨trivial, trivial, fun L M₀ sz s_st i_in rv _ hL hM _ hpre hcuts cid t iter idx hg hit hgd hidx =>
+      gb_oneWriter_o_aligned (w := summary.writes.tail.head!) hc (launch_pre_facts hL hM hpre) hcuts 0 rfl (by decide) rfl rfl rfl rfl hg hit hgd hidx⟩
+  · refine ⟨trivial, trivial, fun L M₀ sz s_st i_in rv _ hL hM _ hpre hcuts cid t iter idx hg hit hgd hidx =>
+      gb_oneWriter_o_aligned (w := summary.writes.tail.tail.head!) hc (launch_pre_facts hL hM hpre) hcuts 2 rfl (by decide) rfl rfl rfl rfl hg hit hgd hidx⟩
+  · refine ⟨trivial, trivial, fun L M₀ sz s_st i_in rv _ hL hM _ hpre hcuts cid t iter idx hg hit hgd hidx =>
+      gb_oneWriter_o_aligned (w := summary.writes.tail.tail.head!) hc (launch_pre_facts hL hM hpre) hcuts 2 rfl (by decide) rfl rfl rfl rfl hg hit hgd hidx⟩
+
+theorem elements_written_of_multi_split :
+    ∀ k : Nat, summary.isAtomicAccumView k = false →
+      ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes)
+        (s_st : FlashAttnFwdCombine_State 𝕜 sz.B sz.H sz.Dv sz.seqlen_q)
+        (i_in : FlashAttnFwdCombine_In 𝕜 sz.B sz.H sz.Dv sz.seqlen_q sz.numSplits) (rv : RunVal 𝕜),
+        SafeNonVarlen L M₀ sz rv →
+        summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ → (memSpec (𝕜 := 𝕜)).Specialized L →
+        (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s_st i_in M₀ →
+        summary.CutValSatisfiesRV L M₀ rv →
+        ∀ layout, ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout → ∀ view, layout.outputs[k]? = some view →
+          ∀ idx : view.shape.Index, ∃ w ∈ summary.writes, w.elem.view = k ∧ ∃ cid t iter,
+            w.writerAtRV L M₀ rv idx.toInts = some (cid, t, iter) ∧ InGrid L summary.ntid cid t ∧
+            LoopSummary.InIterationRV rv w.loop (threadEnv L cid t) M₀ iter ∧
+            HoldsInRV rv (LoopSummary.envAt w.loop (threadEnv L cid t) iter) M₀ w.guard ∧
+            runPos idx.toInts w.span < w.span ∧
+            (w.elem.indicesAtRV rv (LoopSummary.envAt w.loop (threadEnv L cid t) iter) M₀).map
+              (bumpLast · (runPos idx.toInts w.span)) = some idx.toInts := by
+  intro k _ L M₀ sz s_st i_in rv hSafe hL hM _ hpre hcuts layout hlay view hview idx
+  let F := launch_pre_facts hL hM hpre
+  dsimp only [MemSpec.of, memSpec, FlashAttnFwdCombine_spec] at hlay
+  injection hlay with hlay; subst hlay
+  match k with
+  | 0 =>
+    simp only [List.getElem?_cons_zero, Option.some.injEq] at hview; cases hview
+    rcases idx with ⟨b, i_f, h_f, d_f, ⟨⟩⟩
+    by_cases h2 : (d_f : ℕ) % 4 < 2
+    · exact gb_elements_written_o_k hc F hSafe hcuts 0 2 (by decide)
+        b i_f h_f d_f (by omega) (.tail _ (.head _)) rfl rfl rfl rfl
+        (ga_writerAtRV_o_f16 cfg (Or.inl ⟨rfl, rfl⟩) F b i_f h_f d_f rfl rfl rfl rfl rfl)
+    · exact gb_elements_written_o_k hc F hSafe hcuts 2 2 (by decide)
+        b i_f h_f d_f (by omega) (.tail _ (.tail _ (.head _))) rfl rfl rfl rfl
+        (gb_writerAtRV_o_f16_d2 F b i_f h_f d_f (by omega) rfl rfl rfl rfl rfl)
+  | 1 =>
+    simp only [List.getElem?_cons_succ, List.getElem?_cons_zero, Option.some.injEq] at hview; cases hview
+    rcases idx with ⟨b, h_f, i_f, ⟨⟩⟩
+    exact gb_elements_written_lse hc F hSafe hcuts
+      (.head _) rfl rfl rfl rfl rfl rfl rfl rfl b h_f i_f
+  | _ + 2 => simp only [List.getElem?_cons_succ, List.getElem?_nil] at hview; cases hview
+
+theorem all_structural_under_safe :
+    summary.RunValAllStructuralUnder (memSpec (𝕜 := 𝕜)) (SafeNonVarlen (𝕜 := 𝕜)) where
+  view_forms := view_forms
+  output_places := output_places
+  cuts_hold := cuts_hold_under_safe
+  writes_land := fun L M₀ sz s i rv _ => writes_land L M₀ sz s i rv
+  read_events_land := fun L M₀ sz s i rv _ => read_events_land L M₀ sz s i rv
+  one_writer := one_writer
+  elements_written := elements_written_of_multi_split
+
+end StructuralProofs
+
+#print axioms launch_fits_of_cuda
+#print axioms view_forms
+#print axioms writes_land
+#print axioms read_events_land
+#print axioms cuts_hold_under_safe
+#print axioms output_places
+#print axioms one_writer
+#print axioms elements_written_of_multi_split
+#print axioms all_structural_under_safe
+
+end FA_3.FlashAttnFwdCombine.«8fccbc4242».Structural

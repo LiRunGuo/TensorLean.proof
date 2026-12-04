@@ -1,0 +1,7 @@
+import DeepGEMM.transpose_fp32.sm100_ef090e4942.Internal.Structural.Structural
+import DeepGEMM.transpose_fp32.sm100_ef090e4942.Internal.Concrete.Concrete
+
+namespace DeepGEMM.transpose_fp32.sm100_ef090e4942.Functional
+abbrev memory_safety := @DeepGEMM.transpose_fp32.sm100_ef090e4942.Structural.not_vector_aligned_issue518
+abbrev operational_frame := @DeepGEMM.transpose_fp32.sm100_ef090e4942.Concrete.sgrid_frame_and_footprint
+end DeepGEMM.transpose_fp32.sm100_ef090e4942.Functional

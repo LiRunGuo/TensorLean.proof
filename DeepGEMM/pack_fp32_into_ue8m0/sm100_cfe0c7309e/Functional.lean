@@ -1,0 +1,7 @@
+import DeepGEMM.pack_fp32_into_ue8m0.sm100_cfe0c7309e.Internal.Structural.Structural
+import DeepGEMM.pack_fp32_into_ue8m0.sm100_cfe0c7309e.Internal.Concrete.Concrete
+
+namespace DeepGEMM.pack_fp32_into_ue8m0.sm100_cfe0c7309e.Functional
+abbrev memory_safety := @DeepGEMM.pack_fp32_into_ue8m0.sm100_cfe0c7309e.Structural.not_vector_aligned_issue518
+abbrev operational_frame := @DeepGEMM.pack_fp32_into_ue8m0.sm100_cfe0c7309e.Concrete.sgrid_frame_and_footprint
+end DeepGEMM.pack_fp32_into_ue8m0.sm100_cfe0c7309e.Functional

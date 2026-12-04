@@ -1,0 +1,5 @@
+import FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm100_c537daee20.Internal.DRF.Certificate
+
+namespace FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm100_c537daee20.DataRaceFree
+abbrev main := @FA_2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm100_c537daee20.DRF.shared_drf
+end FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm100_c537daee20.DataRaceFree

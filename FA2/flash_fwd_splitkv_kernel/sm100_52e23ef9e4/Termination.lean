@@ -1,0 +1,5 @@
+import FA2.flash_fwd_splitkv_kernel.sm100_52e23ef9e4.Internal.DLF.Certificate
+
+namespace FA2.flash_fwd_splitkv_kernel.sm100_52e23ef9e4.Termination
+abbrev main := @FA_2.flash_fwd_splitkv_kernel.sm100_52e23ef9e4.DLF.dlf_all_ctas
+end FA2.flash_fwd_splitkv_kernel.sm100_52e23ef9e4.Termination

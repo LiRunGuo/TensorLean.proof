@@ -1,0 +1,8 @@
+import FA4.CuSeqlensToBlocksKernel.sm90_74e49652dd.Internal.Structural.Structural
+import FA4.CuSeqlensToBlocksKernel.sm90_74e49652dd.Internal.Concrete.Concrete
+import FA4.CuSeqlensToBlocksKernel.sm90_74e49652dd.Internal.Functional.Functional
+
+namespace FA4.CuSeqlensToBlocksKernel.sm90_74e49652dd.Functional
+abbrev memory_safety := @FA_4.kernel_cutlass_kernel_flash_attncutecu_blocks_ke.«74e49652dd».Structural.all_structural
+abbrev operational_frame := @FA_4.kernel_cutlass_kernel_flash_attncutecu_blocks_ke.«74e49652dd».Concrete.sgrid_frame_and_footprint
+end FA4.CuSeqlensToBlocksKernel.sm90_74e49652dd.Functional

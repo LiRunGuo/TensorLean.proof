@@ -1,0 +1,5 @@
+import FA4.BlockSparsityKernel.sm100_7d3c6e5946.Internal.DLF.Certificate
+
+namespace FA4.BlockSparsityKernel.sm100_7d3c6e5946.Termination
+abbrev main := @FA_4.kernel_cutlass_kernel_flash_attncutecompute_bloc.sm100_7d3c6e5946.DLF.dlf_all_ctas
+end FA4.BlockSparsityKernel.sm100_7d3c6e5946.Termination

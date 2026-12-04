@@ -1,0 +1,8 @@
+import FA4.BlockSparsityKernel.b713d886ea.DataRaceFree
+import FA4.BlockSparsityKernel.b713d886ea.Termination
+import FA4.BlockSparsityKernel.b713d886ea.Functional
+
+#check @FA_4.kernel_cutlass_kernel_flash_attncutecompute_bloc.b713d886ea.DRF.global_one_writer
+#check @FA_4.kernel_cutlass_kernel_flash_attncutecompute_bloc.b713d886ea.DLF.dlf_all_ctas
+#check @FA_4.kernel_cutlass_kernel_flash_attncutecompute_bloc.b713d886ea.Structural.all_structural
+#check @FA_4.kernel_cutlass_kernel_flash_attncutecompute_bloc.b713d886ea.Concrete.sgrid_frame_and_footprint

@@ -1,0 +1,8 @@
+import FA4.FlashAttentionForwardCombine.d99da0a181.Internal.Structural.Structural
+import FA4.FlashAttentionForwardCombine.d99da0a181.Internal.Concrete.Concrete
+import FA4.FlashAttentionForwardCombine.d99da0a181.Internal.Functional.Functional
+
+namespace FA4.FlashAttentionForwardCombine.d99da0a181.Functional
+abbrev memory_safety := @FA_4.kernel_cutlass_kernel_flash_attncuteflash_fwd_co.d99da0a181.Structural.all_structural
+abbrev operational_frame := @FA_4.kernel_cutlass_kernel_flash_attncuteflash_fwd_co.d99da0a181.Concrete.sgrid_frame_and_footprint
+end FA4.FlashAttentionForwardCombine.d99da0a181.Functional

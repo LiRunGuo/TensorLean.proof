@@ -1,0 +1,5 @@
+import FA3.prepare_varlen_num_blocks_kernel.sm90_21205fd4ce.Internal.Numerics.WriteFits
+
+namespace FA3.prepare_varlen_num_blocks_kernel.sm90_21205fd4ce.Tolerance
+abbrev main := @FA_3.prepare_varlen_num_blocks_kernel.«21205fd4ce».Numerics.write_fits
+end FA3.prepare_varlen_num_blocks_kernel.sm90_21205fd4ce.Tolerance

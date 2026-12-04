@@ -1,0 +1,5 @@
+import FA4.FlashAttentionForwardCombine.d99da0a181.Internal.DLF.Certificate
+
+namespace FA4.FlashAttentionForwardCombine.d99da0a181.Termination
+abbrev main := @FA_4.kernel_cutlass_kernel_flash_attncuteflash_fwd_co.d99da0a181.DLF.dlf_all_ctas
+end FA4.FlashAttentionForwardCombine.d99da0a181.Termination

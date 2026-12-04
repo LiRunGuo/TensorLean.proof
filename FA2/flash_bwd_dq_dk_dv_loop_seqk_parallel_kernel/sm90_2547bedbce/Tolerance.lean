@@ -1,0 +1,5 @@
+import FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm90_2547bedbce.Internal.Numerics.WriteFits
+
+namespace FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm90_2547bedbce.Tolerance
+abbrev main := @FA_2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.«2547bedbce».Numerics.write_fits
+end FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm90_2547bedbce.Tolerance

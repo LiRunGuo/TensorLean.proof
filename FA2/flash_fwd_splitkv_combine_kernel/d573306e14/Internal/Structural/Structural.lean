@@ -1,0 +1,2712 @@
+import FA2.flash_fwd_splitkv_combine_kernel.d573306e14.Internal.Structural.Summary
+import Reconstruct.SummaryTactic
+
+/-! Standalone, release-clean (`ProofCore`-only, zero `Check`, zero `ErrorBound`, zero SMT,
+zero `sorryAx`, zero `native_decide`) Structural proof for `flash_fwd_splitkv_combine_kernel`
+(`d573306e14`, `Log_max_splits = 1`). -/
+
+set_option linter.unusedSectionVars false
+set_option linter.unusedSimpArgs false
+set_option linter.unusedVariables false
+set_option linter.unreachableTactic false
+set_option linter.unusedTactic false
+set_option maxRecDepth 200000
+
+open PtxSem.Semantics PtxSem.Symbolic Spec Spec.Lowering Spec.Numerics Frontend
+open PtxSem.Symbolic.Reconstruct.Summary PtxSem.Symbolic.Reconstruct.SummaryTactic
+open PtxSem.Symbolic.Reconstruct.TermEquiv
+open PtxSem.Symbolic.Reconstruct.StructuralCert
+open _ZN5flash32flash_fwd_splitkv_combine_kernelI23Flash_fwd_kernel_traitsILi128ELi64ELi128ELi4ELb0ELb0EN7cutlass10bfloat16_tE19Flash_kernel_traitsILi128ELi64ELi128ELi4ES3_EELi4ELi1ELb1EEEvNS_16Flash_fwd_paramsE
+open CUDA.flash_attention_2.src.csrc.flash_attn.src.flash_fwd_launch_template
+  (flash_fwd_splitkv_combine_kernel_spec flash_fwd_splitkv_combine_kernel_In)
+
+namespace FA_2.flash_fwd_splitkv_combine_kernel.d573306e14.Structural
+
+/-! ## 1. Shared `SymTerm` DAG Definitions & Kernel-Checked `summary` Unfolding -/
+
+private def t0 : SymTerm := SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.pbin (PBin.or)) (SymTerm.app2 (Fn2.setp (Cmp.gt) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 7)) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.b, width := Width.w32 }) (SymTerm.app2 (Fn2.ibin (IBin.and) { basic := Basic.b, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 1)) (SymTerm.const 1)))
+private def t1 : SymTerm := SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.s, width := Width.w16 }) (SymTerm.app1 (Fn1.cvt false (Width.w8) false (Width.w16) (Width.w16)) (SymTerm.var (Var.param 464 (Width.w8)))) (SymTerm.const 0)
+private def t2 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.shl { basic := Basic.b, width := Width.w32 }) (SymTerm.var (Var.sreg (SReg.ctaidX))) (SymTerm.const 2))
+private def t3 : SymTerm := SymTerm.app2 (Fn2.shr { basic := Basic.s, width := Width.w32 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.app2 (Fn2.shr { basic := Basic.u, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 31))) (SymTerm.const 1)
+private def t4 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t2) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (t3))
+private def t5 : SymTerm := SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 465 (Width.w8))) (SymTerm.const 0)
+private def t6 : SymTerm := SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 464 (Width.w8))) (SymTerm.const 0)
+private def t7 : SymTerm := SymTerm.app2 (Fn2.pbin (PBin.and)) (t5) (t6)
+private def t8 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.var (Var.sreg (SReg.ctaidX)))
+private def t9 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t8) (SymTerm.const 4)
+private def t10 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t9) (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t3))
+private def t11 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.var (Var.param 180 (Width.w32)))
+private def t12 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t10) (t11)
+private def t13 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.var (Var.param 96 (Width.w32)))
+private def t14 : SymTerm := SymTerm.app1 (Fn1.pnot) (t5)
+private def t15 : SymTerm := SymTerm.app2 (Fn2.pbin (PBin.and)) (t14) (t6)
+private def t16 : SymTerm := SymTerm.app1 (Fn1.pnot) (t6)
+private def t17 : SymTerm := SymTerm.app2 (Fn2.pbin (PBin.and)) (t5) (t16)
+private def t18 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.var (Var.param 176 (Width.w32)))
+private def t19 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t10) (t11)
+private def t20 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.outIndex 2)) (SymTerm.const 4)
+private def t21 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.u, width := Width.w64 }) (t20) (SymTerm.const 16)
+private def t22 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.outIndex 0)) (SymTerm.const 4)
+private def t23 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.u, width := Width.w64 }) (t22) (SymTerm.const 16)
+private def t24 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.u, width := Width.w64 }) (t20) (SymTerm.const 16)
+private def t25 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.const 0) (SymTerm.app2 (Fn2.shl { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.and) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.shr { basic := Basic.u, width := Width.w64 }) (t24) (SymTerm.const 2)) (SymTerm.const 3)) (SymTerm.const 1))) (SymTerm.const 0)) (SymTerm.const 0)) (SymTerm.const 0)) (SymTerm.const 0)) (SymTerm.const 0)
+private def t26 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.u, width := Width.w64 }) (t22) (SymTerm.const 16)
+private def t27 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.const 0) (SymTerm.app2 (Fn2.shl { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.and) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.shr { basic := Basic.u, width := Width.w64 }) (t26) (SymTerm.const 2)) (SymTerm.const 3)) (SymTerm.const 1))) (SymTerm.const 0)) (SymTerm.const 0)) (SymTerm.const 0)) (SymTerm.const 0)) (SymTerm.const 0)
+private def t28 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.u, width := Width.w64 }) (t24) (SymTerm.const 4)) (SymTerm.const 1)) (SymTerm.const 2)
+private def t29 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.u, width := Width.w64 }) (t26) (SymTerm.const 4)) (SymTerm.const 1)) (SymTerm.const 2)
+private def t30 : SymTerm := SymTerm.app2 (Fn2.pbin (PBin.and)) (t14) (t16)
+private def t31 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.param 96 (Width.w32))) (SymTerm.var (Var.param 176 (Width.w32)))) (SymTerm.var (Var.param 180 (Width.w32))))
+private def t32 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.var (Var.param 96 (Width.w32)))
+private def t33 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.min) { basic := Basic.s, width := Width.w64 }) (t32) (SymTerm.const 1)
+private def t34 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.var (Var.param 180 (Width.w32)))
+private def t35 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.min) { basic := Basic.s, width := Width.w64 }) (t31) (t34)
+private def t36 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app3 (Fn3.selp) (SymTerm.app2 (Fn2.setp (Cmp.lt) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t33) (SymTerm.const 1)) (SymTerm.const 3)) (t33) (SymTerm.const 0)) (t35)) (t33)
+private def t37 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t4) (t36)
+private def t38 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t4) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t37) (t36))
+private def t39 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t38) (t35)
+private def t40 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t39) (t33)
+private def t41 : SymTerm := SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.s, width := Width.w16 }) (SymTerm.app1 (Fn1.cvt false (Width.w8) false (Width.w16) (Width.w16)) (SymTerm.var (Var.param 465 (Width.w8)))) (SymTerm.const 0)
+private def t42 : SymTerm := SymTerm.app3 (Fn3.selp) (t41) (SymTerm.var (Var.param 180 (Width.w32))) (SymTerm.const 1)
+private def t43 : SymTerm := SymTerm.app3 (Fn3.selp) (t41) (SymTerm.const 1) (SymTerm.var (Var.param 176 (Width.w32)))
+private def t44 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.param 176 (Width.w32))) (SymTerm.var (Var.param 180 (Width.w32)))
+private def t45 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t31) (t35)
+private def t46 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.min) { basic := Basic.s, width := Width.w64 }) (t45) (t32)
+private def t47 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.param 180 (Width.w32))) (SymTerm.const 4294967295)
+private def t48 : SymTerm := SymTerm.app1 (Fn1.iun (IUn.abs) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.param 180 (Width.w32)))
+private def t49 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t47) (t48)
+private def t50 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.min) { basic := Basic.s, width := Width.w64 }) (t46) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (t49) (t48)))
+private def t51 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t46) (t50)
+private def t52 : SymTerm := SymTerm.app1 (Fn1.cvt false (Width.w64) false (Width.w32) (Width.w32)) (t32)
+private def t53 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t52) (SymTerm.const 4294967295)
+private def t54 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (t49) (SymTerm.var (Var.param 180 (Width.w32)))
+private def t55 : SymTerm := SymTerm.app3 (Fn3.selp) (SymTerm.app2 (Fn2.setp (Cmp.gt) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.param 180 (Width.w32))) (SymTerm.const 0)) (SymTerm.const 1) (SymTerm.const 0)
+private def t56 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (t54) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t55) (SymTerm.app2 (Fn2.shr { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.param 180 (Width.w32))) (SymTerm.const 31)))
+private def t57 : SymTerm := SymTerm.app1 (Fn1.iun (IUn.abs) { basic := Basic.s, width := Width.w32 }) (t56)
+private def t58 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t53) (t57)
+private def t59 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.min) { basic := Basic.s, width := Width.w64 }) (t51) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (t58) (t57)))
+private def t60 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t51) (t59)) (t50)) (t59)
+private def t61 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t37) (t60)
+private def t62 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t37) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t61) (t60))
+private def t63 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t62) (t50)
+private def t64 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t63) (t59)
+private def t65 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (t58) (t52)
+private def t66 : SymTerm := SymTerm.app3 (Fn3.selp) (SymTerm.app2 (Fn2.setp (Cmp.gt) { basic := Basic.s, width := Width.w32 }) (t56) (SymTerm.const 0)) (SymTerm.const 1) (SymTerm.const 0)
+private def t67 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t45) (t46)
+private def t68 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.param 96 (Width.w32))) (SymTerm.var (Var.param 180 (Width.w32)))
+private def t69 : SymTerm := SymTerm.app1 (Fn1.iun (IUn.abs) { basic := Basic.s, width := Width.w32 }) (t68)
+private def t70 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t47) (t69)
+private def t71 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.min) { basic := Basic.s, width := Width.w64 }) (t67) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (t70) (t69)))
+private def t72 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t61) (t71)
+private def t73 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (t70) (SymTerm.var (Var.param 180 (Width.w32)))
+private def t74 : SymTerm := SymTerm.app3 (Fn3.selp) (SymTerm.app2 (Fn2.setp (Cmp.gt) { basic := Basic.s, width := Width.w32 }) (t68) (SymTerm.const 0)) (SymTerm.const 1) (SymTerm.const 0)
+private def t75 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (t73) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t74) (SymTerm.app2 (Fn2.shr { basic := Basic.s, width := Width.w32 }) (t68) (SymTerm.const 31)))
+private def t76 : SymTerm := SymTerm.app1 (Fn1.iun (IUn.abs) { basic := Basic.s, width := Width.w32 }) (t75)
+private def t77 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t53) (t76)
+private def t78 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.min) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t67) (t71)) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (t77) (t76)))
+private def t79 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t72) (t78)
+private def t80 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (t77) (t52)
+private def t81 : SymTerm := SymTerm.app3 (Fn3.selp) (SymTerm.app2 (Fn2.setp (Cmp.gt) { basic := Basic.s, width := Width.w32 }) (t75) (SymTerm.const 0)) (SymTerm.const 1) (SymTerm.const 0)
+private def t82 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t61) (t71)
+private def t83 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t79) (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t80))) (t81)
+private def t84 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t4) (t36)
+private def t85 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t84) (t35)
+private def t86 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t85) (t33)
+private def t87 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t72) (t78)
+private def t88 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t73)
+private def t89 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t54)
+private def t90 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t37) (t60)
+private def t91 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t90) (t50)
+private def t92 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t91) (t59)
+private def t93 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t85) (t33)
+private def t94 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t91) (t59)) (t66)) (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t65))
+private def t95 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t90) (t50)
+private def t96 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t83) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t86) (t18))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t74) (t18)) (t87)) (t88))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t18) (t89)) (t92)) (t55))) (t93)) (t94)) (t95)
+private def t97 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t83) (t93)
+private def t98 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t97) (t94)
+private def t99 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t82) (t13)
+private def t100 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t97) (t99)) (t94)) (t95)
+private def t101 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.var (Var.param 176 (Width.w32)))
+private def t102 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t86) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t74) (t87)) (t88))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t89) (t92)) (t55))
+private def t103 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t84) (t35)
+private def t104 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t102) (t99)) (t95)) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t103) (t34))
+private def t105 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t103) (t34)
+private def t106 : SymTerm := SymTerm.app1 (Fn1.cvt false (Width.w64) false (Width.w32) (Width.w32)) (t2)
+private def t107 : SymTerm := SymTerm.app2 (Fn2.shr { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 31)
+private def t108 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.app2 (Fn2.shr { basic := Basic.u, width := Width.w32 }) (t107) (SymTerm.const 27))
+private def t109 : SymTerm := SymTerm.app2 (Fn2.shr { basic := Basic.s, width := Width.w32 }) (t108) (SymTerm.const 5)
+private def t110 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t106) (t109)
+private def t111 : SymTerm := SymTerm.app1 (Fn1.cvt false (Width.w64) false (Width.w32) (Width.w32)) (t31)
+private def t112 : SymTerm := SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.setp (Cmp.ge) { basic := Basic.s, width := Width.w32 }) (t110) (t111))
+private def t113 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (t110) (t68)
+private def t114 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.and) { basic := Basic.b, width := Width.w32 }) (t108) (SymTerm.const 1073741792)
+private def t115 : SymTerm := SymTerm.app2 (Fn2.shl { basic := Basic.b, width := Width.w32 }) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (t114)) (SymTerm.const 2)
+private def t116 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (t113) (t68)
+private def t117 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w32 }) (t110) (t116)) (SymTerm.var (Var.param 180 (Width.w32)))
+private def t118 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 112 (Width.w64))) (SymTerm.app2 (Fn2.shl { basic := Basic.b, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 128 (Width.w64))) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (t113))) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (t115))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 144 (Width.w64))) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (t117)))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 136 (Width.w64))) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w32 }) (t110) (SymTerm.app3 (Fn3.madLo { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.param 180 (Width.w32))) (t117) (t116)))))) (SymTerm.const 1))
+private def t119 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 32)
+private def t120 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t106) (t119)
+private def t121 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (t120) (t68))
+private def t122 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w32 }) (t120) (t68)) (SymTerm.var (Var.param 180 (Width.w32))))
+private def t123 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t119)
+private def t124 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t122) (t11)) (SymTerm.const (-1))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t11) (t121)) (t13)) (SymTerm.const (-1)))) (t9)) (t123)
+private def t125 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.var (Var.tid))) (SymTerm.const 4)
+private def t126 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t114)) (SymTerm.const 4)
+private def t127 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 180 (Width.w32))) (SymTerm.var (Var.outIndex 0))) (SymTerm.var (Var.param 96 (Width.w32)))) (SymTerm.const 2)) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 180 (Width.w32))) (SymTerm.var (Var.outIndex 2))) (SymTerm.const 2))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.outIndex 1)) (SymTerm.const 2))
+private def t128 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.u, width := Width.w64 }) (t127) (SymTerm.const 8)
+private def t129 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.zbin (ZBin.emod) (ZTy.int)) (SymTerm.var (Var.outIndex 3)) (SymTerm.const 2)) (SymTerm.const (-2))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.outIndex 3)) (SymTerm.const 2))
+private def t130 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.u, width := Width.w64 }) (t127) (SymTerm.const 8)
+private def t131 : SymTerm := SymTerm.app2 (Fn2.shl { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.and) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.shr { basic := Basic.u, width := Width.w64 }) (t130) (SymTerm.const 1)) (SymTerm.const 3)) (SymTerm.const 5)
+private def t132 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.const 0) (SymTerm.app2 (Fn2.shl { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.and) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.shr { basic := Basic.u, width := Width.w64 }) (t129) (SymTerm.const 3)) (SymTerm.const 31)) (SymTerm.const 0))) (t131)) (SymTerm.const 0)
+private def t133 : SymTerm := SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.u, width := Width.w64 }) (t130) (SymTerm.const 2)) (SymTerm.const 0)
+private def t134 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.u, width := Width.w64 }) (t129) (SymTerm.const 4)
+private def t135 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.u, width := Width.w64 }) (SymTerm.const 0) (SymTerm.app2 (Fn2.shl { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.and) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.shr { basic := Basic.u, width := Width.w64 }) (t134) (SymTerm.const 3)) (SymTerm.const 31)) (SymTerm.const 0))) (t131)) (SymTerm.const 0)
+private def t136 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.app2 (Fn2.shr { basic := Basic.u, width := Width.w32 }) (t107) (SymTerm.const 30))
+private def t137 : SymTerm := SymTerm.app2 (Fn2.shr { basic := Basic.s, width := Width.w32 }) (t136) (SymTerm.const 2)
+private def t138 : SymTerm := SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.app2 (Fn2.ibin (IBin.and) { basic := Basic.b, width := Width.w32 }) (t136) (SymTerm.const 4294967292)))
+private def t139 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 4))) (t9)
+private def t140 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t139) (t11)
+private def t141 : SymTerm := SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.setp (Cmp.lt) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.param 444 (Width.w32))) (SymTerm.const 1))
+private def t142 : SymTerm := SymTerm.app2 (Fn2.pbin (PBin.and)) (t141) (SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.setp (Cmp.ge) { basic := Basic.s, width := Width.w32 }) (t109) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w32 }) (t111) (t106))))
+private def t143 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 120 (Width.w64))) (SymTerm.app2 (Fn2.shl { basic := Basic.b, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.param 204 (Width.w32))) (t106))) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t115) (SymTerm.app2 (Fn2.shl { basic := Basic.b, width := Width.w32 }) (t109) (SymTerm.const 7))))) (SymTerm.const 2))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.iter 0)) (SymTerm.app2 (Fn2.mulWide { basic := Basic.s, width := Width.w32 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (t111) (SymTerm.var (Var.param 204 (Width.w32)))) (SymTerm.const 4)))
+private def t144 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.max) { basic := Basic.s, width := Width.w64 }) (SymTerm.const 0) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.var (Var.param 444 (Width.w32)))) (SymTerm.const 1))
+private def t145 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t144) (SymTerm.const 1)
+private def t146 : SymTerm := SymTerm.app2 (Fn2.setp (Cmp.le) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.const 1) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.const 1) (t144))) (SymTerm.const 2147483647)
+private def t147 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t8) (SymTerm.const 512)
+private def t148 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t123) (SymTerm.const 128)
+private def t149 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t147) (t148)) (t125)) (t126)
+private def t150 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.const 2) (t147)) (t148)) (t125)) (t126)
+
+private theorem summary_eq : summary =
+  { ntid := 128
+    params := [(444, Width.w32), (96, Width.w32), (176, Width.w32), (180, Width.w32), (168, Width.w64), (120, Width.w64), (204, Width.w32), (464, Width.w8), (160, Width.w64), (465, Width.w8), (112, Width.w64), (128, Width.w64), (144, Width.w64), (136, Width.w64)]
+    writes := [
+  { site := 216
+    guard := SymTerm.app2 (Fn2.pbin (PBin.and)) (t0) (t1)
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 160 (Width.w64))) (SymTerm.app2 (Fn2.shl { basic := Basic.b, width := Width.w64 }) (t4) (SymTerm.const 2))
+    bytes := 4
+    span := 1
+    elem := { view := 1, indices := [SymTerm.app3 (Fn3.selp) (t7) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t12) (t13)) (SymTerm.app3 (Fn3.selp) (t15) (t10) (SymTerm.app3 (Fn3.selp) (t17) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t12) (t18)) (t10))), SymTerm.app3 (Fn3.selp) (t7) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t12) (t13)) (SymTerm.app3 (Fn3.selp) (t15) (SymTerm.const 0) (SymTerm.app3 (Fn3.selp) (t17) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t12) (t18)) (SymTerm.const 0))), SymTerm.app3 (Fn3.selp) (t7) (t19) (SymTerm.app3 (Fn3.selp) (t15) (SymTerm.const 0) (SymTerm.app3 (Fn3.selp) (t17) (t19) (SymTerm.const 0)))] }
+    loop := none
+    atomic := false
+    writerCta := [(Var.sreg (SReg.ctaidX), SymTerm.app3 (Fn3.selp) (t7) (t21) (SymTerm.app3 (Fn3.selp) (t15) (t23) (SymTerm.app3 (Fn3.selp) (t17) (t21) (t23))))]
+    writerThread := SymTerm.app3 (Fn3.selp) (t7) (t25) (SymTerm.app3 (Fn3.selp) (t15) (t27) (SymTerm.app3 (Fn3.selp) (t17) (t28) (t29)))
+    writerInst := []
+    writerDomain := [SymTerm.app3 (Fn3.selp) (SymTerm.app2 (Fn2.pbin (PBin.or)) (t7) (t17)) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.u, width := Width.w64 }) (t22) (SymTerm.const 0)) (SymTerm.const 1), SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.outIndex 1)) (SymTerm.const 4)) (SymTerm.const 0), SymTerm.app3 (Fn3.selp) (t7) (SymTerm.app2 (Fn2.setp (Cmp.lt) { basic := Basic.u, width := Width.w64 }) (t25) (SymTerm.const 128)) (SymTerm.const 1), SymTerm.app3 (Fn3.selp) (t7) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.u, width := Width.w64 }) (t24) (SymTerm.const 4)) (SymTerm.const 0)) (SymTerm.const 1), SymTerm.app3 (Fn3.selp) (SymTerm.app2 (Fn2.pbin (PBin.or)) (t15) (t30)) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.u, width := Width.w64 }) (t20) (SymTerm.const 0)) (SymTerm.const 1), SymTerm.app3 (Fn3.selp) (t15) (SymTerm.app2 (Fn2.setp (Cmp.lt) { basic := Basic.u, width := Width.w64 }) (t27) (SymTerm.const 128)) (SymTerm.const 1), SymTerm.app3 (Fn3.selp) (t15) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.u, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.u, width := Width.w64 }) (t26) (SymTerm.const 4)) (SymTerm.const 0)) (SymTerm.const 1), SymTerm.app3 (Fn3.selp) (t17) (SymTerm.app2 (Fn2.setp (Cmp.lt) { basic := Basic.u, width := Width.w64 }) (t28) (SymTerm.const 128)) (SymTerm.const 1), SymTerm.app3 (Fn3.selp) (t17) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.u, width := Width.w64 }) (t24) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.shr { basic := Basic.u, width := Width.w32 }) (t28) (SymTerm.const 1))) (SymTerm.const 4))) (SymTerm.const 1), SymTerm.app3 (Fn3.selp) (t30) (SymTerm.app2 (Fn2.setp (Cmp.lt) { basic := Basic.u, width := Width.w64 }) (t29) (SymTerm.const 128)) (SymTerm.const 1), SymTerm.app3 (Fn3.selp) (t30) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.u, width := Width.w64 }) (t26) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.shr { basic := Basic.u, width := Width.w32 }) (t29) (SymTerm.const 1))) (SymTerm.const 4))) (SymTerm.const 1)] },
+  { site := 364
+    guard := SymTerm.app2 (Fn2.pbin (PBin.and)) (SymTerm.app2 (Fn2.pbin (PBin.and)) (t0) (SymTerm.app1 (Fn1.pnot) (t1))) (SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.setp (Cmp.ge) { basic := Basic.s, width := Width.w64 }) (t4) (t31)))
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 160 (Width.w64))) (SymTerm.app2 (Fn2.shl { basic := Basic.b, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t40) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (t42))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t38) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t39) (t35))) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (t43)))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t39) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t40) (t33))) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (t44)))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t62) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t63) (t50))) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (t43) (SymTerm.var (Var.param 180 (Width.w32))))))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t64) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (t65) (t42)) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t66) (SymTerm.app2 (Fn2.shr { basic := Basic.s, width := Width.w32 }) (t56) (SymTerm.const 31))))))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t63) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t64) (t59))) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (t56) (t44))))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t61) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t72) (t71))) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (t43) (t68))))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t79) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (t80) (t42)) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t81) (SymTerm.app2 (Fn2.shr { basic := Basic.s, width := Width.w32 }) (t75) (SymTerm.const 31))))))) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t72) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t79) (t78))) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (t75) (t44))))) (SymTerm.const 2))
+    bytes := 4
+    span := 1
+    elem := { view := 1, indices := [SymTerm.app3 (Fn3.selp) (t7) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t82) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t96) (t32))) (SymTerm.app3 (Fn3.selp) (t15) (t98) (SymTerm.app3 (Fn3.selp) (t17) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t100) (t101)) (t98))), SymTerm.app3 (Fn3.selp) (t7) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t96) (t32)) (SymTerm.app3 (Fn3.selp) (t15) (t104) (SymTerm.app3 (Fn3.selp) (t17) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t102) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t100) (t101))) (t104))), SymTerm.app3 (Fn3.selp) (t7) (t103) (SymTerm.app3 (Fn3.selp) (t15) (t105) (SymTerm.app3 (Fn3.selp) (t17) (t103) (t105)))] }
+    loop := none
+    atomic := false
+    writerCta := []
+    writerThread := SymTerm.unknown
+    writerInst := []
+    writerDomain := [] },
+  { site := 468
+    guard := t112
+    addr := t118
+    bytes := 4
+    span := 2
+    elem := { view := 0, indices := [t121, t124, t122, SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t125) (t126)] }
+    loop := none
+    atomic := false
+    writerCta := [(Var.sreg (SReg.ctaidX), t128)]
+    writerThread := t132
+    writerInst := []
+    writerDomain := [SymTerm.app2 (Fn2.setp (Cmp.lt) { basic := Basic.u, width := Width.w64 }) (t132) (SymTerm.const 128), SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.u, width := Width.w64 }) (t129) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.and) { basic := Basic.b, width := Width.w32 }) (t132) (SymTerm.const 31))) (SymTerm.const 8)), t133] },
+  { site := 468
+    guard := t112
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.b, width := Width.w64 }) (t118) (SymTerm.const 4)
+    bytes := 4
+    span := 2
+    elem := { view := 0, indices := [t121, t124, t122, SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.const 2) (t125)) (t126)] }
+    loop := none
+    atomic := false
+    writerCta := [(Var.sreg (SReg.ctaidX), t128)]
+    writerThread := t135
+    writerInst := []
+    writerDomain := [SymTerm.app2 (Fn2.setp (Cmp.lt) { basic := Basic.u, width := Width.w64 }) (t135) (SymTerm.const 128), SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.u, width := Width.w64 }) (t134) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.and) { basic := Basic.b, width := Width.w32 }) (t135) (SymTerm.const 31))) (SymTerm.const 8)), t133] }
+  ]
+    reads := [
+  { site := 139
+    guard := SymTerm.app2 (Fn2.pbin (PBin.and)) (SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.setp (Cmp.ge) { basic := Basic.s, width := Width.w32 }) (t137) (SymTerm.var (Var.param 444 (Width.w32))))) (SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.setp (Cmp.le) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t31) (t2)) (t138)))
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 168 (Width.w64))) (SymTerm.app2 (Fn2.shl { basic := Basic.b, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (t2) (t138)) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (t31) (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (t137)))) (SymTerm.const 2))
+    bytes := 4
+    loop := none
+    lift := .elems ({ view := 1, indices := [SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 4)), SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t140) (t13), SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t140) (t13), SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t139) (t11)] }) 1
+    cells := [] },
+  { site := 421
+    guard := t142
+    addr := t143
+    bytes := 8
+    loop := some { depth := 0, trips := t145, tripsHold := t146, site := 419, entry := t141 }
+    lift := .elems ({ view := 0, indices := [SymTerm.var (Var.iter 0), SymTerm.const 0, SymTerm.const 0, SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t149) (SymTerm.const 128), SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t149) (SymTerm.const 128)] }) 2
+    cells := [] },
+  { site := 421
+    guard := t142
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.b, width := Width.w64 }) (t143) (SymTerm.const 8)
+    bytes := 8
+    loop := some { depth := 0, trips := t145, tripsHold := t146, site := 419, entry := t141 }
+    lift := .elems ({ view := 0, indices := [SymTerm.var (Var.iter 0), SymTerm.const 0, SymTerm.const 0, SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t150) (SymTerm.const 128), SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t150) (SymTerm.const 128)] }) 2
+    cells := [] }
+  ]
+    cutLines := []
+    cutFacts := [] }
+ := rfl
+
+private theorem summary_ntid : summary.ntid = 128 := by
+  rw [summary_eq]
+
+private def readOaccumLoop : LoopSummary :=
+  { depth := 0, trips := t145, tripsHold := t146, site := 419, entry := t141 }
+
+/-! ## 2. Pure Arithmetic, Bitwise, & `tid`-Only Reflection Helpers -/
+
+private theorem evalInt_tidOnly_of_all {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜]
+    {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜} {t : Nat}
+    (u : SymTerm) (f : Nat → ℤ)
+    (honly : isTidOnlyIntTerm u = true)
+    (hall : ((List.range 128).all fun x => evalTidOnly x u == some (f x)) = true)
+    (htid : env .tid = some (.int t)) (ht : t < 128) :
+    evalInt env M₀ u = some (f t) := by
+  have hev := beq_iff_eq.mp (List.all_eq_true.mp hall t (List.mem_range.mpr ht))
+  simp [evalInt, evalVal_of_isTidOnly htid honly, hev]
+
+private theorem flat_row_decomp {g B H Lq : ℤ}
+    (hg0 : 0 ≤ g) (hglt : g < B * H * Lq) (hB : 0 < B) (hH : 0 < H) (hLq : 0 < Lq) :
+    (0 ≤ (g / Lq) / H ∧ (g / Lq) / H < B) ∧
+    (0 ≤ (g / Lq) % H ∧ (g / Lq) % H < H) ∧
+    (0 ≤ g % Lq ∧ g % Lq < Lq) ∧
+    (((g / Lq) / H) * H + (g / Lq) % H) * Lq + g % Lq = g := by
+  have hq0 : 0 ≤ g / Lq := Int.ediv_nonneg hg0 (le_of_lt hLq)
+  have hBH_nn : 0 ≤ B * H := mul_nonneg (le_of_lt hB) (le_of_lt hH)
+  have hq_lt : g / Lq < B * H := Int.ediv_lt_of_lt_mul hLq (by linarith)
+  have hb0 : 0 ≤ (g / Lq) / H := Int.ediv_nonneg hq0 (le_of_lt hH)
+  have hb_lt : (g / Lq) / H < B := Int.ediv_lt_of_lt_mul hH hq_lt
+  have hh0 : 0 ≤ (g / Lq) % H := Int.emod_nonneg _ (ne_of_gt hH)
+  have hh_lt : (g / Lq) % H < H := Int.emod_lt_of_pos _ hH
+  have hi0 : 0 ≤ g % Lq := Int.emod_nonneg _ (ne_of_gt hLq)
+  have hi_lt : g % Lq < Lq := Int.emod_lt_of_pos _ hLq
+  have hd1 : H * ((g / Lq) / H) + (g / Lq) % H = g / Lq := Int.mul_ediv_add_emod (g / Lq) H
+  have hd2 : Lq * (g / Lq) + g % Lq = g := Int.mul_ediv_add_emod g Lq
+  refine ⟨⟨hb0, hb_lt⟩, ⟨hh0, hh_lt⟩, ⟨hi0, hi_lt⟩, ?_⟩
+  linear_combination Lq * hd1 + hd2
+
+private theorem o_addr_mod4 {p sb sr sh b r h d0 k : ℤ}
+    (hp : p % 16 = 0) (hsb : 8 ∣ sb) (hsr : 8 ∣ sr) (hsh : 8 ∣ sh) (hd0 : 2 ∣ d0) :
+    ((p + (b * sb + r * sr + h * sh + (d0 + k)) * 2) - k * 2) % 4 = 0 := by
+  obtain ⟨qp, rfl⟩ : 16 ∣ p := Int.dvd_of_emod_eq_zero hp
+  obtain ⟨qb, rfl⟩ := hsb
+  obtain ⟨qr, rfl⟩ := hsr
+  obtain ⟨qh, rfl⟩ := hsh
+  obtain ⟨qd, rfl⟩ := hd0
+  have heq : (16 * qp + (b * (8 * qb) + r * (8 * qr) + h * (8 * qh) + (2 * qd + k)) * 2) - k * 2 =
+      4 * (4 * qp + 4 * b * qb + 4 * r * qr + 4 * h * qh + qd) := by ring
+  rw [heq, Int.mul_emod_right]
+
+private theorem oaccum_addr_mod8 {p rowStride c d0 k : ℤ}
+    (hp : p % 16 = 0) (hrs : rowStride = 128) (hd0 : 2 ∣ d0) :
+    ((p + (c * rowStride + (d0 + k)) * 4) - k * 4) % 8 = 0 := by
+  subst hrs
+  obtain ⟨qp, rfl⟩ : 16 ∣ p := Int.dvd_of_emod_eq_zero hp
+  obtain ⟨qd, rfl⟩ := hd0
+  have heq : (16 * qp + (c * 128 + (2 * qd + k)) * 4) - k * 4 =
+      8 * (2 * qp + 64 * c + qd) := by ring
+  rw [heq, Int.mul_emod_right]
+
+private theorem signedBits_eq_of_nonneg {w : Width} {x y : ℤ}
+    (hx0 : 0 ≤ x) (hx1 : x < 2 ^ w.bits) (hy : 0 ≤ y) (heq : signedBits w x = y) :
+    x < 2 ^ (w.bits - 1) ∧ x = y := by
+  unfold signedBits at heq
+  cases w <;> simp only [Width.bits, Nat.reduceSub, Int.reducePow] at * <;> split_ifs at heq <;> omega
+
+private theorem nat_and_3_eq_mod (x : Nat) (hx : x < 4) : x &&& 3 = x := by
+  have hc : ((List.range 4).all fun u => (u &&& 3) == u) = true := rfl
+  exact beq_iff_eq.mp (List.all_eq_true.mp hc x (List.mem_range.mpr hx))
+
+private theorem nat_and_31_of_lt32 (x : Nat) (hx : x < 32) : x &&& 31 = x := by
+  have hc : ((List.range 32).all fun u => (u &&& 31) == u) = true := rfl
+  exact beq_iff_eq.mp (List.all_eq_true.mp hc x (List.mem_range.mpr hx))
+
+/-! ## 3. Unconditional `launch_fits_of_cuda`, `view_forms`, `cuts_hold`, & `output_places` -/
+
+section StructuralProofs
+variable {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [FloorRing 𝕜] [Spec.Transcendental 𝕜]
+
+theorem launch_fits_of_cuda {L : Launch 𝕜}
+    (hL : CudaLaunchFits (memSpec (𝕜 := 𝕜)) L) :
+    summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L := by
+  apply StructuralSummary.launchFits_of_cuda (by rw [summary_ntid]; rfl) ?_ hL
+  let p0 : Param := params[0]'(by decide)
+  have hp0 : p0 ∈ (memSpec (𝕜 := 𝕜)).params := List.Mem.head _
+  intro p hp
+  rw [summary_eq] at hp
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact ⟨"params.num_splits", _, 444, .int .w32 true, p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.h", _, 96, .int .w32 true, p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.b", _, 176, .int .w32 true, p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.seqlen_q", _, 180, .int .w32 true, p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.softmax_lseaccum_ptr", _, 168, .pointer (.float .fp32), p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.oaccum_ptr", _, 120, .pointer (.float .fp32), p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.d_rounded", _, 204, .int .w32 true, p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.unpadded_lse", _, 464, .bool, p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.softmax_lse_ptr", _, 160, .pointer (.float .fp32), p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.seqlenq_ngroups_swapped", _, 465, .bool, p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.o_ptr", _, 112, .pointer (.float .bf16), p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.o_batch_stride", _, 128, .int .w64 true, p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.o_head_stride", _, 144, .int .w64 true, p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+  · exact ⟨"params.o_row_stride", _, 136, .int .w64 true, p0, rfl, hp0, rfl, rfl, rfl, fun _ h => nomatch h⟩
+
+theorem view_forms : (memSpec (𝕜 := 𝕜)).HasViewForms := by
+  dsimp only [MemSpec.HasViewForms, ViewForms, MemSpec.of, memSpec, flash_fwd_splitkv_combine_kernel_spec]
+  intro sz
+  refine ⟨_, rfl, ?_, ?_⟩
+  · intro view hv
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl <;> rfl
+  · intro view hv
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with rfl | rfl
+    · exact ⟨rfl, by
+        dsimp only [Spec.TensorLayout.withBuffer, Spec.TensorLayout.withTolerance, Option.all,
+          Tolerance.MetByEqual, List.all, Tolerance.elementMetByEqual]
+        norm_num⟩
+    · exact ⟨rfl, by
+        dsimp only [Spec.TensorLayout.withBuffer, Spec.TensorLayout.withTolerance, Option.all,
+          Tolerance.MetByEqual, List.all, Tolerance.elementMetByEqual]
+        norm_num⟩
+
+theorem cuts_hold : summary.CutsHold (memSpec (𝕜 := 𝕜)) := by
+  intro _ _ _ _ _ _ _ _ _ _ _ cl hcl
+  rw [summary_eq] at hcl
+  cases hcl
+
+/-- Unconditional `output_places` (`OutputPlaces`): neither `output.o` nor `output.softmax_lse`
+reads any global index-table cells in its address expression (`cellsRead = []`). -/
+theorem output_places : summary.OutputPlaces (memSpec (𝕜 := 𝕜)) := by
+  intro L M₀ M₁ sz _ _ _ _ _ _ _ _ _ _ _ layout hlay view hview f_layout hf_layout idx
+  dsimp only [MemSpec.of, memSpec, flash_fwd_splitkv_combine_kernel_spec] at hlay
+  injection hlay with hlay_eq; subst hlay_eq
+  revert f_layout hf_layout idx
+  rcases hview with _ | ⟨_, _ | ⟨_, hnil⟩⟩
+  · intro f_layout hf_layout idx
+    apply eval_eq_of_cellsRead binding params L M₁ M₀
+    intro c hc _
+    rcases idx with ⟨b_f, i_f, h_f, d_f, ⟨⟩⟩
+    injection hf_layout with hf_eq; subst hf_eq
+    dsimp (config := { instances := true }) only [Spec.Shape.getElem_eq_at, GetElem.getElem, Spec.Shape.at,
+      Spec.TensorLayout.withBuffer, Spec.TensorLayout.withTolerance, Spec.TensorLayout.of,
+      Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar] at hc
+    simp [cellsRead] at hc
+  · intro f_layout hf_layout idx
+    apply eval_eq_of_cellsRead binding params L M₁ M₀
+    intro c hc _
+    rcases idx with ⟨b_f, h_f, i_f, ⟨⟩⟩
+    injection hf_layout with hf_eq; subst hf_eq
+    dsimp (config := { instances := true }) only [Spec.Shape.getElem_eq_at, GetElem.getElem, Spec.Shape.at,
+      Spec.TensorLayout.withBuffer, Spec.TensorLayout.withTolerance, Spec.TensorLayout.of,
+      Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar] at hc
+    simp [cellsRead] at hc
+    all_goals try split at hc
+    all_goals try split at hc
+    all_goals try split at hc
+    all_goals try split at hc
+    all_goals try split at hc
+    all_goals nomatch hc
+  · nomatch hnil
+
+/-! ## 4. Lowered Precondition Extraction & Safe-Domain Predicates -/
+
+/-- Domain avoiding upstream Issue #3190 (`softmax_lse` tail OOB write when `(B * H * Lq) % 4 ≠ 0`)
+and Issue #3096 (32-bit signed `shl.b32 cid.x, 2` / `b * h * seqlen_q` overflow), on standard
+non-varlen split-KV launches (`unpadded_lse = 0, seqlenq_ngroups_swapped = 0`). -/
+def SafeCombineWrites (L : Launch 𝕜) (sz : Sizes) : Prop :=
+  paramInt L 464 .w8 = 0 ∧
+  paramInt L 465 .w8 = 0 ∧
+  ((sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ)) % 4 = 0 ∧
+  (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) < 2 ^ 31
+
+/-- Full structural safe domain (`SafeCombineWrites` together with `B ≤ 1 ∧ H ≤ 1` and absence of
+32-bit signed `oaccum` split-stride overflow `B * H * Lq * 128 < 2 ^ 31`, upstream Issue #3096). -/
+def SafeCombineAll (L : Launch 𝕜) (_M₀ : Mem 𝕜) (sz : Sizes) : Prop :=
+  SafeCombineWrites L sz ∧ sz.B ≤ 1 ∧ sz.H ≤ 1 ∧
+  (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) * 128 < 2 ^ 31
+
+private structure PreFacts (L : Launch 𝕜) (sz : Sizes) : Prop where
+  hntid     : L.ntid = some ⟨128, 1, 1⟩
+  hgx       : (L.nctaid.x : ℤ) = ((sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) + 3) / 4
+  hgy       : L.nctaid.y = 1
+  hgz       : L.nctaid.z = 1
+  hcx_lim   : L.nctaid.x < 2 ^ 31
+  hload_444 : MemRead.load L.param 444 .w32 = some (.int (paramInt L 444 .w32))
+  hint_444  : MemRead.intAt? L.param 444 .w32 = some (paramInt L 444 .w32)
+  hload_96  : MemRead.load L.param 96 .w32 = some (.int (paramInt L 96 .w32))
+  hint_96   : MemRead.intAt? L.param 96 .w32 = some (paramInt L 96 .w32)
+  hload_176 : MemRead.load L.param 176 .w32 = some (.int (paramInt L 176 .w32))
+  hint_176  : MemRead.intAt? L.param 176 .w32 = some (paramInt L 176 .w32)
+  hload_180 : MemRead.load L.param 180 .w32 = some (.int (paramInt L 180 .w32))
+  hint_180  : MemRead.intAt? L.param 180 .w32 = some (paramInt L 180 .w32)
+  hload_168 : MemRead.load L.param 168 .w64 = some (.int (paramInt L 168 .w64))
+  hint_168  : MemRead.intAt? L.param 168 .w64 = some (paramInt L 168 .w64)
+  hload_120 : MemRead.load L.param 120 .w64 = some (.int (paramInt L 120 .w64))
+  hint_120  : MemRead.intAt? L.param 120 .w64 = some (paramInt L 120 .w64)
+  hload_204 : MemRead.load L.param 204 .w32 = some (.int (paramInt L 204 .w32))
+  hint_204  : MemRead.intAt? L.param 204 .w32 = some (paramInt L 204 .w32)
+  hload_464 : MemRead.load L.param 464 .w8 = some (.int (paramInt L 464 .w8))
+  hint_464  : MemRead.intAt? L.param 464 .w8 = some (paramInt L 464 .w8)
+  hload_160 : MemRead.load L.param 160 .w64 = some (.int (paramInt L 160 .w64))
+  hint_160  : MemRead.intAt? L.param 160 .w64 = some (paramInt L 160 .w64)
+  hload_465 : MemRead.load L.param 465 .w8 = some (.int (paramInt L 465 .w8))
+  hint_465  : MemRead.intAt? L.param 465 .w8 = some (paramInt L 465 .w8)
+  hload_112 : MemRead.load L.param 112 .w64 = some (.int (paramInt L 112 .w64))
+  hint_112  : MemRead.intAt? L.param 112 .w64 = some (paramInt L 112 .w64)
+  hload_128 : MemRead.load L.param 128 .w64 = some (.int (paramInt L 128 .w64))
+  hint_128  : MemRead.intAt? L.param 128 .w64 = some (paramInt L 128 .w64)
+  hload_144 : MemRead.load L.param 144 .w64 = some (.int (paramInt L 144 .w64))
+  hint_144  : MemRead.intAt? L.param 144 .w64 = some (paramInt L 144 .w64)
+  hload_136 : MemRead.load L.param 136 .w64 = some (.int (paramInt L 136 .w64))
+  hint_136  : MemRead.intAt? L.param 136 .w64 = some (paramInt L 136 .w64)
+  hNsplit   : 1 < sz.Nsplit ∧ sz.Nsplit ≤ 2
+  h_nsplits : paramInt L 444 .w32 = (sz.Nsplit : ℤ)
+  h_b       : paramInt L 176 .w32 = (sz.B : ℤ) ∧ (sz.B : ℤ) < 2 ^ 31
+  h_h       : paramInt L 96 .w32 = (sz.H : ℤ) ∧ (sz.H : ℤ) < 2 ^ 31
+  h_lq      : paramInt L 180 .w32 = (sz.Lq : ℤ) ∧ (sz.Lq : ℤ) < 2 ^ 31
+  h_d       : sz.D = 128
+  h_drnd    : paramInt L 204 .w32 = 128
+  hp_o      : 0 ≤ paramInt L 112 .w64 ∧ paramInt L 112 .w64 < 2 ^ 64 ∧ paramInt L 112 .w64 % 16 = 0
+  hp_oacc   : 0 ≤ paramInt L 120 .w64 ∧ paramInt L 120 .w64 < 2 ^ 64 ∧ paramInt L 120 .w64 % 16 = 0
+  hp_lse    : 0 ≤ paramInt L 160 .w64 ∧ paramInt L 160 .w64 < 2 ^ 64
+  hp_lseacc : 0 ≤ paramInt L 168 .w64 ∧ paramInt L 168 .w64 < 2 ^ 64
+  hs_o_b    : (8 : ℤ) ∣ signedBits .w64 (paramInt L 128 .w64)
+  hs_o_r    : (8 : ℤ) ∣ signedBits .w64 (paramInt L 136 .w64)
+  hs_o_h    : (8 : ℤ) ∣ signedBits .w64 (paramInt L 144 .w64)
+  h_flags   : (0 ≤ paramInt L 464 .w8 ∧ paramInt L 464 .w8 ≤ 1) ∧
+              (0 ≤ paramInt L 465 .w8 ∧ paramInt L 465 .w8 ≤ 1)
+
+set_option maxHeartbeats 8000000 in
+private theorem launch_pre_facts {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes}
+    {s : (memSpec (𝕜 := 𝕜)).State sz} {i : (memSpec (𝕜 := 𝕜)).In sz}
+    (hL : summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L)
+    (hpre : (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s i M₀) :
+    PreFacts L sz := by
+  have p444 := hL.intParam_facts (off := 444) (w := .w32) (by decide) (by decide)
+  have p96  := hL.intParam_facts (off := 96)  (w := .w32) (by decide) (by decide)
+  have p176 := hL.intParam_facts (off := 176) (w := .w32) (by decide) (by decide)
+  have p180 := hL.intParam_facts (off := 180) (w := .w32) (by decide) (by decide)
+  have p168 := hL.intParam_facts (off := 168) (w := .w64) (by decide) (by decide)
+  have p120 := hL.intParam_facts (off := 120) (w := .w64) (by decide) (by decide)
+  have p204 := hL.intParam_facts (off := 204) (w := .w32) (by decide) (by decide)
+  have p464 := hL.intParam_facts (off := 464) (w := .w8)  (by decide) (by decide)
+  have p160 := hL.intParam_facts (off := 160) (w := .w64) (by decide) (by decide)
+  have p465 := hL.intParam_facts (off := 465) (w := .w8)  (by decide) (by decide)
+  have p112 := hL.intParam_facts (off := 112) (w := .w64) (by decide) (by decide)
+  have p128 := hL.intParam_facts (off := 128) (w := .w64) (by decide) (by decide)
+  have p144 := hL.intParam_facts (off := 144) (w := .w64) (by decide) (by decide)
+  have p136 := hL.intParam_facts (off := 136) (w := .w64) (by decide) (by decide)
+  rcases hL with ⟨hntid, _, hcx_lim, _, _, _⟩
+  dsimp only [MemSpec.of, memSpec, LoweredSpec.of, flash_fwd_splitkv_combine_kernel_spec,
+    Spec.Lowering.lower] at hntid hpre
+  rcases hpre with ⟨_hPre, hLow⟩
+  simp only [List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true, and_true] at hLow
+  rcases hLow with ⟨_h_oacc, _h_lseacc, h_b, h_h, h_d, h_lq, h_nsplit,
+    h_drnd, h_kt, h_align16, h_stride_mod8, h_flags, h_ns_b, h_grid, _h_blk⟩
+  clear _hPre _h_oacc _h_lseacc _h_blk
+  have h192_some : ∃ z, MemRead.intAt? L.param 192 .w32 = some z := by
+    rcases h : MemRead.intAt? L.param 192 .w32 with _ | z
+    · exfalso
+      lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params, h] at h_d
+    · exact ⟨z, rfl⟩
+  obtain ⟨z192, h192⟩ := h192_some
+  lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params,
+    p444.2.1, p96.2.1, p176.2.1, p180.2.1, p120.2.1, p204.2.1, p464.2.1,
+    p465.2.1, p112.2.1, p128.2.1, p144.2.1, p136.2.1, h192]
+    at h_b h_h h_d h_lq h_nsplit h_drnd h_kt h_align16 h_stride_mod8 h_flags h_ns_b h_grid
+  have h_d_val : sz.D = 128 := by omega
+  have hs_z192 : signedBits .w32 z192 = 128 := by omega
+  rw [hs_z192] at h_drnd
+  have h_drnd_sb : signedBits .w32 (paramInt L 204 .w32) = 128 := by
+    rcases h_drnd with ⟨_, h⟩ | ⟨hf, _⟩
+    · simpa [show Int.tdiv (128 + 31) 32 * 32 = 128 by decide] using h
+    · exfalso; exact hf (by decide)
+  have h_drnd_eq : paramInt L 204 .w32 = 128 :=
+    (signedBits_eq_of_nonneg p204.2.2.1 p204.2.2.2 (by decide) h_drnd_sb).2
+  obtain ⟨h_b_31, h_b_eq⟩ := signedBits_eq_of_nonneg p176.2.2.1 p176.2.2.2 (Nat.cast_nonneg sz.B) h_b
+  obtain ⟨h_h_31, h_h_eq⟩ := signedBits_eq_of_nonneg p96.2.2.1 p96.2.2.2 (Nat.cast_nonneg sz.H) h_h
+  obtain ⟨h_lq_31, h_lq_eq⟩ := signedBits_eq_of_nonneg p180.2.2.1 p180.2.2.2 (Nat.cast_nonneg sz.Lq) h_lq
+  obtain ⟨h_ns_31, h_ns_eq⟩ := signedBits_eq_of_nonneg p444.2.2.1 p444.2.2.2 (Nat.cast_nonneg sz.Nsplit) h_nsplit
+  simp only [Width.bits, Nat.reduceSub] at h_b_31 h_h_31 h_lq_31
+  rw [h_b_eq] at h_b_31; rw [h_h_eq] at h_h_31; rw [h_lq_eq] at h_lq_31
+  have p168_b := p168.2.2; have p120_b := p120.2.2; have p464_b := p464.2.2
+  have p160_b := p160.2.2; have p465_b := p465.2.2; have p112_b := p112.2.2
+  simp only [Width.bits, Int.reducePow] at p168_b p120_b p464_b p160_b p465_b p112_b
+  rw [h_nsplit] at h_ns_b
+  have hN_b : 1 < sz.Nsplit ∧ sz.Nsplit ≤ 2 := by omega
+  rw [h_b, h_h, h_lq] at h_grid
+  have hbhlq_nn : (0 : ℤ) ≤ (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) :=
+    mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Nat.cast_nonneg _)
+  rw [Int.tdiv_eq_ediv_of_nonneg (by omega : (0 : ℤ) ≤ (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) + 4 - 1)] at h_grid
+  have hgx_eq : (L.nctaid.x : ℤ) = ((sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) + 3) / 4 := by omega
+  have hgy_eq : L.nctaid.y = 1 := by omega
+  have hgz_eq : L.nctaid.z = 1 := by omega
+  have ha_o : paramInt L 112 .w64 % 16 = 0 := Int.emod_eq_zero_of_dvd h_align16.1
+  have ha_oa : paramInt L 120 .w64 % 16 = 0 := Int.emod_eq_zero_of_dvd h_align16.2
+  rcases h_stride_mod8 with ⟨hsm_b, hsm_r, hsm_h⟩
+  exact {
+    hntid     := hntid
+    hgx       := hgx_eq
+    hgy       := hgy_eq
+    hgz       := hgz_eq
+    hcx_lim   := hcx_lim
+    hload_444 := p444.1, hint_444 := p444.2.1
+    hload_96  := p96.1,  hint_96  := p96.2.1
+    hload_176 := p176.1, hint_176 := p176.2.1
+    hload_180 := p180.1, hint_180 := p180.2.1
+    hload_168 := p168.1, hint_168 := p168.2.1
+    hload_120 := p120.1, hint_120 := p120.2.1
+    hload_204 := p204.1, hint_204 := p204.2.1
+    hload_464 := p464.1, hint_464 := p464.2.1
+    hload_160 := p160.1, hint_160 := p160.2.1
+    hload_465 := p465.1, hint_465 := p465.2.1
+    hload_112 := p112.1, hint_112 := p112.2.1
+    hload_128 := p128.1, hint_128 := p128.2.1
+    hload_144 := p144.1, hint_144 := p144.2.1
+    hload_136 := p136.1, hint_136 := p136.2.1
+    hNsplit   := hN_b
+    h_nsplits := h_ns_eq
+    h_b       := ⟨h_b_eq, h_b_31⟩
+    h_h       := ⟨h_h_eq, h_h_31⟩
+    h_lq      := ⟨h_lq_eq, h_lq_31⟩
+    h_d       := h_d_val
+    h_drnd    := h_drnd_eq
+    hp_o      := ⟨p112_b.1, p112_b.2, ha_o⟩
+    hp_oacc   := ⟨p120_b.1, p120_b.2, ha_oa⟩
+    hp_lse    := ⟨p160_b.1, p160_b.2⟩
+    hp_lseacc := ⟨p168_b.1, p168_b.2⟩
+    hs_o_b    := hsm_b
+    hs_o_r    := hsm_r
+    hs_o_h    := hsm_h
+    h_flags   := ⟨⟨p464_b.1, h_flags.1⟩, ⟨p465_b.1, h_flags.2⟩⟩
+  }
+
+/-! ## 5. View Layout Evaluation Lemmas (`o`, `softmax_lse`, `oaccum`, `softmax_lseaccum`) -/
+
+set_option maxHeartbeats 8000000 in
+private theorem eval_o_view {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes}
+    (F : PreFacts L sz)
+    {layout} (hlay : ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout) :
+    ∃ view, layout.outputs[0]? = some view ∧ ∃ (f_layout : view.shape.Tensor Layout.Expr),
+      view.f_layout = some f_layout ∧
+      (∀ bi ii hi di : ℤ,
+        view.shape.InShape [bi, ii, hi, di] ↔
+          (0 ≤ bi ∧ bi < sz.B) ∧ (0 ≤ ii ∧ ii < sz.Lq) ∧ (0 ≤ hi ∧ hi < sz.H) ∧ (0 ≤ di ∧ di < sz.D)) ∧
+      (∀ (e : Spec.Shape.Index view.shape) (bi ii hi di : ℤ),
+        Spec.Shape.Index.toInts e = [bi, ii, hi, di] →
+        eval binding params L M₀ (view.shape.at view.var e + view.shape.at f_layout e) =
+          some (.pointer (paramInt L 112 .w64 +
+            (bi * signedBits .w64 (paramInt L 128 .w64) +
+             ii * signedBits .w64 (paramInt L 136 .w64) +
+             hi * signedBits .w64 (paramInt L 144 .w64) + di) * 2)
+            (.float .bf16))) := by
+  dsimp only [MemSpec.of, memSpec, flash_fwd_splitkv_combine_kernel_spec] at hlay
+  injection hlay with hlay_eq; subst hlay_eq
+  refine ⟨_, rfl, _, rfl, ?_, ?_⟩
+  · intro bi ii hi di
+    simp only [Spec.TensorLayout.withBuffer, Spec.TensorLayout.withTolerance, Spec.TensorLayout.of,
+      Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar,
+      Spec.Shape.inShape_dim_cons, Spec.Shape.inShape_scalar_nil, and_true]
+    exact ⟨fun ⟨hb, hi, hh, hd⟩ => ⟨hb, hi, hh, by simpa [Spec.Shape.inShape_dim_cons, Spec.Shape.inShape_scalar_nil] using hd⟩,
+           fun ⟨hb, hi, hh, hd⟩ => ⟨hb, hi, hh, by simpa [Spec.Shape.inShape_dim_cons, Spec.Shape.inShape_scalar_nil] using hd⟩⟩
+  · intro ⟨b_f, i_f, h_f, d_f, ⟨⟩⟩ bi ii hi di he
+    simp only [Spec.TensorLayout.withBuffer, Spec.TensorLayout.withTolerance, Spec.TensorLayout.of,
+      Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar,
+      Spec.Shape.Index.toInts_dim, Spec.Shape.Index.toInts_scalar, List.cons.injEq, and_true] at he
+    rcases he with ⟨rfl, rfl, rfl, rfl⟩
+    dsimp only [Spec.TensorLayout.withBuffer, Spec.TensorLayout.withTolerance]
+    lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params,
+      F.hint_112, F.hint_128, F.hint_136, F.hint_144]
+
+set_option maxHeartbeats 8000000 in
+private theorem eval_lse_out_view {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes}
+    (F : PreFacts L sz) (h464 : paramInt L 464 .w8 = 0) (h465 : paramInt L 465 .w8 = 0)
+    {layout} (hlay : ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout) :
+    ∃ view, layout.outputs[1]? = some view ∧ ∃ (f_layout : view.shape.Tensor Layout.Expr),
+      view.f_layout = some f_layout ∧
+      (∀ bi hi ii : ℤ,
+        view.shape.InShape [bi, hi, ii] ↔
+          (0 ≤ bi ∧ bi < sz.B) ∧ (0 ≤ hi ∧ hi < sz.H) ∧ (0 ≤ ii ∧ ii < sz.Lq)) ∧
+      (∀ (e : Spec.Shape.Index view.shape) (bi hi ii : ℤ),
+        Spec.Shape.Index.toInts e = [bi, hi, ii] →
+        eval binding params L M₀ (view.shape.at view.var e + view.shape.at f_layout e) =
+          some (.pointer (paramInt L 160 .w64 + (((bi * (sz.H : ℤ) + hi) * (sz.Lq : ℤ) + ii) * 4))
+            (.float .fp32))) := by
+  dsimp only [MemSpec.of, memSpec, flash_fwd_splitkv_combine_kernel_spec] at hlay
+  injection hlay with hlay_eq; subst hlay_eq
+  have hs96  : signedBits .w32 (paramInt L 96 .w32) = (sz.H : ℤ) := by rw [F.h_h.1]; exact signedBits_w32_of_lt F.h_h.2
+  have hs180 : signedBits .w32 (paramInt L 180 .w32) = (sz.Lq : ℤ) := by rw [F.h_lq.1]; exact signedBits_w32_of_lt F.h_lq.2
+  refine ⟨_, rfl, _, rfl, ?_, ?_⟩
+  · intro bi hi ii
+    simp only [Spec.TensorLayout.withBuffer, Spec.TensorLayout.withTolerance, Spec.TensorLayout.of,
+      Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar,
+      Spec.Shape.inShape_dim_cons, Spec.Shape.inShape_scalar_nil, and_true]
+    exact ⟨fun ⟨hb, hh, hi⟩ => ⟨hb, hh, by simpa [Spec.Shape.inShape_dim_cons, Spec.Shape.inShape_scalar_nil] using hi⟩,
+           fun ⟨hb, hh, hi⟩ => ⟨hb, hh, by simpa [Spec.Shape.inShape_dim_cons, Spec.Shape.inShape_scalar_nil] using hi⟩⟩
+  · intro ⟨b_f, h_f, i_f, ⟨⟩⟩ bi hi ii he
+    simp only [Spec.TensorLayout.withBuffer, Spec.TensorLayout.withTolerance, Spec.TensorLayout.of,
+      Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar,
+      Spec.Shape.Index.toInts_dim, Spec.Shape.Index.toInts_scalar, List.cons.injEq, and_true] at he
+    rcases he with ⟨rfl, rfl, rfl⟩
+    dsimp only [Spec.TensorLayout.withBuffer, Spec.TensorLayout.withTolerance]
+    lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params,
+      F.hint_160, F.hint_464, F.hint_465, F.hint_96, F.hint_180, h464, h465, hs96, hs180]
+
+set_option maxHeartbeats 8000000 in
+private theorem eval_lseaccum_view {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes}
+    (F : PreFacts L sz)
+    {layout} (hlay : ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout) :
+    ∃ view, layout.inputs[1]? = some view ∧ ∃ (f_layout : view.shape.Tensor Layout.Expr),
+      view.f_layout = some f_layout ∧
+      (∀ si bi hi ii : ℤ,
+        view.shape.InShape [si, bi, hi, ii] ↔
+          (0 ≤ si ∧ si < sz.Nsplit) ∧ (0 ≤ bi ∧ bi < sz.B) ∧ (0 ≤ hi ∧ hi < sz.H) ∧ (0 ≤ ii ∧ ii < sz.Lq)) ∧
+      (∀ (e : Spec.Shape.Index view.shape) (si bi hi ii : ℤ),
+        Spec.Shape.Index.toInts e = [si, bi, hi, ii] →
+        eval binding params L M₀ (view.shape.at view.var e + view.shape.at f_layout e) =
+          some (.pointer (paramInt L 168 .w64 + ((((si * (sz.B : ℤ) + bi) * (sz.H : ℤ) + hi) * (sz.Lq : ℤ) + ii) * 4))
+            (.float .fp32))) := by
+  dsimp only [MemSpec.of, memSpec, flash_fwd_splitkv_combine_kernel_spec] at hlay
+  injection hlay with hlay_eq; subst hlay_eq
+  have hs176 : signedBits .w32 (paramInt L 176 .w32) = (sz.B : ℤ) := by rw [F.h_b.1]; exact signedBits_w32_of_lt F.h_b.2
+  have hs96  : signedBits .w32 (paramInt L 96 .w32) = (sz.H : ℤ) := by rw [F.h_h.1]; exact signedBits_w32_of_lt F.h_h.2
+  have hs180 : signedBits .w32 (paramInt L 180 .w32) = (sz.Lq : ℤ) := by rw [F.h_lq.1]; exact signedBits_w32_of_lt F.h_lq.2
+  refine ⟨_, rfl, _, rfl, ?_, ?_⟩
+  · intro si bi hi ii
+    simp only [Spec.TensorLayout.of, Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar,
+      Spec.Shape.inShape_dim_cons, Spec.Shape.inShape_scalar_nil, and_true]
+    exact ⟨fun ⟨hs, hb, hh, hi⟩ => ⟨hs, hb, hh, by simpa [Spec.Shape.inShape_dim_cons, Spec.Shape.inShape_scalar_nil] using hi⟩,
+           fun ⟨hs, hb, hh, hi⟩ => ⟨hs, hb, hh, by simpa [Spec.Shape.inShape_dim_cons, Spec.Shape.inShape_scalar_nil] using hi⟩⟩
+  · intro ⟨s_f, b_f, h_f, i_f, ⟨⟩⟩ si bi hi ii he
+    simp only [Spec.TensorLayout.of, Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar,
+      Spec.Shape.Index.toInts_dim, Spec.Shape.Index.toInts_scalar, List.cons.injEq, and_true] at he
+    rcases he with ⟨rfl, rfl, rfl, rfl⟩
+    lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params,
+      F.hint_168, F.hint_176, F.hint_96, F.hint_180, hs176, hs96, hs180]
+
+set_option maxHeartbeats 8000000 in
+private theorem eval_oaccum_view {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes}
+    {s_st : (memSpec (𝕜 := 𝕜)).State sz} {i_in : (memSpec (𝕜 := 𝕜)).In sz}
+    (F : PreFacts L sz)
+    {layout} (hlay : ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout) :
+    ∃ view, layout.inputs[0]? = some view ∧ ∃ (f_layout : view.shape.Tensor Layout.Expr),
+      view.f_layout = some f_layout ∧
+      (∀ si bi hi ii di : ℤ,
+        view.shape.InShape [si, bi, hi, ii, di] ↔
+          (0 ≤ si ∧ si < sz.Nsplit) ∧ (0 ≤ bi ∧ bi < sz.B) ∧ (0 ≤ hi ∧ hi < sz.H) ∧
+          (0 ≤ ii ∧ ii < sz.Lq) ∧ (0 ≤ di ∧ di < sz.D)) ∧
+      (∀ e : Spec.Shape.Index view.shape,
+        ∃ x : ExtReal 𝕜, (⌞(view.tensor (s_st, i_in))[e]⌟ : Option (SrcValue 𝕜)) = some (.real x)) ∧
+      (∀ (e : Spec.Shape.Index view.shape) (si bi hi ii di : ℤ),
+        Spec.Shape.Index.toInts e = [si, bi, hi, ii, di] →
+        eval binding params L M₀ (view.shape.at view.var e + view.shape.at f_layout e) =
+          some (.pointer (paramInt L 120 .w64 +
+            (((((si * (sz.B : ℤ) + bi) * (sz.H : ℤ) + hi) * (sz.Lq : ℤ) + ii) * 128 + di) * 4))
+            (.float .fp32))) := by
+  dsimp only [MemSpec.of, memSpec, flash_fwd_splitkv_combine_kernel_spec] at hlay
+  injection hlay with hlay_eq; subst hlay_eq
+  have hs176 : signedBits .w32 (paramInt L 176 .w32) = (sz.B : ℤ) := by rw [F.h_b.1]; exact signedBits_w32_of_lt F.h_b.2
+  have hs96  : signedBits .w32 (paramInt L 96 .w32) = (sz.H : ℤ) := by rw [F.h_h.1]; exact signedBits_w32_of_lt F.h_h.2
+  have hs180 : signedBits .w32 (paramInt L 180 .w32) = (sz.Lq : ℤ) := by rw [F.h_lq.1]; exact signedBits_w32_of_lt F.h_lq.2
+  have hs204 : signedBits .w32 (paramInt L 204 .w32) = 128 := by rw [F.h_drnd]; decide
+  refine ⟨_, rfl, _, rfl, ?_, ?_, ?_⟩
+  · intro si bi hi ii di
+    simp only [Spec.TensorLayout.of, Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar,
+      Spec.Shape.inShape_dim_cons, Spec.Shape.inShape_scalar_nil, and_true]
+    exact ⟨fun ⟨hs, hb, hh, hi, hd⟩ => ⟨hs, hb, hh, hi, by simpa [Spec.Shape.inShape_dim_cons, Spec.Shape.inShape_scalar_nil] using hd⟩,
+           fun ⟨hs, hb, hh, hi, hd⟩ => ⟨hs, hb, hh, hi, by simpa [Spec.Shape.inShape_dim_cons, Spec.Shape.inShape_scalar_nil] using hd⟩⟩
+  · intro ⟨s_f, b_f, h_f, i_f, d_f, ⟨⟩⟩
+    exact ⟨((i_in.oaccum s_f b_f h_f i_f d_f : 𝕜) : ExtReal 𝕜), by lowered_simp []⟩
+  · intro ⟨s_f, b_f, h_f, i_f, d_f, ⟨⟩⟩ si bi hi ii di he
+    simp only [Spec.TensorLayout.of, Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar,
+      Spec.Shape.Index.toInts_dim, Spec.Shape.Index.toInts_scalar, List.cons.injEq, and_true] at he
+    rcases he with ⟨rfl, rfl, rfl, rfl, rfl⟩
+    lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params,
+      F.hint_120, F.hint_176, F.hint_96, F.hint_180, F.hint_204, hs176, hs96, hs180, hs204]
+
+/-! ## 6. Shared PTX `SymTerm` Evaluation Primitives -/
+
+private structure EnvAgrees (L : Launch 𝕜) (cid : Dim3) (t : Nat) (env : Var → Option (Val 𝕜)) : Prop where
+  htid : env .tid = some (.int t)
+  hcx  : env (.sreg .ctaidX) = some (.int cid.x)
+  hpar : ∀ off w, env (.param off w) = MemRead.load L.param off w
+
+private theorem envAgrees_cutThreadEnv (cuts : CutVal) (L : Launch 𝕜) (cid : Dim3) (t : Nat) :
+    EnvAgrees L cid t (cutThreadEnv cuts L cid t) :=
+  ⟨rfl, rfl, fun _ _ => rfl⟩
+
+private theorem envAgrees_cutIterEnv (cuts : CutVal) (L : Launch 𝕜) (cid : Dim3) (t : Nat)
+    (l? : Option LoopSummary) (iter : Nat) :
+    EnvAgrees L cid t (cutIterEnv cuts L cid t l? iter) := by
+  cases l? <;> exact ⟨rfl, rfl, fun _ _ => rfl⟩
+
+private theorem evalInt_env_param {L : Launch 𝕜} {cid : Dim3} {t : Nat} {env : Var → Option (Val 𝕜)}
+    (he : EnvAgrees L cid t env) (M : Mem 𝕜) {off : Nat} {w : Width} {z : ℤ}
+    (hl : MemRead.load L.param off w = some (.int z)) :
+    evalInt env M (.var (.param off w)) = some z := by
+  simp [evalInt, SymTerm.evalVal, he.hpar off w, hl]
+
+private theorem evalInt_setp_s64 {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {c : Cmp} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y) :
+    evalInt env M (.app2 (.setp c ⟨.s, .w64⟩) a b) =
+      some (if c.eval (toSigned .w64 x) (toSigned .w64 y) then 1 else 0) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_setp, Fn2.eval, ↓reduceIte, Option.map_some]
+
+private theorem evalInt_setp_s32 {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {c : Cmp} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y) :
+    evalInt env M (.app2 (.setp c ⟨.s, .w32⟩) a b) =
+      some (if c.eval (toSigned .w32 x) (toSigned .w32 y) then 1 else 0) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_setp, Fn2.eval, ↓reduceIte, Option.map_some]
+
+private theorem evalInt_setp_s16 {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {c : Cmp} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y) :
+    evalInt env M (.app2 (.setp c ⟨.s, .w16⟩) a b) =
+      some (if c.eval (toSigned .w16 x) (toSigned .w16 y) then 1 else 0) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_setp, Fn2.eval, ↓reduceIte, Option.map_some]
+
+private theorem evalInt_cvt_u8_u16 {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a : SymTerm} {x : ℤ}
+    (ha : evalInt env M a = some x) (hx0 : 0 ≤ x) (hx1 : x < 2 ^ 8) :
+    evalInt env M (.app1 (.cvt false .w8 false .w16 .w16) a) = some x := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, Option.bind_some,
+    fn1_evalVal_cvt, Fn1.eval, Width.bits, reduceCtorEq, false_and, ↓reduceIte,
+    Option.map_some, Option.some.injEq]
+  rw [Int.emod_eq_of_lt hx0 hx1, Int.emod_eq_of_lt hx0 (by omega), Int.emod_eq_of_lt hx0 (by omega)]
+
+private theorem evalInt_shl64_lit {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {bas : Basic} {a : SymTerm} {x : ℤ}
+    (c : ℤ) (k : Nat) (hc : c = (k : ℤ)) (hk : k ≤ 64) (ha : evalInt env M a = some x) :
+    evalInt env M (.app2 (.shl ⟨bas, .w64⟩) a (.const c)) = some ((x * 2 ^ k) % 2 ^ 64) := by
+  subst hc; exact evalInt_shl64 hk ha
+
+private theorem evalInt_shl32_lit {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {bas : Basic} {a : SymTerm} {x : ℤ}
+    (c : ℤ) (k : Nat) (hc : c = (k : ℤ)) (hk : k ≤ 32) (ha : evalInt env M a = some x) :
+    evalInt env M (.app2 (.shl ⟨bas, .w32⟩) a (.const c)) = some ((x * 2 ^ k) % 2 ^ 32) := by
+  subst hc; exact evalInt_shl32 hk ha
+
+private theorem evalInt_pnot {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a : SymTerm} {x : ℤ}
+    (ha : evalInt env M a = some x) :
+    evalInt env M (.app1 .pnot a) = some (1 - x) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, Option.bind_some, fn1_evalVal_pnot, Fn1.eval, Option.map_some]
+
+private theorem evalInt_pbin_and {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y) :
+    evalInt env M (.app2 (.pbin .and) a b) = some (if x = 1 ∧ y = 1 then 1 else 0) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb, fn2_evalVal_pbin, Fn2.eval]
+
+private theorem evalInt_pbin_or {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y) :
+    evalInt env M (.app2 (.pbin .or) a b) = some (if x = 1 ∨ y = 1 then 1 else 0) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb, fn2_evalVal_pbin, Fn2.eval]
+
+private theorem scratch_regs_pred_one (vb : Val 𝕜) :
+    (Scratch.regs [Val.int 0, vb]).pred 1 = false := by
+  simp only [Scratch.regs, show ¬ (1 = 0) by decide, ↓reduceIte, Nat.sub_self,
+    List.getElem?_cons_zero, Option.getD_some]
+  exact beq_eq_false_iff_ne.mpr (by intro hc; injection hc; omega)
+
+private theorem fn2_evalVal_pbin_and_zero_left (env : Var → Option (Val 𝕜)) (M : Mem 𝕜) (vb : Val 𝕜) :
+    Fn2.evalVal env M (.pbin .and) (.int 0) vb = some (.int 0) := by
+  cases vb with
+  | int z => simp [Fn2.evalVal, Fn2.isData, Fn2.eval]
+  | num _ _ | pair _ _ =>
+    change Scratch.run (.pbin .and ⟨0⟩ (.reg ⟨1⟩) (.reg ⟨2⟩)) .pred 0 [Val.int 0, _] = some (.int 0)
+    simp [Scratch.run, Scratch.thread, exec, Thread.eval, RegFile.get, scratch_regs_pred_one,
+      Thread.set, Thread.next, RegFile.set, upd]
+
+private theorem not_holdsIn_pbin_and_left {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a b : SymTerm}
+    (ha : evalInt env M a = some 0) :
+    ¬ HoldsIn env M (.app2 (.pbin .and) a b) := by
+  intro h
+  simp only [HoldsIn, SymTerm.evalVal, Option.bind_eq_bind, evalVal_of_evalInt ha, Option.bind_some] at h
+  cases hb : b.evalVal env M with
+  | none => simp [hb] at h
+  | some vb => simp [hb, fn2_evalVal_pbin_and_zero_left] at h
+
+private theorem evalVal_selp_true {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {c a b : SymTerm}
+    (hc : c.evalVal env M = some (.int 1)) :
+    (SymTerm.app3 .selp c a b).evalVal env M = a.evalVal env M := by
+  simp [SymTerm.evalVal, hc]
+
+private theorem evalInt_selp_true {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {c a : SymTerm} {v : ℤ}
+    (hc : evalInt env M c = some 1) (ha : evalInt env M a = some v) (b : SymTerm) :
+    evalInt env M (.app3 .selp c a b) = some v := by
+  rw [evalInt, evalVal_selp_true (evalVal_of_evalInt hc), ← evalInt]; exact ha
+
+private theorem evalInt_cvt_s32_64_nonneg {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {sd : Bool} {a : SymTerm} {x : ℤ}
+    (ha : evalInt env M a = some x) (hx0 : 0 ≤ x) (hx1 : x < 2 ^ 31) :
+    evalInt env M (.app1 (.cvt true .w32 sd .w64 .w64) a) = some x := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, Option.bind_some,
+    fn1_evalVal_cvt, Fn1.eval, Width.bits, ne_eq, not_true_eq_false, and_false, ↓reduceIte,
+    Option.map_some, Option.some.injEq]
+  rw [Int.emod_eq_of_lt hx0 (by omega), toSigned_w32_of_lt hx1,
+      Int.emod_eq_of_lt hx0 (by omega), Int.emod_eq_of_lt hx0 (by omega)]
+
+private theorem evalInt_cvt_u64_u32_mod {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a : SymTerm} {x : ℤ}
+    (ha : evalInt env M a = some x) :
+    evalInt env M (.app1 (.cvt false .w64 false .w32 .w32) a) = some (x % 2 ^ 32) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, Option.bind_some,
+    fn1_evalVal_cvt, Fn1.eval, Width.bits, reduceCtorEq, false_and, ↓reduceIte,
+    Option.map_some, Option.some.injEq]
+  rw [Int.emod_emod_of_dvd x (by decide : (2 ^ 32 : ℤ) ∣ 2 ^ 64),
+      Int.emod_emod_of_dvd x (by decide : (2 ^ 32 : ℤ) ∣ 2 ^ 32)]
+
+private theorem evalInt_add32_exact {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {bas : Basic} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y)
+    (h0 : 0 ≤ x + y) (h1 : x + y < 2 ^ 32) :
+    evalInt env M (.app2 (.ibin .add ⟨bas, .w32⟩) a b) = some (x + y) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_ibin, fn2_eval_add, Width.bits, Option.map_some, Option.some.injEq]
+  exact Int.emod_eq_of_lt h0 h1
+
+private theorem evalInt_sub32_exact {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {bas : Basic} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y)
+    (h0 : 0 ≤ x - y) (h1 : x - y < 2 ^ 32) :
+    evalInt env M (.app2 (.ibin .sub ⟨bas, .w32⟩) a b) = some (x - y) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_ibin, fn2_eval_sub, Width.bits, Option.map_some, Option.some.injEq]
+  exact Int.emod_eq_of_lt h0 h1
+
+private theorem evalInt_mulLo32_exact {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {bas : Basic} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y)
+    (h0 : 0 ≤ x * y) (h1 : x * y < 2 ^ 32) :
+    evalInt env M (.app2 (.ibin .mulLo ⟨bas, .w32⟩) a b) = some (x * y) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_ibin, fn2_eval_mulLo, Width.bits, Option.map_some, Option.some.injEq]
+  exact Int.emod_eq_of_lt h0 h1
+
+private theorem evalInt_div_s32_var {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y)
+    (hx0 : 0 ≤ x) (hx1 : x < 2 ^ 31) (hy0 : 0 < y) (hy1 : y < 2 ^ 31) :
+    evalInt env M (.app2 (.ibin .div ⟨.s, .w32⟩) a b) = some (x / y) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_ibin, Fn2.eval, IBin.eval, ITy.read, Width.bits,
+    toSigned_w32_of_lt hx1, toSigned_w32_of_lt hy1, ↓reduceIte, true_and]
+  have hne : ¬ (y = 0 ∨ x = -2 ^ (32 - 1) ∧ y = -1) := by omega
+  simp only [hne, ↓reduceIte, Int.tdiv_eq_ediv_of_nonneg hx0, Option.map_some, Option.some.injEq]
+  exact Int.emod_eq_of_lt (Int.ediv_nonneg hx0 (le_of_lt hy0)) (lt_of_le_of_lt (Int.ediv_le_self y hx0) (lt_trans hx1 (by decide)))
+
+private theorem evalInt_rem_s32_var {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y)
+    (hx0 : 0 ≤ x) (hx1 : x < 2 ^ 31) (hy0 : 0 < y) (hy1 : y < 2 ^ 31) :
+    evalInt env M (.app2 (.ibin .rem ⟨.s, .w32⟩) a b) = some (x % y) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_ibin, Fn2.eval, IBin.eval, ITy.read, Width.bits,
+    toSigned_w32_of_lt hx1, toSigned_w32_of_lt hy1, ↓reduceIte, true_and]
+  have hne : ¬ (y = 0 ∨ x = -2 ^ (32 - 1) ∧ y = -1) := by omega
+  have hy_ne : y ≠ 0 := by omega
+  simp only [hne, ↓reduceIte, Int.tmod_eq_emod_of_nonneg hx0, Option.map_some, Option.some.injEq]
+  exact Int.emod_eq_of_lt (Int.emod_nonneg x hy_ne) (lt_trans (Int.emod_lt_of_pos x hy0) (lt_trans hy1 (by decide : (2 ^ 31 : ℤ) < 2 ^ 32)))
+
+private theorem evalInt_madLo32_exact {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {bas : Basic} {a b c : SymTerm} {x y z : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y) (hc : evalInt env M c = some z)
+    (h0 : 0 ≤ x * y + z) (h1 : x * y + z < 2 ^ 32) :
+    evalInt env M (.app3 (.madLo ⟨bas, .w32⟩) a b c) = some (x * y + z) := by
+  dsimp only [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb, evalVal_of_evalInt hc,
+    Option.bind_some, fn3_evalVal_madLo, Fn3.eval, Width.bits, Option.map_some, Option.some.injEq]
+  exact Int.emod_eq_of_lt h0 h1
+
+private theorem evalInt_mulWide_s32 {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y)
+    (hx0 : 0 ≤ x) (hx1 : x < 2 ^ 31) (hy0 : 0 ≤ y) (hy1 : y < 2 ^ 31) :
+    evalInt env M (.app2 (.mulWide ⟨.s, .w32⟩) a b) = some (x * y) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_mulWide, Fn2.eval, reduceCtorEq, ↓reduceIte,
+    ITy.read, Width.dbl, Width.bits, Option.map_some, Option.some.injEq]
+  rw [toSigned_w32_of_lt hx1, toSigned_w32_of_lt hy1]
+  exact Int.emod_eq_of_lt (mul_nonneg hx0 hy0) (by nlinarith)
+
+private theorem evalInt_sub64_mod {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {bas : Basic} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y) :
+    evalInt env M (.app2 (.ibin .sub ⟨bas, .w64⟩) a b) = some ((x - y) % 2 ^ 64) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_ibin, fn2_eval_sub, Width.bits, Option.map_some]
+
+private theorem evalInt_div_s64_var {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y)
+    (hx0 : 0 ≤ x) (hx1 : x < 2 ^ 63) (hy0 : 0 < y) (hy1 : y < 2 ^ 63) :
+    evalInt env M (.app2 (.ibin .div ⟨.s, .w64⟩) a b) = some (x / y) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_ibin, Fn2.eval, IBin.eval, ITy.read, Width.bits,
+    toSigned_w64_of_lt hx1, toSigned_w64_of_lt hy1, ↓reduceIte, true_and]
+  have hne : ¬ (y = 0 ∨ x = -2 ^ (64 - 1) ∧ y = -1) := by omega
+  simp only [hne, ↓reduceIte, Int.tdiv_eq_ediv_of_nonneg hx0, Option.map_some, Option.some.injEq]
+  exact Int.emod_eq_of_lt (Int.ediv_nonneg hx0 (le_of_lt hy0)) (lt_of_le_of_lt (Int.ediv_le_self y hx0) (lt_trans hx1 (by decide)))
+
+private theorem evalInt_rem_s64_var {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y)
+    (hx0 : 0 ≤ x) (hx1 : x < 2 ^ 63) (hy0 : 0 < y) (hy1 : y < 2 ^ 63) :
+    evalInt env M (.app2 (.ibin .rem ⟨.s, .w64⟩) a b) = some (x % y) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_ibin, Fn2.eval, IBin.eval, ITy.read, Width.bits,
+    toSigned_w64_of_lt hx1, toSigned_w64_of_lt hy1, ↓reduceIte, true_and]
+  have hne : ¬ (y = 0 ∨ x = -2 ^ (64 - 1) ∧ y = -1) := by omega
+  have hy_ne : y ≠ 0 := by omega
+  simp only [hne, ↓reduceIte, Int.tmod_eq_emod_of_nonneg hx0, Option.map_some, Option.some.injEq]
+  exact Int.emod_eq_of_lt (Int.emod_nonneg x hy_ne) (lt_trans (Int.emod_lt_of_pos x hy0) (lt_trans hy1 (by decide : (2 ^ 63 : ℤ) < 2 ^ 64)))
+
+private theorem evalInt_div_u64 {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a : SymTerm} {x : ℤ} (d : ℤ)
+    (ha : evalInt env M a = some x) (hx0 : 0 ≤ x) (hx1 : x < 2 ^ 64) (hd0 : 0 < d) :
+    evalInt env M (.app2 (.ibin .div ⟨.u, .w64⟩) a (.const d)) = some (x / d) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, SymTerm.evalVal,
+    Option.bind_some, fn2_evalVal_ibin, Fn2.eval, IBin.eval, ITy.read, reduceCtorEq, false_and, or_false,
+    show ¬ (d = 0) by omega, ↓reduceIte, Width.bits, Option.map_some, Option.some.injEq]
+  rw [Int.tdiv_eq_ediv_of_nonneg hx0]
+  exact Int.emod_eq_of_lt (Int.ediv_nonneg hx0 (by omega)) (lt_of_le_of_lt (Int.ediv_le_self d hx0) hx1)
+
+private theorem evalInt_rem_u64 {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a : SymTerm} {x : ℤ} (d : ℤ)
+    (ha : evalInt env M a = some x) (hx0 : 0 ≤ x) (hd0 : 0 < d) (hd1 : d ≤ 2 ^ 64) :
+    evalInt env M (.app2 (.ibin .rem ⟨.u, .w64⟩) a (.const d)) = some (x % d) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, SymTerm.evalVal,
+    Option.bind_some, fn2_evalVal_ibin, Fn2.eval, IBin.eval, ITy.read, reduceCtorEq, false_and, or_false,
+    show ¬ (d = 0) by omega, ↓reduceIte, Width.bits, Option.map_some, Option.some.injEq]
+  rw [Int.tmod_eq_emod_of_nonneg hx0]
+  exact Int.emod_eq_of_lt (Int.emod_nonneg x (by omega)) (lt_of_lt_of_le (Int.emod_lt_of_pos x hd0) hd1)
+
+private theorem evalInt_shr_u64 {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a : SymTerm} {x : ℤ}
+    (c : ℤ) (k : Nat) (hc : c = (k : ℤ)) (hk : k ≤ 64) (ha : evalInt env M a = some x)
+    (hx0 : 0 ≤ x) (hx1 : x < 2 ^ 64) :
+    evalInt env M (.app2 (.shr ⟨.u, .w64⟩) a (.const c)) = some (x / 2 ^ k) := by
+  subst hc
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, SymTerm.evalVal,
+    Option.bind_some, fn2_evalVal_shr, Fn2.eval, ITy.read, reduceCtorEq, ↓reduceIte,
+    Width.bits, Int.toNat_natCast, Nat.min_eq_left hk, Option.map_some, Option.some.injEq]
+  have hpos : (0 : ℤ) < 2 ^ k := by positivity
+  exact Int.emod_eq_of_lt (Int.ediv_nonneg hx0 (le_of_lt hpos)) (lt_of_le_of_lt (Int.ediv_le_self _ hx0) hx1)
+
+private theorem evalInt_and_u64 {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a : SymTerm} {x : ℤ} (m : ℤ)
+    (ha : evalInt env M a = some x) (hx0 : 0 ≤ x) (hx1 : x < 2 ^ 64) (hm0 : 0 ≤ m) (hm1 : m < 2 ^ 64) :
+    evalInt env M (.app2 (.ibin .and ⟨.u, .w64⟩) a (.const m)) = some ((x.toNat &&& m.toNat : ℕ) : ℤ) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, SymTerm.evalVal,
+    Option.bind_some, fn2_evalVal_ibin, Fn2.eval, IBin.eval, ITy.read, reduceCtorEq, ↓reduceIte,
+    bitsOf, Width.bits, Option.map_some, Option.some.injEq]
+  rw [Int.emod_eq_of_lt hx0 hx1, Int.emod_eq_of_lt hm0 hm1]
+  have hlt : (x.toNat &&& m.toNat) < 2 ^ 64 := lt_of_le_of_lt Nat.and_le_left (by omega)
+  exact Int.emod_eq_of_lt (Int.natCast_nonneg _) (by exact_mod_cast hlt)
+
+private theorem evalInt_or_u64 {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y)
+    (hx0 : 0 ≤ x) (hx1 : x < 2 ^ 64) (hy0 : 0 ≤ y) (hy1 : y < 2 ^ 64) :
+    evalInt env M (.app2 (.ibin .or ⟨.u, .w64⟩) a b) = some ((x.toNat ||| y.toNat : ℕ) : ℤ) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_ibin, Fn2.eval, IBin.eval, ITy.read, reduceCtorEq, ↓reduceIte,
+    bitsOf, Width.bits, Option.map_some, Option.some.injEq]
+  rw [Int.emod_eq_of_lt hx0 hx1, Int.emod_eq_of_lt hy0 hy1]
+  have hlt : (x.toNat ||| y.toNat) < 2 ^ 64 := Nat.or_lt_two_pow (by omega) (by omega)
+  exact Int.emod_eq_of_lt (Int.natCast_nonneg _) (by exact_mod_cast hlt)
+
+private theorem evalInt_or_zero_right {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a : SymTerm} {x : ℕ}
+    (ha : evalInt env M a = some (x : ℤ)) (hx : (x : ℤ) < 2 ^ 64) :
+    evalInt env M (.app2 (.ibin .or ⟨.u, .w64⟩) a (.const 0)) = some (x : ℤ) := by
+  have hor := evalInt_or_u64 ha (evalInt_const env M 0) (Nat.cast_nonneg _) hx (by decide) (by decide)
+  simpa only [Int.toNat_natCast, show (0 : ℤ).toNat = 0 by decide, Nat.or_zero] using hor
+
+private theorem evalInt_zbin_emod {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a : SymTerm} {x : ℤ} (d : ℤ)
+    (ha : evalInt env M a = some x) (hd : d ≠ 0) :
+    evalInt env M (.app2 (.zbin .emod .int) a (.const d)) = some (x % d) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, SymTerm.evalVal, Option.bind_some,
+    fn2_evalVal_zbin, ZBin.evalInt, ZTy.holds, Bool.and_self, Bool.not_true, Bool.false_eq_true,
+    hd, ↓reduceIte, Option.map_some]
+
+private theorem evalInt_max_s64 {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {a b : SymTerm} {x y : ℤ}
+    (ha : evalInt env M a = some x) (hb : evalInt env M b = some y)
+    (hx0 : 0 ≤ x) (hx1 : x < 2 ^ 63) (hy0 : 0 ≤ y) (hy1 : y < 2 ^ 63) :
+    evalInt env M (.app2 (.ibin .max ⟨.s, .w64⟩) a b) = some (Max.max x y) := by
+  rw [evalInt, SymTerm.evalVal]
+  simp only [Option.bind_eq_bind, evalVal_of_evalInt ha, evalVal_of_evalInt hb,
+    Option.bind_some, fn2_evalVal_ibin, Fn2.eval, IBin.eval, ITy.read, Width.bits,
+    toSigned_w64_of_lt hx1, toSigned_w64_of_lt hy1, ↓reduceIte, Option.map_some, Option.some.injEq]
+  exact Int.emod_eq_of_lt (le_max_of_le_left hx0) (max_lt (by omega) (by omega))
+
+private theorem indicesAt_3_eq {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {v : Nat}
+    {a b c : SymTerm} {va vb vc : ℤ}
+    (ha : evalInt env M a = some va) (hb : evalInt env M b = some vb) (hc : evalInt env M c = some vc) :
+    (ViewElem.mk v [a, b, c]).indicesAt env M = some [va, vb, vc] := by
+  simp [ViewElem.indicesAt, ha, hb, hc]
+
+private theorem indicesAt_4_eq {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {v : Nat}
+    {a b c d : SymTerm} {va vb vc vd : ℤ}
+    (ha : evalInt env M a = some va) (hb : evalInt env M b = some vb)
+    (hc : evalInt env M c = some vc) (hd : evalInt env M d = some vd) :
+    (ViewElem.mk v [a, b, c, d]).indicesAt env M = some [va, vb, vc, vd] := by
+  simp [ViewElem.indicesAt, ha, hb, hc, hd]
+
+private theorem indicesAt_5_eq {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {v : Nat}
+    {a b c d e : SymTerm} {va vb vc vd ve : ℤ}
+    (ha : evalInt env M a = some va) (hb : evalInt env M b = some vb)
+    (hc : evalInt env M c = some vc) (hd : evalInt env M d = some vd) (he : evalInt env M e = some ve) :
+    (ViewElem.mk v [a, b, c, d, e]).indicesAt env M = some [va, vb, vc, vd, ve] := by
+  simp [ViewElem.indicesAt, ha, hb, hc, hd, he]
+
+private theorem eval_w0_indices {env : Var → Option (Val 𝕜)} {M : Mem 𝕜} {bi hi ii : ℤ}
+    (hc : evalInt env M t7 = some 1)
+    (hb : evalInt env M (.app2 (.ibin .div ⟨.s, .w64⟩) t12 t13) = some bi)
+    (hh : evalInt env M (.app2 (.ibin .rem ⟨.s, .w64⟩) t12 t13) = some hi)
+    (hr : evalInt env M t19 = some ii) :
+    ({ view := 1, indices := [SymTerm.app3 (Fn3.selp) (t7) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t12) (t13)) (SymTerm.app3 (Fn3.selp) (t15) (t10) (SymTerm.app3 (Fn3.selp) (t17) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t12) (t18)) (t10))), SymTerm.app3 (Fn3.selp) (t7) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t12) (t13)) (SymTerm.app3 (Fn3.selp) (t15) (SymTerm.const 0) (SymTerm.app3 (Fn3.selp) (t17) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t12) (t18)) (SymTerm.const 0))), SymTerm.app3 (Fn3.selp) (t7) (t19) (SymTerm.app3 (Fn3.selp) (t15) (SymTerm.const 0) (SymTerm.app3 (Fn3.selp) (t17) (t19) (SymTerm.const 0)))] } : ViewElem).indicesAt env M = some [bi, hi, ii] :=
+  indicesAt_3_eq (evalInt_selp_true hc hb _) (evalInt_selp_true hc hh _) (evalInt_selp_true hc hr _)
+
+/-! ## 7. Shared Kernel Subterm Evaluations under `SafeCombineWrites` -/
+
+private theorem grid_bounds_of_safe {L : Launch 𝕜} {sz : Sizes}
+    (F : PreFacts L sz) (hSafe : SafeCombineWrites L sz)
+    {cid : Dim3} (hcx : cid.x < L.nctaid.x) :
+    0 < (sz.B : ℤ) ∧ 0 < (sz.H : ℤ) ∧ 0 < (sz.Lq : ℤ) ∧
+    (sz.H : ℤ) * (sz.Lq : ℤ) < 2 ^ 31 ∧
+    4 * (cid.x : ℤ) + 4 ≤ (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) := by
+  obtain ⟨_, _, hdiv4, hbhlq_31⟩ := hSafe
+  have hgx := F.hgx
+  have hbhlq_pos : 0 < (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) := by omega
+  have hb0 : (0 : ℤ) ≤ sz.B := Nat.cast_nonneg _
+  have hh0 : (0 : ℤ) ≤ sz.H := Nat.cast_nonneg _
+  have hl0 : (0 : ℤ) ≤ sz.Lq := Nat.cast_nonneg _
+  have hb_pos : 0 < (sz.B : ℤ) := by
+    by_contra h; have hb_z : (sz.B : ℤ) = 0 := by omega
+    rw [hb_z] at hbhlq_pos; norm_num at hbhlq_pos
+  have hh_pos : 0 < (sz.H : ℤ) := by
+    by_contra h; have hh_z : (sz.H : ℤ) = 0 := by omega
+    rw [hh_z] at hbhlq_pos; norm_num at hbhlq_pos
+  have hl_pos : 0 < (sz.Lq : ℤ) := by
+    by_contra h; have hl_z : (sz.Lq : ℤ) = 0 := by omega
+    rw [hl_z] at hbhlq_pos; norm_num at hbhlq_pos
+  have hhlq_le : (sz.H : ℤ) * (sz.Lq : ℤ) ≤ (sz.B : ℤ) * ((sz.H : ℤ) * (sz.Lq : ℤ)) :=
+    le_mul_of_one_le_left (mul_nonneg hh0 hl0) hb_pos
+  have hhlq_31 : (sz.H : ℤ) * (sz.Lq : ℤ) < 2 ^ 31 := by linarith
+  have hcx4 : 4 * (cid.x : ℤ) + 4 ≤ (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) := by omega
+  exact ⟨hb_pos, hh_pos, hl_pos, hhlq_31, hcx4⟩
+
+private theorem eval_t1_c_both {L : Launch 𝕜} {sz : Sizes} (F : PreFacts L sz)
+    (h464 : paramInt L 464 .w8 = 0) (h465 : paramInt L 465 .w8 = 0)
+    {cid : Dim3} {t : Nat} {env : Var → Option (Val 𝕜)} (he : EnvAgrees L cid t env) (M₀ : Mem 𝕜) :
+    evalInt env M₀ t1 = some 1 ∧
+    evalInt env M₀ (.app1 .pnot t1) = some 0 ∧
+    evalInt env M₀ t7 = some 1 := by
+  have hp464 : evalInt env M₀ (.var (.param 464 .w8)) = some 0 := by
+    rw [← h464]; exact evalInt_env_param he M₀ F.hload_464
+  have hp465 : evalInt env M₀ (.var (.param 465 .w8)) = some 0 := by
+    rw [← h465]; exact evalInt_env_param he M₀ F.hload_465
+  have ht1 : evalInt env M₀ t1 = some 1 := by
+    unfold t1
+    have hcvt := evalInt_cvt_u8_u16 hp464 (by decide) (by decide)
+    rw [evalInt_setp_s16 hcvt (evalInt_const env M₀ 0)]; decide
+  have hpnot1 : evalInt env M₀ (.app1 .pnot t1) = some 0 := by
+    rw [evalInt_pnot ht1]; decide
+  have hc_sw : evalInt env M₀ t5 = some 1 := by
+    unfold t5; rw [evalInt_setp_s64 hp465 (evalInt_const env M₀ 0)]; decide
+  have hc_un : evalInt env M₀ t6 = some 1 := by
+    unfold t6; rw [evalInt_setp_s64 hp464 (evalInt_const env M₀ 0)]; decide
+  have hc_b : evalInt env M₀ t7 = some 1 := by
+    unfold t7; rw [evalInt_pbin_and hc_sw hc_un]; decide
+  exact ⟨ht1, hpnot1, hc_b⟩
+
+private theorem eval_cta_size_terms {L : Launch 𝕜} {sz : Sizes}
+    (F : PreFacts L sz) (hSafe : SafeCombineWrites L sz)
+    {cid : Dim3} {t : Nat} {env : Var → Option (Val 𝕜)} (he : EnvAgrees L cid t env) (M₀ : Mem 𝕜)
+    (hcx : cid.x < L.nctaid.x) :
+    evalInt env M₀ t2 = some (4 * (cid.x : ℤ)) ∧
+    evalInt env M₀ t106 = some (4 * (cid.x : ℤ)) ∧
+    evalInt env M₀ t8 = some (cid.x : ℤ) ∧
+    evalInt env M₀ t9 = some (4 * (cid.x : ℤ)) ∧
+    evalInt env M₀ t11 = some (sz.Lq : ℤ) ∧
+    evalInt env M₀ t13 = some (sz.H : ℤ) ∧
+    evalInt env M₀ t68 = some ((sz.H : ℤ) * (sz.Lq : ℤ)) ∧
+    evalInt env M₀ t31 = some ((sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ)) ∧
+    evalInt env M₀ t111 = some ((sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ)) := by
+  obtain ⟨hb_pos, hh_pos, hl_pos, hhlq_31, hcx4_le⟩ := grid_bounds_of_safe F hSafe hcx
+  have hbhlq_31 := hSafe.2.2.2
+  have hcx_lim := F.hcx_lim
+  have hcx_v : evalInt env M₀ (.var (.sreg .ctaidX)) = some (cid.x : ℤ) := by
+    simp [evalInt, SymTerm.evalVal, he.hcx]
+  have hp96 : evalInt env M₀ (.var (.param 96 .w32)) = some (sz.H : ℤ) := by
+    rw [← F.h_h.1]; exact evalInt_env_param he M₀ F.hload_96
+  have hp176 : evalInt env M₀ (.var (.param 176 .w32)) = some (sz.B : ℤ) := by
+    rw [← F.h_b.1]; exact evalInt_env_param he M₀ F.hload_176
+  have hp180 : evalInt env M₀ (.var (.param 180 .w32)) = some (sz.Lq : ℤ) := by
+    rw [← F.h_lq.1]; exact evalInt_env_param he M₀ F.hload_180
+  have hshl_cx : evalInt env M₀ (.app2 (.shl ⟨.b, .w32⟩) (.var (.sreg .ctaidX)) (.const 2)) =
+      some (4 * (cid.x : ℤ)) := by
+    rw [evalInt_shl32_lit (bas := .b) 2 2 rfl (by decide) hcx_v,
+        show (cid.x : ℤ) * 2 ^ 2 = 4 * (cid.x : ℤ) by ring,
+        Int.emod_eq_of_lt (by omega) (by omega)]
+  have ht2 : evalInt env M₀ t2 = some (4 * (cid.x : ℤ)) := by
+    unfold t2; exact evalInt_cvt_s32_64_nonneg (sd := true) hshl_cx (by omega) (by omega)
+  have hcx4_32 : evalInt env M₀ t106 = some (4 * (cid.x : ℤ)) := by
+    unfold t106; rw [evalInt_cvt_u64_u32_mod ht2, Int.emod_eq_of_lt (by omega) (by omega)]
+  have hcx_u64 : evalInt env M₀ t8 = some (cid.x : ℤ) := by
+    unfold t8; exact evalInt_cvt_s32_64_nonneg (sd := false) hcx_v (Nat.cast_nonneg _) (by omega)
+  have hcx4_u64 : evalInt env M₀ t9 = some (4 * (cid.x : ℤ)) := by
+    unfold t9
+    rw [evalInt_mulLo64 (bas := .s) hcx_u64 (evalInt_const env M₀ 4),
+        show (cid.x : ℤ) * 4 = 4 * (cid.x : ℤ) by ring,
+        Int.emod_eq_of_lt (by omega) (by omega)]
+  have hlq_u64 : evalInt env M₀ t11 = some (sz.Lq : ℤ) := by
+    unfold t11; exact evalInt_cvt_s32_64_nonneg (sd := false) hp180 (Nat.cast_nonneg _) F.h_lq.2
+  have hh_u64 : evalInt env M₀ t13 = some (sz.H : ℤ) := by
+    unfold t13; exact evalInt_cvt_s32_64_nonneg (sd := false) hp96 (Nat.cast_nonneg _) F.h_h.2
+  have hhlq_32 : evalInt env M₀ t68 = some ((sz.H : ℤ) * (sz.Lq : ℤ)) := by
+    unfold t68; exact evalInt_mulLo32_exact (bas := .s) hp96 hp180 (by positivity) (by omega)
+  have hhb_31 : (sz.H : ℤ) * (sz.B : ℤ) < 2 ^ 31 := by
+    have hle : (sz.H : ℤ) * (sz.B : ℤ) ≤ ((sz.H : ℤ) * (sz.B : ℤ)) * (sz.Lq : ℤ) :=
+      le_mul_of_one_le_right (by positivity) hl_pos
+    linarith [show ((sz.H : ℤ) * (sz.B : ℤ)) * (sz.Lq : ℤ) = (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) by ring]
+  have hhb_32 := evalInt_mulLo32_exact (bas := .s) hp96 hp176 (by positivity) (by omega)
+  have hbhlq_raw := evalInt_mulLo32_exact (bas := .s) hhb_32 hp180 (by positivity) (by linarith [show (sz.H : ℤ) * (sz.B : ℤ) * (sz.Lq : ℤ) = (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) by ring])
+  rw [show (sz.H : ℤ) * (sz.B : ℤ) * (sz.Lq : ℤ) = (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) by ring] at hbhlq_raw
+  have hbhlq_64 : evalInt env M₀ t31 = some ((sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ)) := by
+    unfold t31; exact evalInt_cvt_s32_64_nonneg (sd := true) hbhlq_raw (by positivity) hbhlq_31
+  have hbhlq_32 : evalInt env M₀ t111 = some ((sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ)) := by
+    unfold t111; rw [evalInt_cvt_u64_u32_mod hbhlq_64, Int.emod_eq_of_lt (by positivity) (by omega)]
+  exact ⟨ht2, hcx4_32, hcx_u64, hcx4_u64, hlq_u64, hh_u64, hhlq_32, hbhlq_64, hbhlq_32⟩
+
+/-! ## 8. `writes_land_under_safe` & `one_writer` -/
+
+set_option maxHeartbeats 8000000 in
+private theorem eval_w2_w3_common {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes}
+    (F : PreFacts L sz) (hSafe : SafeCombineWrites L sz)
+    {cid : Dim3} {t : Nat} {env : Var → Option (Val 𝕜)} (he : EnvAgrees L cid t env)
+    (hcx : cid.x < L.nctaid.x) (ht : t < 128) :
+    let gRow : ℤ := 4 * (cid.x : ℤ) + (t / 32 : ℕ)
+    let bVal : ℤ := (gRow / (sz.Lq : ℤ)) / (sz.H : ℤ)
+    let hVal : ℤ := (gRow / (sz.Lq : ℤ)) % (sz.H : ℤ)
+    let iVal : ℤ := gRow % (sz.Lq : ℤ)
+    let base : ℤ := paramInt L 112 .w64 +
+      (bVal * signedBits .w64 (paramInt L 128 .w64) +
+       iVal * signedBits .w64 (paramInt L 136 .w64) +
+       hVal * signedBits .w64 (paramInt L 144 .w64) + ((t % 32) * 4 : ℕ)) * 2
+    HoldsIn env M₀ t112 ∧
+    evalInt env M₀ t121 = some bVal ∧
+    evalInt env M₀ t124 = some iVal ∧
+    evalInt env M₀ t122 = some hVal ∧
+    evalInt env M₀ (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t125) (t126)) = some (((t % 32) * 4 : ℕ) : ℤ) ∧
+    evalInt env M₀ (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.const 2) (t125)) (t126)) = some (((t % 32) * 4 + 2 : ℕ) : ℤ) ∧
+    evalInt env M₀ t118 = some (base % 2 ^ 64) ∧
+    evalInt env M₀ (.app2 (.ibin .add ⟨.b, .w64⟩) t118 (.const 4)) = some ((base + 4) % 2 ^ 64) := by
+  dsimp only
+  obtain ⟨hb_pos, hh_pos, hl_pos, hhlq_31, hcx4_le⟩ := grid_bounds_of_safe F hSafe hcx
+  have hbhlq_31 := hSafe.2.2.2
+  obtain ⟨ht2, hcx4_32, _, hcx4_u64, hlq_u64, hh_u64, hhlq_32, _, hbhlq_32⟩ := eval_cta_size_terms F hSafe he M₀ hcx
+  let gRow : ℤ := 4 * (cid.x : ℤ) + (t / 32 : ℕ)
+  have hg0 : 0 ≤ gRow := by dsimp only [gRow]; omega
+  have hg_lt : gRow < (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) := by dsimp only [gRow]; omega
+  have hg_31 : gRow < 2 ^ 31 := lt_of_lt_of_le hg_lt (le_of_lt hbhlq_31)
+  have htdiv32_s : evalInt env M₀ t109 = some ((t / 32 : ℕ) : ℤ) :=
+    evalInt_tidOnly_of_all t109 (fun u => ((u / 32 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+  have htdiv32_d : evalInt env M₀ t119 = some ((t / 32 : ℕ) : ℤ) :=
+    evalInt_tidOnly_of_all t119 (fun u => ((u / 32 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+  have htdiv32_u64 : evalInt env M₀ t123 = some ((t / 32 : ℕ) : ℤ) :=
+    evalInt_tidOnly_of_all t123 (fun u => ((u / 32 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+  have hrow32 : evalInt env M₀ t110 = some gRow := by
+    unfold t110; exact evalInt_add32_exact (bas := .s) hcx4_32 htdiv32_s hg0 (by omega)
+  have hrow32_alt : evalInt env M₀ t120 = some gRow := by
+    unfold t120; exact evalInt_add32_exact (bas := .s) hcx4_32 htdiv32_d hg0 (by omega)
+  have hgd : HoldsIn env M₀ t112 := by
+    unfold t112
+    have hsp := evalInt_setp_s32 (c := .ge) hrow32 hbhlq_32
+    simp only [Cmp.eval, decide_eq_true_eq, toSigned_w32_of_lt hg_31, toSigned_w32_of_lt hbhlq_31,
+      not_le.mpr hg_lt, ↓reduceIte] at hsp
+    have hpn := evalInt_pnot hsp
+    rw [holdsIn_iff_evalInt hpn]; decide
+  have hhlq_pos : 0 < (sz.H : ℤ) * (sz.Lq : ℤ) := mul_pos hh_pos hl_pos
+  have hdiv_eq : gRow / ((sz.H : ℤ) * (sz.Lq : ℤ)) = (gRow / (sz.Lq : ℤ)) / (sz.H : ℤ) := by
+    rw [mul_comm (sz.H : ℤ) (sz.Lq : ℤ), ← Int.ediv_ediv_of_nonneg (le_of_lt hl_pos)]
+  have hrem_div_eq : (gRow % ((sz.H : ℤ) * (sz.Lq : ℤ))) / (sz.Lq : ℤ) = (gRow / (sz.Lq : ℤ)) % (sz.H : ℤ) := by
+    have hd1 : ((sz.H : ℤ) * (sz.Lq : ℤ)) * (gRow / ((sz.H : ℤ) * (sz.Lq : ℤ))) + gRow % ((sz.H : ℤ) * (sz.Lq : ℤ)) = gRow :=
+      Int.mul_ediv_add_emod gRow ((sz.H : ℤ) * (sz.Lq : ℤ))
+    have hrem_eq : gRow % ((sz.H : ℤ) * (sz.Lq : ℤ)) = gRow + (-(gRow / ((sz.H : ℤ) * (sz.Lq : ℤ))) * (sz.H : ℤ)) * (sz.Lq : ℤ) := by
+      linear_combination hd1
+    rw [hrem_eq, Int.add_mul_ediv_right _ _ (ne_of_gt hl_pos), hdiv_eq]
+    have hd2 := Int.mul_ediv_add_emod (gRow / (sz.Lq : ℤ)) (sz.H : ℤ)
+    linarith
+  obtain ⟨hb_in, hh_in, hi_in, hflat_g⟩ := flat_row_decomp hg0 hg_lt hb_pos hh_pos hl_pos
+  let bVal : ℤ := (gRow / (sz.Lq : ℤ)) / (sz.H : ℤ)
+  let hVal : ℤ := (gRow / (sz.Lq : ℤ)) % (sz.H : ℤ)
+  let iVal : ℤ := gRow % (sz.Lq : ℤ)
+  have hb32 : evalInt env M₀ t113 = some bVal := by
+    unfold t113
+    rw [evalInt_div_s32_var hrow32 hhlq_32 hg0 hg_31 hhlq_pos hhlq_31, hdiv_eq]
+  have hw2_b : evalInt env M₀ t121 = some bVal := by
+    unfold t121
+    have hd := evalInt_div_s32_var hrow32_alt hhlq_32 hg0 hg_31 hhlq_pos hhlq_31
+    rw [hdiv_eq] at hd
+    exact evalInt_cvt_s32_64_nonneg (sd := false) hd hb_in.1 (lt_trans hb_in.2 F.h_b.2)
+  have hp180 : evalInt env M₀ (.var (.param 180 .w32)) = some (sz.Lq : ℤ) := by
+    rw [← F.h_lq.1]; exact evalInt_env_param he M₀ F.hload_180
+  have hw2_h : evalInt env M₀ t122 = some hVal := by
+    unfold t122
+    have hr := evalInt_rem_s32_var hrow32_alt hhlq_32 hg0 hg_31 hhlq_pos hhlq_31
+    have hr0 : 0 ≤ gRow % ((sz.H : ℤ) * (sz.Lq : ℤ)) := Int.emod_nonneg _ (ne_of_gt hhlq_pos)
+    have hr31 : gRow % ((sz.H : ℤ) * (sz.Lq : ℤ)) < 2 ^ 31 :=
+      lt_trans (Int.emod_lt_of_pos _ hhlq_pos) hhlq_31
+    have hd := evalInt_div_s32_var hr hp180 hr0 hr31 hl_pos F.h_lq.2
+    rw [hrem_div_eq] at hd
+    exact evalInt_cvt_s32_64_nonneg (sd := false) hd hh_in.1 (lt_trans hh_in.2 F.h_h.2)
+  have hw2_i : evalInt env M₀ t124 = some iVal := by
+    unfold t124
+    have hm1 := evalInt_mulLo64 (bas := .s) hw2_h hlq_u64
+    have hm1n := evalInt_mulLo64 (bas := .s) hm1 (evalInt_const env M₀ (-1))
+    have hm2a := evalInt_mulLo64 (bas := .s) hlq_u64 hw2_b
+    have hm2b := evalInt_mulLo64 (bas := .s) hm2a hh_u64
+    have hm2n := evalInt_mulLo64 (bas := .s) hm2b (evalInt_const env M₀ (-1))
+    have ha1 := evalInt_add64 (bas := .s) hm1n hm2n
+    have ha2 := evalInt_add64 (bas := .s) ha1 hcx4_u64
+    rw [evalInt_add64 (bas := .s) ha2 htdiv32_u64]
+    simp only [mul_emod_left, Int.emod_add_emod, Int.add_emod_emod]
+    have hi_eq : hVal * (sz.Lq : ℤ) * -1 + (sz.Lq : ℤ) * bVal * (sz.H : ℤ) * -1 + 4 * (cid.x : ℤ) + (t / 32 : ℕ) = iVal := by
+      dsimp only [bVal, hVal, iVal, gRow] at hflat_g ⊢
+      linarith
+    rw [hi_eq, Int.emod_eq_of_lt hi_in.1 (lt_trans hi_in.2 (by have := F.h_lq.2; omega))]
+  have hw2_d0 : evalInt env M₀ (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t125) (t126)) = some (((t % 32) * 4 : ℕ) : ℤ) :=
+    evalInt_tidOnly_of_all (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t125) (t126)) (fun u => (((u % 32) * 4 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+  have hw3_d0 : evalInt env M₀ (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.const 2) (t125)) (t126)) = some (((t % 32) * 4 + 2 : ℕ) : ℤ) :=
+    evalInt_tidOnly_of_all (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.const 2) (t125)) (t126)) (fun u => (((u % 32) * 4 + 2 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+  have hbmul_nn : 0 ≤ bVal * ((sz.H : ℤ) * (sz.Lq : ℤ)) := mul_nonneg hb_in.1 (le_of_lt hhlq_pos)
+  have hbmul_le : bVal * ((sz.H : ℤ) * (sz.Lq : ℤ)) ≤ gRow := by
+    dsimp only [bVal]; rw [← hdiv_eq]; exact Int.ediv_mul_le gRow (ne_of_gt hhlq_pos)
+  have hbmul_32 : bVal * ((sz.H : ℤ) * (sz.Lq : ℤ)) < 2 ^ 32 := lt_of_le_of_lt hbmul_le (lt_trans hg_31 (by decide))
+  have hbmul : evalInt env M₀ t116 = some (bVal * ((sz.H : ℤ) * (sz.Lq : ℤ))) := by
+    unfold t116
+    exact evalInt_mulLo32_exact (bas := .s) hb32 hhlq_32 hbmul_nn hbmul_32
+  have hsub_b : evalInt env M₀ (.app2 (.ibin .sub ⟨.s, .w32⟩) t110 t116) =
+      some (gRow % ((sz.H : ℤ) * (sz.Lq : ℤ))) := by
+    have hs := evalInt_sub32_exact (bas := .s) hrow32 hbmul (by linarith) (by linarith [show (2 ^ 31 : ℤ) < 2 ^ 32 by decide])
+    have hd1 := Int.mul_ediv_add_emod gRow ((sz.H : ℤ) * (sz.Lq : ℤ))
+    rw [hdiv_eq] at hd1
+    have heq : gRow - bVal * ((sz.H : ℤ) * (sz.Lq : ℤ)) = gRow % ((sz.H : ℤ) * (sz.Lq : ℤ)) := by
+      dsimp only [bVal]; linear_combination -hd1
+    rwa [heq] at hs
+  have hh32 : evalInt env M₀ t117 = some hVal := by
+    unfold t117
+    have hr0 : 0 ≤ gRow % ((sz.H : ℤ) * (sz.Lq : ℤ)) := Int.emod_nonneg _ (ne_of_gt hhlq_pos)
+    have hr31 : gRow % ((sz.H : ℤ) * (sz.Lq : ℤ)) < 2 ^ 31 :=
+      lt_trans (Int.emod_lt_of_pos _ hhlq_pos) hhlq_31
+    rw [evalInt_div_s32_var hsub_b hp180 hr0 hr31 hl_pos F.h_lq.2, hrem_div_eq]
+  have hmad_nn : 0 ≤ (sz.Lq : ℤ) * hVal + bVal * ((sz.H : ℤ) * (sz.Lq : ℤ)) :=
+    add_nonneg (mul_nonneg (le_of_lt hl_pos) hh_in.1) hbmul_nn
+  have hmad_le : (sz.Lq : ℤ) * hVal + bVal * ((sz.H : ℤ) * (sz.Lq : ℤ)) ≤ gRow := by
+    dsimp only [bVal, hVal] at hflat_g ⊢; linarith [hi_in.1]
+  have hmad_i : evalInt env M₀ (.app3 (.madLo ⟨.s, .w32⟩) (.var (.param 180 .w32)) t117 t116) =
+      some ((bVal * (sz.H : ℤ) + hVal) * (sz.Lq : ℤ)) := by
+    have hm := evalInt_madLo32_exact (bas := .s) hp180 hh32 hbmul hmad_nn (lt_of_le_of_lt hmad_le (lt_trans hg_31 (by decide)))
+    rwa [show (sz.Lq : ℤ) * hVal + bVal * ((sz.H : ℤ) * (sz.Lq : ℤ)) = (bVal * (sz.H : ℤ) + hVal) * (sz.Lq : ℤ) by ring] at hm
+  have hi32 : evalInt env M₀ (.app2 (.ibin .sub ⟨.s, .w32⟩) t110
+      (.app3 (.madLo ⟨.s, .w32⟩) (.var (.param 180 .w32)) t117 t116)) = some iVal := by
+    have hprod_nn : 0 ≤ (bVal * (sz.H : ℤ) + hVal) * (sz.Lq : ℤ) := by linarith [show (sz.Lq : ℤ) * hVal + bVal * ((sz.H : ℤ) * (sz.Lq : ℤ)) = (bVal * (sz.H : ℤ) + hVal) * (sz.Lq : ℤ) by ring]
+    have hprod_le : (bVal * (sz.H : ℤ) + hVal) * (sz.Lq : ℤ) ≤ gRow := by linarith [show (sz.Lq : ℤ) * hVal + bVal * ((sz.H : ℤ) * (sz.Lq : ℤ)) = (bVal * (sz.H : ℤ) + hVal) * (sz.Lq : ℤ) by ring]
+    have hs := evalInt_sub32_exact (bas := .s) hrow32 hmad_i (by linarith) (by linarith [show (2 ^ 31 : ℤ) < 2 ^ 32 by decide])
+    have heq : gRow - (bVal * (sz.H : ℤ) + hVal) * (sz.Lq : ℤ) = iVal := by
+      dsimp only [bVal, hVal, iVal] at hflat_g ⊢; linarith
+    rwa [heq] at hs
+  have hd0_32 : evalInt env M₀ t115 = some (((t % 32) * 4 : ℕ) : ℤ) :=
+    evalInt_tidOnly_of_all t115 (fun u => (((u % 32) * 4 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+  have hb64 := evalInt_cvt_s32_64_nonneg (sd := true) hb32 hb_in.1 (lt_trans hb_in.2 F.h_b.2)
+  have hh64 := evalInt_cvt_s32_64_nonneg (sd := true) hh32 hh_in.1 (lt_trans hh_in.2 F.h_h.2)
+  have hi64 := evalInt_cvt_s32_64_nonneg (sd := true) hi32 hi_in.1 (lt_trans hi_in.2 F.h_lq.2)
+  have hd64 := evalInt_cvt_s32_64_nonneg (sd := true) hd0_32 (Nat.cast_nonneg _) (by omega)
+  have hp112 := evalInt_env_param he M₀ F.hload_112
+  have hp128 := evalInt_env_param he M₀ F.hload_128
+  have hp136 := evalInt_env_param he M₀ F.hload_136
+  have hp144 := evalInt_env_param he M₀ F.hload_144
+  let base : ℤ := paramInt L 112 .w64 +
+    (bVal * signedBits .w64 (paramInt L 128 .w64) +
+     iVal * signedBits .w64 (paramInt L 136 .w64) +
+     hVal * signedBits .w64 (paramInt L 144 .w64) + ((t % 32) * 4 : ℕ)) * 2
+  have hts64 : ∀ z : ℤ, z % 2 ^ 64 = signedBits .w64 z % 2 ^ 64 :=
+    fun z => by rw [signedBits_eq_toSigned]; exact (toSigned_emod .w64 z).symm
+  have hw2_addr : evalInt env M₀ t118 = some (base % 2 ^ 64) := by
+    unfold t118
+    have hm_b := evalInt_mulLo64 (bas := .s) hp128 hb64
+    have hm_h := evalInt_mulLo64 (bas := .s) hp144 hh64
+    have hm_r := evalInt_mulLo64 (bas := .s) hp136 hi64
+    have ha1 := evalInt_add64 (bas := .s) hm_b hd64
+    have ha2 := evalInt_add64 (bas := .s) ha1 hm_h
+    have ha3 := evalInt_add64 (bas := .s) ha2 hm_r
+    have hsh := evalInt_shl64_lit (bas := .b) 1 1 rfl (by decide) ha3
+    rw [evalInt_add64 (bas := .s) hp112 hsh]
+    have h128_eq : (paramInt L 128 .w64 * bVal) % 2 ^ 64 = (bVal * signedBits .w64 (paramInt L 128 .w64)) % 2 ^ 64 := by
+      rw [mul_comm, Int.mul_emod, hts64 (paramInt L 128 .w64), ← Int.mul_emod]
+    have h144_eq : (paramInt L 144 .w64 * hVal) % 2 ^ 64 = (hVal * signedBits .w64 (paramInt L 144 .w64)) % 2 ^ 64 := by
+      rw [mul_comm, Int.mul_emod, hts64 (paramInt L 144 .w64), ← Int.mul_emod]
+    have h136_eq : (paramInt L 136 .w64 * iVal) % 2 ^ 64 = (iVal * signedBits .w64 (paramInt L 136 .w64)) % 2 ^ 64 := by
+      rw [mul_comm, Int.mul_emod, hts64 (paramInt L 136 .w64), ← Int.mul_emod]
+    rw [h128_eq, h144_eq, h136_eq]
+    simp only [Int.emod_add_emod, Int.add_emod_emod, mul_emod_left, pow_one]
+    apply congrArg some; apply congrArg (· % 2 ^ 64); dsimp only [base]; ring
+  have hw3_addr : evalInt env M₀ (.app2 (.ibin .add ⟨.b, .w64⟩) t118 (.const 4)) = some ((base + 4) % 2 ^ 64) := by
+    rw [evalInt_add64 (bas := .b) hw2_addr (evalInt_const env M₀ 4), Int.emod_add_emod]
+  exact ⟨hgd, hw2_b, hw2_i, hw2_h, hw2_d0, hw3_d0, hw2_addr, hw3_addr⟩
+
+set_option maxHeartbeats 8000000 in
+/-- Conditional `writes_land` under `SafeCombineWrites` (holds for general `B, H, Lq`). -/
+theorem writes_land_under_safe :
+    ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes) (s : (memSpec (𝕜 := 𝕜)).State sz) (i : (memSpec (𝕜 := 𝕜)).In sz) (cuts : CutVal),
+      SafeCombineWrites L sz →
+      summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ → (memSpec (𝕜 := 𝕜)).Specialized L →
+      (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s i M₀ →
+      summary.CutValSatisfies L M₀ cuts →
+      ∀ w ∈ summary.writes, summary.WriteEventLands (memSpec (𝕜 := 𝕜)) L M₀ sz s i cuts w := by
+  intro L M₀ sz s i cuts hSafe hL _ _ hpre _ w hw
+  have F := launch_pre_facts hL hpre
+  rw [summary_eq] at hw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+  rcases hw with rfl | rfl | rfl | rfl
+  · -- W0: softmax_lse (unpadded_lse = 0)
+    intro cid t hgrid
+    rw [summary_ntid] at hgrid
+    obtain ⟨hcx, _, _, ht⟩ := hgrid
+    refine ⟨trivial, ?_⟩
+    intro iter hiter hgd layout hlay
+    subst hiter
+    let env := cutIterEnv cuts L cid t none 0
+    have he : EnvAgrees L cid t env := envAgrees_cutIterEnv cuts L cid t none 0
+    obtain ⟨hb_pos, hh_pos, hl_pos, _, hcx4_le⟩ := grid_bounds_of_safe F hSafe hcx
+    have hbhlq_31 := hSafe.2.2.2
+    obtain ⟨ht1, _, hc_both⟩ := eval_t1_c_both F hSafe.1 hSafe.2.1 he M₀
+    have ht0 : evalInt env M₀ t0 = some (if t < 8 ∧ t % 2 = 0 then 1 else 0) :=
+      evalInt_tidOnly_of_all t0 (fun u => if u < 8 ∧ u % 2 = 0 then 1 else 0) rfl (by rfl) he.htid ht
+    have hgd_ev := evalInt_pbin_and ht0 ht1
+    rw [holdsIn_iff_evalInt hgd_ev] at hgd
+    have ht_dom : t < 8 ∧ t % 2 = 0 := by split_ifs at hgd <;> omega
+    obtain ⟨ht2, _, _, hcx4_u64, hlq_u64, hh_u64, _, _, _⟩ := eval_cta_size_terms F hSafe he M₀ hcx
+    have htdivR_64 : evalInt env M₀ (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (t3)) = some ((t / 2 : ℕ) : ℤ) :=
+      evalInt_tidOnly_of_all (SymTerm.app1 (Fn1.cvt true (Width.w32) true (Width.w64) (Width.w64)) (t3)) (fun u => ((u / 2 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+    have hw0_row : evalInt env M₀ t4 = some ((4 * (cid.x : ℤ) + (t / 2 : ℕ)) % 2 ^ 64) := by
+      unfold t4; exact evalInt_add64 (bas := .s) ht2 htdivR_64
+    have hp160 := evalInt_env_param he M₀ F.hload_160
+    have hshl_w0 := evalInt_shl64_lit (bas := .b) 2 2 rfl (by decide) hw0_row
+    have hw0_addr := evalInt_add64 (bas := .s) hp160 hshl_w0
+    simp only [Int.emod_add_emod, mul_emod_left, Nat.reducePow] at hw0_addr
+    have htdivR_u64 : evalInt env M₀ ((SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t3))) = some ((t / 2 : ℕ) : ℤ) :=
+      evalInt_tidOnly_of_all ((SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t3))) (fun u => ((u / 2 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+    have hg_ev : evalInt env M₀ t10 = some (4 * (cid.x : ℤ) + (t / 2 : ℕ)) := by
+      have := F.hcx_lim
+      unfold t10
+      rw [evalInt_add64 (bas := .s) hcx4_u64 htdivR_u64, Int.emod_eq_of_lt (by omega) (by omega)]
+    let gRow : ℤ := 4 * (cid.x : ℤ) + (t / 2 : ℕ)
+    have hg0 : 0 ≤ gRow := by dsimp only [gRow]; omega
+    have hg_lt : gRow < (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) := by dsimp only [gRow]; omega
+    have hg_63 : gRow < 2 ^ 63 := by omega
+    have hw0_div : evalInt env M₀ t12 = some (gRow / (sz.Lq : ℤ)) := by
+      unfold t12; exact evalInt_div_s64_var hg_ev hlq_u64 hg0 hg_63 hl_pos (by have := F.h_lq.2; omega)
+    have hw0_rem : evalInt env M₀ t19 = some (gRow % (sz.Lq : ℤ)) := by
+      unfold t19; exact evalInt_rem_s64_var hg_ev hlq_u64 hg0 hg_63 hl_pos (by have := F.h_lq.2; omega)
+    have hq0 : 0 ≤ gRow / (sz.Lq : ℤ) := Int.ediv_nonneg hg0 (le_of_lt hl_pos)
+    have hq63 : gRow / (sz.Lq : ℤ) < 2 ^ 63 := lt_of_le_of_lt (Int.ediv_le_self _ hg0) hg_63
+    have hb_br := evalInt_div_s64_var hw0_div hh_u64 hq0 hq63 hh_pos (by have := F.h_h.2; omega)
+    have hh_br := evalInt_rem_s64_var hw0_div hh_u64 hq0 hq63 hh_pos (by have := F.h_h.2; omega)
+    obtain ⟨view, hv1, f_layout, hfl, hinSh, heval_e⟩ := eval_lse_out_view F hSafe.1 hSafe.2.1 hlay
+    obtain ⟨hb_in, hh_in, hi_in, hflat_g⟩ := flat_row_decomp hg0 hg_lt hb_pos hh_pos hl_pos
+    let p : ℤ := paramInt L 160 .w64 + gRow * 4
+    refine ⟨view, hv1, f_layout, hfl, _,
+      indicesAt_3_eq (v := 1) (evalInt_selp_true hc_both hb_br _) (evalInt_selp_true hc_both hh_br _) (evalInt_selp_true hc_both hw0_rem _),
+      _, hw0_addr, Nat.zero_lt_one, rfl, Or.inl ?_⟩
+    intro k hk
+    have hk1 : k < 1 := hk
+    obtain rfl : k = 0 := by omega
+    simp only [bumpLast, Nat.cast_zero, add_zero]
+    refine ⟨(hinSh _ _ _).mpr ⟨hb_in, hh_in, hi_in⟩, ?_⟩
+    intro e he_idx
+    have hev := heval_e e _ _ _ he_idx
+    have hev' : eval binding params L M₀ (view.var[e] + f_layout[e]) = some (.pointer p (.float .fp32)) := by
+      convert hev using 3
+      dsimp only [p]
+      linear_combination -4 * hflat_g
+    exact ⟨p, .float .fp32, .w32, hev', rfl, rfl, by simp [Width.bytes, p, gRow], Or.inl (by trivial)⟩
+  · -- W1: unpadded_lse != 0 branch (vacuous under unpadded_lse = 0)
+    intro cid t hgrid
+    rw [summary_ntid] at hgrid
+    obtain ⟨_, _, _, ht⟩ := hgrid
+    refine ⟨trivial, ?_⟩
+    intro iter hiter hgd
+    subst hiter
+    exfalso
+    let env := cutIterEnv cuts L cid t none 0
+    have he : EnvAgrees L cid t env := envAgrees_cutIterEnv cuts L cid t none 0
+    obtain ⟨_, hpnot1, _⟩ := eval_t1_c_both F hSafe.1 hSafe.2.1 he M₀
+    have ht0 : evalInt env M₀ t0 = some (if t < 8 ∧ t % 2 = 0 then 1 else 0) :=
+      evalInt_tidOnly_of_all t0 (fun u => if t_u : u < 8 ∧ u % 2 = 0 then 1 else 0) rfl (by rfl) he.htid ht
+    have hand1 : evalInt env M₀ (.app2 (.pbin .and) t0 (.app1 .pnot t1)) = some 0 := by
+      rw [evalInt_pbin_and ht0 hpnot1]; simp
+    exact not_holdsIn_pbin_and_left hand1 hgd
+  · -- W2: output.o first bf16x2 pair
+    intro cid t hgrid
+    rw [summary_ntid] at hgrid
+    obtain ⟨hcx, _, _, ht⟩ := hgrid
+    refine ⟨trivial, ?_⟩
+    intro iter hiter _ layout hlay
+    subst hiter
+    let env := cutIterEnv cuts L cid t none 0
+    have he : EnvAgrees L cid t env := envAgrees_cutIterEnv cuts L cid t none 0
+    obtain ⟨hb_pos, hh_pos, hl_pos, _, hcx4_le⟩ := grid_bounds_of_safe F hSafe hcx
+    obtain ⟨_, hw2_b, hw2_i, hw2_h, hw2_d0, _, hw2_addr, _⟩ := eval_w2_w3_common F hSafe he hcx ht
+    have hidx_ev := indicesAt_4_eq (v := 0) hw2_b hw2_i hw2_h hw2_d0
+    obtain ⟨view, hv0, f_layout, hfl, hinSh, heval_e⟩ := eval_o_view F hlay
+    let gRow : ℤ := 4 * (cid.x : ℤ) + (t / 32 : ℕ)
+    have hg0 : 0 ≤ gRow := by dsimp only [gRow]; omega
+    have hg_lt : gRow < (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) := by dsimp only [gRow]; omega
+    obtain ⟨hb_in, hh_in, hi_in, _⟩ := flat_row_decomp hg0 hg_lt hb_pos hh_pos hl_pos
+    refine ⟨view, hv0, f_layout, hfl, _, hidx_ev, _, hw2_addr, by decide, rfl, Or.inl ?_⟩
+    intro k hk
+    have hk2 : k < 2 := hk
+    have hd_in : 0 ≤ (((t % 32) * 4 : ℕ) : ℤ) + (k : ℤ) ∧ (((t % 32) * 4 : ℕ) : ℤ) + (k : ℤ) < (sz.D : ℤ) := by
+      have := F.h_d; omega
+    refine ⟨(hinSh _ _ _ _).mpr ⟨hb_in, hi_in, hh_in, hd_in⟩, ?_⟩
+    intro e he_idx
+    simp only [bumpLast] at he_idx
+    have hev := heval_e e _ _ _ _ he_idx
+    refine ⟨_, .float .bf16, .w16, hev, rfl, rfl, ?_, Or.inr ?_⟩
+    · apply congrArg (· % 2 ^ 64); dsimp only [Width.bytes]; push_cast; ring
+    · exact o_addr_mod4 F.hp_o.2.2 F.hs_o_b F.hs_o_r F.hs_o_h ⟨(t % 32) * 2, by push_cast; ring⟩
+  · -- W3: output.o second bf16x2 pair
+    intro cid t hgrid
+    rw [summary_ntid] at hgrid
+    obtain ⟨hcx, _, _, ht⟩ := hgrid
+    refine ⟨trivial, ?_⟩
+    intro iter hiter _ layout hlay
+    subst hiter
+    let env := cutIterEnv cuts L cid t none 0
+    have he : EnvAgrees L cid t env := envAgrees_cutIterEnv cuts L cid t none 0
+    obtain ⟨hb_pos, hh_pos, hl_pos, _, hcx4_le⟩ := grid_bounds_of_safe F hSafe hcx
+    obtain ⟨_, hw2_b, hw2_i, hw2_h, _, hw3_d0, _, hw3_addr⟩ := eval_w2_w3_common F hSafe he hcx ht
+    have hidx_ev := indicesAt_4_eq (v := 0) hw2_b hw2_i hw2_h hw3_d0
+    obtain ⟨view, hv0, f_layout, hfl, hinSh, heval_e⟩ := eval_o_view F hlay
+    let gRow : ℤ := 4 * (cid.x : ℤ) + (t / 32 : ℕ)
+    have hg0 : 0 ≤ gRow := by dsimp only [gRow]; omega
+    have hg_lt : gRow < (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) := by dsimp only [gRow]; omega
+    obtain ⟨hb_in, hh_in, hi_in, _⟩ := flat_row_decomp hg0 hg_lt hb_pos hh_pos hl_pos
+    refine ⟨view, hv0, f_layout, hfl, _, hidx_ev, _, hw3_addr, by decide, rfl, Or.inl ?_⟩
+    intro k hk
+    have hk2 : k < 2 := hk
+    have hd_in : 0 ≤ (((t % 32) * 4 + 2 : ℕ) : ℤ) + (k : ℤ) ∧ (((t % 32) * 4 + 2 : ℕ) : ℤ) + (k : ℤ) < (sz.D : ℤ) := by
+      have := F.h_d; omega
+    refine ⟨(hinSh _ _ _ _).mpr ⟨hb_in, hi_in, hh_in, hd_in⟩, ?_⟩
+    intro e he_idx
+    simp only [bumpLast] at he_idx
+    have hev := heval_e e _ _ _ _ he_idx
+    refine ⟨_, .float .bf16, .w16, hev, rfl, rfl, ?_, Or.inr ?_⟩
+    · apply congrArg (· % 2 ^ 64); dsimp only [Width.bytes]; push_cast; ring
+    · exact o_addr_mod4 F.hp_o.2.2 F.hs_o_b F.hs_o_r F.hs_o_h ⟨(t % 32) * 2 + 1, by push_cast; ring⟩
+
+private theorem idx_aligned_1_of_cons {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜} {v : Nat}
+    {a : SymTerm} {rest : List SymTerm} {idx : List ℤ}
+    (h : (ViewElem.mk v (a :: rest)).indicesAt env M₀ = some idx) :
+    idx ≠ [] ∧ (1 : ℤ) ∣ idx.getLastD 0 := by
+  simp only [ViewElem.indicesAt, List.mapM_cons, Option.bind_eq_bind] at h
+  rcases ha : evalInt env M₀ a with _ | va <;> simp [ha] at h
+  rcases hr : rest.mapM (evalInt env M₀) with _ | vr <;> simp [hr] at h
+  subst h; exact ⟨List.cons_ne_nil _ _, one_dvd _⟩
+
+private theorem idx_aligned_2_of_4 {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜} {v : Nat}
+    {a b c d : SymTerm} {vd : ℤ} {idx : List ℤ}
+    (hd : evalInt env M₀ d = some vd) (hdvd : (2 : ℤ) ∣ vd)
+    (h : (ViewElem.mk v [a, b, c, d]).indicesAt env M₀ = some idx) :
+    idx ≠ [] ∧ (2 : ℤ) ∣ idx.getLastD 0 := by
+  simp only [ViewElem.indicesAt, List.mapM_cons, List.mapM_nil, Option.bind_eq_bind] at h
+  rcases ha : evalInt env M₀ a with _ | va <;> simp [ha] at h
+  rcases hb : evalInt env M₀ b with _ | vb <;> simp [hb] at h
+  rcases hc : evalInt env M₀ c with _ | vc <;> simp [hc] at h
+  simp only [hd, Option.bind_some, Option.some.injEq] at h
+  subst h; exact ⟨List.cons_ne_nil _ _, hdvd⟩
+
+private theorem hasBuffer_false_of_output (L : Launch 𝕜) {sz : (memSpec (𝕜 := 𝕜)).Sizes}
+    {layout} (hlay : ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout)
+    {k : Nat} {o} (ho : layout.outputs[k]? = some o) :
+    o.hasBuffer (memSpec (𝕜 := 𝕜)).binding (memSpec (𝕜 := 𝕜)).params L = false := by
+  dsimp only [MemSpec.of, memSpec, flash_fwd_splitkv_combine_kernel_spec] at sz hlay
+  injection hlay with hlay_eq; subst hlay_eq
+  rcases k with _ | _ | k
+  · injection ho with ho_eq; subst ho_eq; rfl
+  · injection ho with ho_eq; subst ho_eq; rfl
+  · nomatch ho
+
+private theorem write_pair_elems {w₁ w₂ : WriteEventSummary}
+    (hw₁ : w₁ ∈ summary.writes) (hw₂ : w₂ ∈ summary.writes) :
+    summary.OneWriterElems (memSpec (𝕜 := 𝕜)) w₁ w₂ := by
+  have hw01_align : ∀ w : WriteEventSummary,
+      (∃ a b c, w.elem = ViewElem.mk 1 [a, b, c]) →
+      ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (cuts : CutVal) (cid : Dim3) (t iter : Nat) (idx : List ℤ),
+        InGrid L summary.ntid cid t → summary.CutValSatisfies L M₀ cuts →
+        LoopSummary.InIteration w.loop (withCutVal cuts (threadEnv L cid t)) M₀ iter →
+        HoldsIn (LoopSummary.envAt w.loop (withCutVal cuts (threadEnv L cid t)) iter) M₀ w.guard →
+        w.elem.indicesAt (LoopSummary.envAt w.loop (withCutVal cuts (threadEnv L cid t)) iter) M₀ = some idx →
+        idx ≠ [] ∧ ((1 : Nat) : ℤ) ∣ idx.getLastD 0 := by
+    rintro w ⟨a, b, c, helem⟩ _ M₀ _ _ _ _ idx _ _ _ _ hi
+    rw [helem] at hi; exact idx_aligned_1_of_cons hi
+  have hw2_align : ∀ w : WriteEventSummary,
+      w.loop = none →
+      (∃ a b c, w.elem = ViewElem.mk 0 [a, b, c, SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t125) (t126)]) →
+      ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (cuts : CutVal) (cid : Dim3) (t iter : Nat) (idx : List ℤ),
+        InGrid L summary.ntid cid t → summary.CutValSatisfies L M₀ cuts →
+        LoopSummary.InIteration w.loop (withCutVal cuts (threadEnv L cid t)) M₀ iter →
+        HoldsIn (LoopSummary.envAt w.loop (withCutVal cuts (threadEnv L cid t)) iter) M₀ w.guard →
+        w.elem.indicesAt (LoopSummary.envAt w.loop (withCutVal cuts (threadEnv L cid t)) iter) M₀ = some idx →
+        idx ≠ [] ∧ ((2 : Nat) : ℤ) ∣ idx.getLastD 0 := by
+    rintro w hlp ⟨a, b, c, helem⟩ L M₀ cuts cid t iter idx hg _ hit _ hi
+    rw [summary_ntid] at hg
+    rw [hlp] at hit hi; subst hit
+    rw [helem] at hi
+    have hd0 : evalInt (withCutVal cuts (threadEnv L cid t)) M₀ (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t125) (t126)) = some (((t % 32) * 4 : ℕ) : ℤ) :=
+      evalInt_tidOnly_of_all (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (t125) (t126)) (fun u => (((u % 32) * 4 : ℕ) : ℤ)) rfl (by rfl) rfl hg.2.2.2
+    exact idx_aligned_2_of_4 hd0 ⟨(t % 32) * 2, by push_cast; ring⟩ hi
+  have hw3_align : ∀ w : WriteEventSummary,
+      w.loop = none →
+      (∃ a b c, w.elem = ViewElem.mk 0 [a, b, c, SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.const 2) (t125)) (t126)]) →
+      ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (cuts : CutVal) (cid : Dim3) (t iter : Nat) (idx : List ℤ),
+        InGrid L summary.ntid cid t → summary.CutValSatisfies L M₀ cuts →
+        LoopSummary.InIteration w.loop (withCutVal cuts (threadEnv L cid t)) M₀ iter →
+        HoldsIn (LoopSummary.envAt w.loop (withCutVal cuts (threadEnv L cid t)) iter) M₀ w.guard →
+        w.elem.indicesAt (LoopSummary.envAt w.loop (withCutVal cuts (threadEnv L cid t)) iter) M₀ = some idx →
+        idx ≠ [] ∧ ((2 : Nat) : ℤ) ∣ idx.getLastD 0 := by
+    rintro w hlp ⟨a, b, c, helem⟩ L M₀ cuts cid t iter idx hg _ hit _ hi
+    rw [summary_ntid] at hg
+    rw [hlp] at hit hi; subst hit
+    rw [helem] at hi
+    have hd0 : evalInt (withCutVal cuts (threadEnv L cid t)) M₀ (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.const 2) (t125)) (t126)) = some (((t % 32) * 4 + 2 : ℕ) : ℤ) :=
+      evalInt_tidOnly_of_all (SymTerm.app2 (Fn2.ibin (IBin.sub) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.const 2) (t125)) (t126)) (fun u => (((u % 32) * 4 + 2 : ℕ) : ℤ)) rfl (by rfl) rfl hg.2.2.2
+    exact idx_aligned_2_of_4 hd0 ⟨(t % 32) * 2 + 1, by push_cast; ring⟩ hi
+  rw [summary_eq] at hw₁ hw₂
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw₁ hw₂
+  rcases hw₁ with rfl | rfl | rfl | rfl <;> rcases hw₂ with rfl | rfl | rfl | rfl
+  · exact summary.oneWriterElems_of_aligned_runs (memSpec (𝕜 := 𝕜)) (s := 1) (b := 4) rfl rfl rfl rfl
+      (hw01_align _ ⟨_, _, _, rfl⟩) (hw01_align _ ⟨_, _, _, rfl⟩)
+  · exact summary.oneWriterElems_of_aligned_runs (memSpec (𝕜 := 𝕜)) (s := 1) (b := 4) rfl rfl rfl rfl
+      (hw01_align _ ⟨_, _, _, rfl⟩) (hw01_align _ ⟨_, _, _, rfl⟩)
+  · intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hview; nomatch hview
+  · intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hview; nomatch hview
+  · exact summary.oneWriterElems_of_aligned_runs (memSpec (𝕜 := 𝕜)) (s := 1) (b := 4) rfl rfl rfl rfl
+      (hw01_align _ ⟨_, _, _, rfl⟩) (hw01_align _ ⟨_, _, _, rfl⟩)
+  · exact summary.oneWriterElems_of_aligned_runs (memSpec (𝕜 := 𝕜)) (s := 1) (b := 4) rfl rfl rfl rfl
+      (hw01_align _ ⟨_, _, _, rfl⟩) (hw01_align _ ⟨_, _, _, rfl⟩)
+  · intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hview; nomatch hview
+  · intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hview; nomatch hview
+  · intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hview; nomatch hview
+  · intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hview; nomatch hview
+  · exact summary.oneWriterElems_of_aligned_runs (memSpec (𝕜 := 𝕜)) (s := 2) (b := 4) rfl rfl rfl rfl
+      (hw2_align _ rfl ⟨_, _, _, rfl⟩) (hw2_align _ rfl ⟨_, _, _, rfl⟩)
+  · exact summary.oneWriterElems_of_aligned_runs (memSpec (𝕜 := 𝕜)) (s := 2) (b := 4) rfl rfl rfl rfl
+      (hw2_align _ rfl ⟨_, _, _, rfl⟩) (hw3_align _ rfl ⟨_, _, _, rfl⟩)
+  · intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hview; nomatch hview
+  · intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hview; nomatch hview
+  · exact summary.oneWriterElems_of_aligned_runs (memSpec (𝕜 := 𝕜)) (s := 2) (b := 4) rfl rfl rfl rfl
+      (hw3_align _ rfl ⟨_, _, _, rfl⟩) (hw2_align _ rfl ⟨_, _, _, rfl⟩)
+  · exact summary.oneWriterElems_of_aligned_runs (memSpec (𝕜 := 𝕜)) (s := 2) (b := 4) rfl rfl rfl rfl
+      (hw3_align _ rfl ⟨_, _, _, rfl⟩) (hw3_align _ rfl ⟨_, _, _, rfl⟩)
+
+set_option maxHeartbeats 8000000 in
+/-- Unconditional `OneWriter` (`summary.OneWriter`): neither output view has a padding buffer
+(`hasBuffer = false`), `W0, W1` have `span = 1` on view `1`, and `W2, W3` have even-aligned
+`span = 2` runs on view `0`. -/
+theorem one_writer : summary.OneWriter (memSpec (𝕜 := 𝕜)) := by
+  have hlayout : ∀ sz, ∃ layout, ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout :=
+    fun sz => ⟨_, rfl⟩
+  refine summary.oneWriter_of_elems (memSpec (𝕜 := 𝕜)) hlayout ?_ ?_
+  · intro n₁ n₂ h₁ h₂ _
+    exact write_pair_elems (List.getElem_mem h₁) (List.getElem_mem h₂)
+  · intro n₁ _ h₁ _ _ L M₀ sz s i cuts _ _ _ _ _ hplaced layout hlay o₁ ho₁ _ _
+      cid _ t _ iter₁ _ _ _ hg _ hit₁ _ hg₁ _ _ _ idx₁ hi₁ hpad₁ _ _ _ _
+    exfalso
+    obtain ⟨_, _, _, hwl⟩ := hplaced
+    obtain ⟨-, hland₁⟩ := hwl summary.writes[n₁] (List.getElem_mem h₁) cid t hg
+    obtain ⟨o', ho', _, _, idx', hi', _, _, hsp₁, -, hrun₁⟩ := hland₁ iter₁ hit₁ hg₁ layout hlay
+    rw [ho₁, Option.some.injEq] at ho'; subst ho'
+    rw [hi₁, Option.some.injEq] at hi'; subst hi'
+    rcases hrun₁ with hrun₁ | ⟨hbuf₁, -⟩
+    · exact hpad₁ 0 hsp₁ (hrun₁ 0 hsp₁).1
+    · rw [hasBuffer_false_of_output L hlay ho₁] at hbuf₁; exact Bool.noConfusion hbuf₁
+
+/-! ## 9. `read_events_land` (`lseaccum_reads_land_under_safe` & `read_events_land_under_safe`) -/
+
+private theorem eval_rlse_common {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes}
+    (F : PreFacts L sz) (hSafe : SafeCombineWrites L sz)
+    {cid : Dim3} {t : Nat} {env : Var → Option (Val 𝕜)} (he : EnvAgrees L cid t env)
+    (hcx : cid.x < L.nctaid.x) (ht : t < 128) :
+    let gRow : ℤ := 4 * (cid.x : ℤ) + (t % 4 : ℕ)
+    0 < (sz.B : ℤ) ∧ 0 < (sz.H : ℤ) ∧ 0 < (sz.Lq : ℤ) ∧
+    4 * (cid.x : ℤ) + 4 ≤ (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) ∧
+    evalInt env M₀ t2 = some (4 * (cid.x : ℤ)) ∧
+    evalInt env M₀ t31 = some ((sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ)) ∧
+    evalInt env M₀ t139 = some gRow ∧
+    evalInt env M₀ t140 = some (gRow / (sz.Lq : ℤ)) ∧
+    evalInt env M₀ (.app2 (.ibin .div ⟨.s, .w64⟩) t140 t13) = some ((gRow / (sz.Lq : ℤ)) / (sz.H : ℤ)) ∧
+    evalInt env M₀ (.app2 (.ibin .rem ⟨.s, .w64⟩) t140 t13) = some ((gRow / (sz.Lq : ℤ)) % (sz.H : ℤ)) ∧
+    evalInt env M₀ (.app2 (.ibin .rem ⟨.s, .w64⟩) t139 t11) = some (gRow % (sz.Lq : ℤ)) := by
+  dsimp only
+  obtain ⟨hb_pos, hh_pos, hl_pos, _, hcx4_le⟩ := grid_bounds_of_safe F hSafe hcx
+  have hbhlq_31 := hSafe.2.2.2
+  obtain ⟨ht2, _, _, hcx4_u64, hlq_u64, hh_u64, _, hbhlq_64, _⟩ := eval_cta_size_terms F hSafe he M₀ hcx
+  have htm4_u64 : evalInt env M₀ (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 4))) = some ((t % 4 : ℕ) : ℤ) :=
+    evalInt_tidOnly_of_all (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 4))) (fun u => ((u % 4 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+  let gRow : ℤ := 4 * (cid.x : ℤ) + (t % 4 : ℕ)
+  have hg0 : 0 ≤ gRow := by dsimp only [gRow]; omega
+  have hg_63 : gRow < 2 ^ 63 := by dsimp only [gRow]; omega
+  have hrlse_g : evalInt env M₀ t139 = some gRow := by
+    unfold t139
+    rw [evalInt_add64 (bas := .s) htm4_u64 hcx4_u64,
+        show ((t % 4 : ℕ) : ℤ) + 4 * (cid.x : ℤ) = gRow by dsimp only [gRow]; ring,
+        Int.emod_eq_of_lt hg0 (by omega)]
+  have hrlse_div : evalInt env M₀ t140 = some (gRow / (sz.Lq : ℤ)) := by
+    unfold t140; exact evalInt_div_s64_var hrlse_g hlq_u64 hg0 hg_63 hl_pos (by have := F.h_lq.2; omega)
+  have hq0 : 0 ≤ gRow / (sz.Lq : ℤ) := Int.ediv_nonneg hg0 (le_of_lt hl_pos)
+  have hq63 : gRow / (sz.Lq : ℤ) < 2 ^ 63 := lt_of_le_of_lt (Int.ediv_le_self _ hg0) hg_63
+  have hrlse_b := evalInt_div_s64_var hrlse_div hh_u64 hq0 hq63 hh_pos (by have := F.h_h.2; omega)
+  have hrlse_h := evalInt_rem_s64_var hrlse_div hh_u64 hq0 hq63 hh_pos (by have := F.h_h.2; omega)
+  have hrlse_i := evalInt_rem_s64_var hrlse_g hlq_u64 hg0 hg_63 hl_pos (by have := F.h_lq.2; omega)
+  exact ⟨hb_pos, hh_pos, hl_pos, hcx4_le, ht2, hbhlq_64, hrlse_g, hrlse_div, hrlse_b, hrlse_h, hrlse_i⟩
+
+set_option maxHeartbeats 8000000 in
+/-- All `softmax_lseaccum` reads (`r.bytes = 4`) land under `SafeCombineWrites` for general `B, H, Lq`. -/
+theorem lseaccum_reads_land_under_safe :
+    ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes) (s : (memSpec (𝕜 := 𝕜)).State sz) (i : (memSpec (𝕜 := 𝕜)).In sz) (cuts : CutVal),
+      SafeCombineWrites L sz →
+      summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ → (memSpec (𝕜 := 𝕜)).Specialized L →
+      (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s i M₀ →
+      summary.CutValSatisfies L M₀ cuts →
+      ∀ r ∈ summary.reads, r.bytes = 4 →
+        summary.ReadEventLands (memSpec (𝕜 := 𝕜)) L M₀ sz s i cuts r := by
+  intro L M₀ sz s i cuts hSafe hL _ _ hpre _ r hr hb4
+  have F := launch_pre_facts hL hpre
+  rw [summary_eq] at hr
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl
+  · -- R_lse[0]
+    intro cid t hgrid
+    rw [summary_ntid] at hgrid
+    obtain ⟨hcx, _, _, ht⟩ := hgrid
+    refine ⟨trivial, ?_⟩
+    intro iter hiter hgd layout hlay
+    subst hiter
+    let env := cutIterEnv cuts L cid t none 0
+    have he : EnvAgrees L cid t env := envAgrees_cutIterEnv cuts L cid t none 0
+    have hbhlq_31 := hSafe.2.2.2
+    obtain ⟨hbpos, hhpos, hlqpos, hcx4_le, ht2, hbhlq64, hrlse_g, hrlse_div, hrlse_b, hrlse_h, hrlse_i⟩ :=
+      eval_rlse_common F hSafe he hcx ht
+    have hp444 : evalInt env M₀ (.var (.param 444 .w32)) = some (sz.Nsplit : ℤ) := by
+      rw [← F.h_nsplits]; exact evalInt_env_param he M₀ F.hload_444
+    have hp168 := evalInt_env_param he M₀ F.hload_168
+    have hN_b := F.hNsplit
+    have hs32 : evalInt env M₀ t137 = some ((0 + t / 4 : ℕ) : ℤ) :=
+      evalInt_tidOnly_of_all t137 (fun u => ((0 + u / 4 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+    have htm4 : evalInt env M₀ t138 = some ((t % 4 : ℕ) : ℤ) :=
+      evalInt_tidOnly_of_all t138 (fun u => ((u % 4 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+    have hsp_s := evalInt_setp_s32 (c := .ge) hs32 hp444
+    simp only [Cmp.eval, decide_eq_true_eq, toSigned_w32_of_lt (by omega : ((0 + t / 4 : ℕ) : ℤ) < 2147483648),
+      toSigned_w32_of_lt (by omega : (sz.Nsplit : ℤ) < 2147483648)] at hsp_s
+    have hpn_s := evalInt_pnot hsp_s
+    have hsub_r := evalInt_sub64_mod (bas := .s) hbhlq64 ht2
+    have hdiff_nn : 0 ≤ (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) - 4 * (cid.x : ℤ) := by omega
+    have hdiff_lt : (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) - 4 * (cid.x : ℤ) < 2 ^ 63 := by omega
+    rw [Int.emod_eq_of_lt hdiff_nn (by omega)] at hsub_r
+    have hsp_r := evalInt_setp_s64 (c := .le) hsub_r htm4
+    simp only [Cmp.eval, decide_eq_true_eq, toSigned_w64_of_lt hdiff_lt,
+      toSigned_w64_of_lt (by omega : ((t % 4 : ℕ) : ℤ) < 9223372036854775808)] at hsp_r
+    have hpn_r := evalInt_pnot hsp_r
+    have hgd_ev := evalInt_pbin_and hpn_s hpn_r
+    rw [holdsIn_iff_evalInt hgd_ev] at hgd
+    have hs_lt : 0 + t / 4 < sz.Nsplit := by split_ifs at hgd <;> omega
+    have hrow_lt : 4 * (cid.x : ℤ) + (t % 4 : ℕ) < (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) := by split_ifs at hgd <;> omega
+    have hs64 := evalInt_cvt_s32_64_nonneg (sd := true) hs32 (Nat.cast_nonneg _) (by omega)
+    have hadd_r1 := evalInt_add64 (bas := .s) ht2 htm4
+    have hmul_s := evalInt_mulLo64 (bas := .s) hbhlq64 hs64
+    have hadd_r2 := evalInt_add64 (bas := .s) hadd_r1 hmul_s
+    have hshl_r := evalInt_shl64_lit (bas := .b) 2 2 rfl (by decide) hadd_r2
+    have haddr_ev := evalInt_add64 (bas := .s) hp168 hshl_r
+    simp only [Int.emod_add_emod, Int.add_emod_emod, mul_emod_left, Nat.reducePow] at haddr_ev
+    have hs_idx_ev : evalInt env M₀ (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 4))) = some ((0 + t / 4 : ℕ) : ℤ) := by
+      exact evalInt_tidOnly_of_all _ (fun u => ((0 + u / 4 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+    have hb_idx_ev : evalInt env M₀ (SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.s, width := Width.w64 }) (t140) (t13)) = some (((4 * (cid.x : ℤ) + (t % 4 : ℕ)) / (sz.Lq : ℤ)) / (sz.H : ℤ)) := by
+      exact hrlse_b
+    have hh_idx_ev : evalInt env M₀ (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t140) (t13)) = some (((4 * (cid.x : ℤ) + (t % 4 : ℕ)) / (sz.Lq : ℤ)) % (sz.H : ℤ)) := by
+      exact hrlse_h
+    have hi_idx_ev : evalInt env M₀ (SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.s, width := Width.w64 }) (t139) (t11)) = some ((4 * (cid.x : ℤ) + (t % 4 : ℕ)) % (sz.Lq : ℤ)) := by
+      exact hrlse_i
+    have hidx_ev := indicesAt_4_eq (v := 1) hs_idx_ev hb_idx_ev hh_idx_ev hi_idx_ev
+    obtain ⟨view, hv1, f_layout, hfl, hinSh, heval_e⟩ := eval_lseaccum_view F hlay
+    let gRow : ℤ := 4 * (cid.x : ℤ) + (t % 4 : ℕ)
+    have hg0 : 0 ≤ gRow := by dsimp only [gRow]; omega
+    obtain ⟨hb_in, hh_in, hi_in, hflat_g⟩ := flat_row_decomp hg0 hrow_lt hbpos hhpos hlqpos
+    let p : ℤ := paramInt L 168 .w64 + (((0 + t / 4 : ℕ) : ℤ) * ((sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ)) + gRow) * 4
+    have haddr_p := haddr_ev.trans (by
+      apply congrArg some; apply congrArg (· % 2 ^ 64); dsimp only [p, gRow]; ring :
+      _ = some (p % 2 ^ 64))
+    refine ⟨view, hv1, f_layout, hfl, _, hidx_ev, _, haddr_p, Nat.zero_lt_one, ?_⟩
+    intro j hj
+    obtain rfl : j = 0 := by omega
+    simp only [bumpLast, Nat.cast_zero, add_zero]
+    refine ⟨Or.inr ((hinSh _ _ _ _).mpr ⟨⟨Nat.cast_nonneg _, by exact_mod_cast hs_lt⟩, hb_in, hh_in, hi_in⟩), ?_⟩
+    intro e he_idx
+    have hev := heval_e e _ _ _ _ he_idx
+    have hev' : eval binding params L M₀ (view.var[e] + f_layout[e]) = some (.pointer p (.float .fp32)) := by
+      convert hev using 3
+      dsimp only [p, gRow]
+      linear_combination -4 * hflat_g
+    exact ⟨p, .float .fp32, .w32, hev', rfl, rfl, by simp [Width.bytes], Or.inl (by trivial)⟩
+  · nomatch hb4
+  · nomatch hb4
+
+private theorem eval_roaccum_loop {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes}
+    (F : PreFacts L sz) (cuts : CutVal) (cid : Dim3) (t : Nat) :
+    evalInt (cutThreadEnv cuts L cid t) M₀ t145 = some (sz.Nsplit : ℤ) ∧
+    LoopSummary.TripsCounted (some readOaccumLoop) (cutThreadEnv cuts L cid t) M₀ := by
+  let tenv := cutThreadEnv cuts L cid t
+  have he : EnvAgrees L cid t tenv := envAgrees_cutThreadEnv cuts L cid t
+  have hN := F.hNsplit
+  have hp444 : evalInt tenv M₀ (.var (.param 444 .w32)) = some (sz.Nsplit : ℤ) := by
+    rw [← F.h_nsplits]; exact evalInt_env_param he M₀ F.hload_444
+  have hcvt := evalInt_cvt_s32_64_nonneg (sd := true) hp444 (Nat.cast_nonneg _) (by omega)
+  have hsub := evalInt_sub64_mod (bas := .s) hcvt (evalInt_const tenv M₀ 1)
+  rw [Int.emod_eq_of_lt (by omega) (by omega)] at hsub
+  have hmax : evalInt tenv M₀ t144 = some ((sz.Nsplit : ℤ) - 1) := by
+    unfold t144
+    rw [evalInt_max_s64 (evalInt_const tenv M₀ 0) hsub (by decide) (by decide) (by omega) (by omega),
+        max_eq_right (by omega : (0 : ℤ) ≤ (sz.Nsplit : ℤ) - 1)]
+  have htrips : evalInt tenv M₀ t145 = some (sz.Nsplit : ℤ) := by
+    unfold t145
+    rw [evalInt_add64 (bas := .s) hmax (evalInt_const tenv M₀ 1),
+        show (sz.Nsplit : ℤ) - 1 + 1 = (sz.Nsplit : ℤ) by ring,
+        Int.emod_eq_of_lt (Nat.cast_nonneg _) (by omega)]
+  refine ⟨htrips, ?_⟩
+  intro _
+  dsimp only [readOaccumLoop, LoopSummary.TripsCounted]
+  unfold t146
+  have hm1 := evalInt_mulLo64 (bas := .s) (evalInt_const tenv M₀ 1) hmax
+  rw [one_mul, Int.emod_eq_of_lt (by omega) (by omega)] at hm1
+  have ha1 := evalInt_add64 (bas := .s) (evalInt_const tenv M₀ 1) hm1
+  rw [show 1 + ((sz.Nsplit : ℤ) - 1) = (sz.Nsplit : ℤ) by ring,
+      Int.emod_eq_of_lt (Nat.cast_nonneg _) (by omega)] at ha1
+  have hsp := evalInt_setp_s64 (c := .le) ha1 (evalInt_const tenv M₀ 2147483647)
+  simp only [Cmp.eval, decide_eq_true_eq, toSigned_w64_of_lt (by omega : (sz.Nsplit : ℤ) < 2 ^ 63),
+    show toSigned .w64 2147483647 = 2147483647 by decide,
+    show (sz.Nsplit : ℤ) ≤ 2147483647 by omega, ↓reduceIte] at hsp
+  rw [holdsIn_iff_evalInt hsp]
+
+set_option maxHeartbeats 8000000 in
+private theorem eval_roaccum_iter {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes}
+    (F : PreFacts L sz) (hSafe : SafeCombineAll L M₀ sz)
+    (cuts : CutVal) (cid : Dim3) (t iter : Nat)
+    (hcx : cid.x < L.nctaid.x) (ht : t < 128) (hiter_lt : (iter : ℤ) < (sz.Nsplit : ℤ)) :
+    let env := cutIterEnv cuts L cid t (some readOaccumLoop) iter
+    let gRow : ℤ := 4 * (cid.x : ℤ) + (t / 32 : ℕ)
+    let base0 : ℤ := paramInt L 120 .w64 +
+      (((iter : ℤ) * (sz.Lq : ℤ) + gRow) * 128 + ((t % 32) * 4 : ℕ)) * 4
+    sz.B = 1 ∧ sz.H = 1 ∧ 0 ≤ gRow ∧ gRow < (sz.Lq : ℤ) ∧
+    evalInt env M₀ (.var (.iter 0)) = some (iter : ℤ) ∧
+    evalInt env M₀ (.app2 (.ibin .div ⟨.s, .w64⟩) t149 (.const 128)) = some gRow ∧
+    evalInt env M₀ (.app2 (.ibin .rem ⟨.s, .w64⟩) t149 (.const 128)) = some (((t % 32) * 4 : ℕ) : ℤ) ∧
+    evalInt env M₀ (.app2 (.ibin .div ⟨.s, .w64⟩) t150 (.const 128)) = some gRow ∧
+    evalInt env M₀ (.app2 (.ibin .rem ⟨.s, .w64⟩) t150 (.const 128)) = some (((t % 32) * 4 + 2 : ℕ) : ℤ) ∧
+    evalInt env M₀ t143 = some (base0 % 2 ^ 64) ∧
+    evalInt env M₀ (.app2 (.ibin .add ⟨.b, .w64⟩) t143 (.const 8)) = some ((base0 + 8) % 2 ^ 64) := by
+  dsimp only
+  let env := cutIterEnv cuts L cid t (some readOaccumLoop) iter
+  have he : EnvAgrees L cid t env := envAgrees_cutIterEnv cuts L cid t (some readOaccumLoop) iter
+  obtain ⟨hb_pos, hh_pos, hl_pos, _, hcx4_le⟩ := grid_bounds_of_safe F hSafe.1 hcx
+  have hb_eq1 : sz.B = 1 := by have := hSafe.2.1; omega
+  have hh_eq1 : sz.H = 1 := by have := hSafe.2.2.1; omega
+  have hstride_31 := hSafe.2.2.2
+  rw [hb_eq1, hh_eq1] at hcx4_le hstride_31
+  simp only [Nat.cast_one, one_mul] at hcx4_le hstride_31
+  obtain ⟨_, hcx4_32, hcx_u64, _, _, _, _, _, hbhlq_32⟩ := eval_cta_size_terms F hSafe.1 he M₀ hcx
+  rw [hb_eq1, hh_eq1] at hbhlq_32
+  simp only [Nat.cast_one, one_mul] at hbhlq_32
+  have hcx512 : evalInt env M₀ t147 = some (512 * (cid.x : ℤ)) := by
+    unfold t147
+    rw [evalInt_mulLo64 (bas := .s) hcx_u64 (evalInt_const env M₀ 512),
+        show (cid.x : ℤ) * 512 = 512 * (cid.x : ℤ) by ring,
+        Int.emod_eq_of_lt (by omega) (by omega)]
+  have hw128 : evalInt env M₀ t148 = some (((t / 32) * 128 : ℕ) : ℤ) :=
+    evalInt_tidOnly_of_all t148 (fun u => (((u / 32) * 128 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+  have htid4 : evalInt env M₀ t125 = some ((t * 4 : ℕ) : ℤ) :=
+    evalInt_tidOnly_of_all t125 (fun u => ((u * 4 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+  have hmask4 : evalInt env M₀ t126 = some (((t / 32) * 128 : ℕ) : ℤ) :=
+    evalInt_tidOnly_of_all t126 (fun u => (((u / 32) * 128 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+  have hlin0 : evalInt env M₀ t149 = some (512 * (cid.x : ℤ) + ((t / 32) * 128 : ℕ) + ((t % 32) * 4 : ℕ)) := by
+    unfold t149
+    have ha1 := evalInt_add64 (bas := .s) hcx512 hw128
+    have ha2 := evalInt_add64 (bas := .s) ha1 htid4
+    rw [evalInt_sub64_mod (bas := .s) ha2 hmask4]
+    simp only [Int.emod_add_emod, Int.add_emod_emod, Int.emod_sub_emod]
+    have heq : 512 * (cid.x : ℤ) + ↑(t / 32 * 128) + ↑(t * 4) - ↑(t / 32 * 128) =
+        512 * (cid.x : ℤ) + ↑(t / 32 * 128) + ↑(t % 32 * 4) := by omega
+    rw [heq, Int.emod_eq_of_lt (by omega) (by omega)]
+  have hlin1 : evalInt env M₀ t150 = some (512 * (cid.x : ℤ) + ((t / 32) * 128 : ℕ) + ((t % 32) * 4 + 2 : ℕ)) := by
+    unfold t150
+    have ha0 := evalInt_add64 (bas := .s) (evalInt_const env M₀ 2) hcx512
+    have ha1 := evalInt_add64 (bas := .s) ha0 hw128
+    have ha2 := evalInt_add64 (bas := .s) ha1 htid4
+    rw [evalInt_sub64_mod (bas := .s) ha2 hmask4]
+    simp only [Int.emod_add_emod, Int.add_emod_emod, Int.emod_sub_emod]
+    have heq : 2 + 512 * (cid.x : ℤ) + ↑(t / 32 * 128) + ↑(t * 4) - ↑(t / 32 * 128) =
+        512 * (cid.x : ℤ) + ↑(t / 32 * 128) + ↑(t % 32 * 4 + 2) := by omega
+    rw [heq, Int.emod_eq_of_lt (by omega) (by omega)]
+  let gRow : ℤ := 4 * (cid.x : ℤ) + (t / 32 : ℕ)
+  have hg0 : 0 ≤ gRow := by dsimp only [gRow]; omega
+  have hg_lt : gRow < (sz.Lq : ℤ) := by dsimp only [gRow]; omega
+  have hlin0_nn : 0 ≤ 512 * (cid.x : ℤ) + ((t / 32) * 128 : ℕ) + ((t % 32) * 4 : ℕ) := by omega
+  have hlin0_63 : 512 * (cid.x : ℤ) + ((t / 32) * 128 : ℕ) + ((t % 32) * 4 : ℕ) < 2 ^ 63 := by omega
+  have hlin1_nn : 0 ≤ 512 * (cid.x : ℤ) + ((t / 32) * 128 : ℕ) + ((t % 32) * 4 + 2 : ℕ) := by omega
+  have hlin1_63 : 512 * (cid.x : ℤ) + ((t / 32) * 128 : ℕ) + ((t % 32) * 4 + 2 : ℕ) < 2 ^ 63 := by omega
+  have hdiv0 := evalInt_div_s64_var hlin0 (evalInt_const env M₀ 128) hlin0_nn hlin0_63 (by decide) (by decide)
+  have hrem0 := evalInt_rem_s64_var hlin0 (evalInt_const env M₀ 128) hlin0_nn hlin0_63 (by decide) (by decide)
+  have hdiv1 := evalInt_div_s64_var hlin1 (evalInt_const env M₀ 128) hlin1_nn hlin1_63 (by decide) (by decide)
+  have hrem1 := evalInt_rem_s64_var hlin1 (evalInt_const env M₀ 128) hlin1_nn hlin1_63 (by decide) (by decide)
+  rw [show (512 * (cid.x : ℤ) + ↑(t / 32 * 128) + ↑(t % 32 * 4)) / 128 = gRow by dsimp only [gRow]; omega] at hdiv0
+  rw [show (512 * (cid.x : ℤ) + ↑(t / 32 * 128) + ↑(t % 32 * 4)) % 128 = ↑(t % 32 * 4) by omega] at hrem0
+  rw [show (512 * (cid.x : ℤ) + ↑(t / 32 * 128) + ↑(t % 32 * 4 + 2)) / 128 = gRow by dsimp only [gRow]; omega] at hdiv1
+  rw [show (512 * (cid.x : ℤ) + ↑(t / 32 * 128) + ↑(t % 32 * 4 + 2)) % 128 = ↑(t % 32 * 4 + 2) by omega] at hrem1
+  have hiter_v : evalInt env M₀ (.var (.iter 0)) = some (iter : ℤ) := rfl
+  have hp120 := evalInt_env_param he M₀ F.hload_120
+  have hp204 : evalInt env M₀ (.var (.param 204 .w32)) = some 128 := by
+    rw [← F.h_drnd]; exact evalInt_env_param he M₀ F.hload_204
+  have hmul_cx := evalInt_mulLo32_exact (bas := .s) hp204 hcx4_32 (by omega) (by omega)
+  have hcvt_cx := evalInt_cvt_s32_64_nonneg (sd := true) hmul_cx (by omega) (by omega)
+  have htid_off : evalInt env M₀ (.app1 (.cvt true .w32 true .w64 .w64)
+      (.app2 (.ibin .add ⟨.s, .w32⟩) t115 (.app2 (.shl ⟨.b, .w32⟩) t109 (.const 7)))) =
+      some ((((t / 32) * 128 + (t % 32) * 4 : ℕ) : ℤ)) :=
+    evalInt_tidOnly_of_all _ (fun u => (((u / 32) * 128 + (u % 32) * 4 : ℕ) : ℤ)) rfl (by rfl) he.htid ht
+  have hmul_lq := evalInt_mulLo32_exact (bas := .s) hbhlq_32 hp204 (by omega) (by omega)
+  have hmw_lq := evalInt_mulWide_s32 hmul_lq (evalInt_const env M₀ 4) (by omega) (by omega) (by decide) (by decide)
+  have hm_it := evalInt_mulLo64 (bas := .s) hiter_v hmw_lq
+  have ha_off := evalInt_add64 (bas := .s) hcvt_cx htid_off
+  have hsh_off := evalInt_shl64_lit (bas := .b) 2 2 rfl (by decide) ha_off
+  have ha_p := evalInt_add64 (bas := .s) hp120 hsh_off
+  have had0 : evalInt env M₀ t143 =
+      some ((paramInt L 120 .w64 + (((iter : ℤ) * (sz.Lq : ℤ) + gRow) * 128 + ((t % 32) * 4 : ℕ)) * 4) % 2 ^ 64) := by
+    unfold t143
+    rw [evalInt_add64 (bas := .s) ha_p hm_it]
+    simp only [Int.emod_add_emod, Int.add_emod_emod, mul_emod_left, Nat.reducePow]
+    apply congrArg some; apply congrArg (· % 2 ^ 64); dsimp only [gRow]; push_cast; ring
+  have had1 : evalInt env M₀ (.app2 (.ibin .add ⟨.b, .w64⟩) t143 (.const 8)) =
+      some (((paramInt L 120 .w64 + (((iter : ℤ) * (sz.Lq : ℤ) + gRow) * 128 + ((t % 32) * 4 : ℕ)) * 4) + 8) % 2 ^ 64) := by
+    rw [evalInt_add64 (bas := .b) had0 (evalInt_const env M₀ 8), Int.emod_add_emod]
+  exact ⟨hb_eq1, hh_eq1, hg0, hg_lt, hiter_v, hdiv0, hrem0, hdiv1, hrem1, had0, had1⟩
+
+set_option maxHeartbeats 8000000 in
+/-- Full `read_events_land` (`summary.ReadEventsLand` under `SafeCombineAll`). -/
+theorem read_events_land_under_safe :
+    ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes) (s : (memSpec (𝕜 := 𝕜)).State sz) (i : (memSpec (𝕜 := 𝕜)).In sz) (cuts : CutVal),
+      SafeCombineAll L M₀ sz →
+      summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ → (memSpec (𝕜 := 𝕜)).Specialized L →
+      (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s i M₀ →
+      summary.CutValSatisfies L M₀ cuts →
+      ∀ r ∈ summary.reads, summary.ReadEventLands (memSpec (𝕜 := 𝕜)) L M₀ sz s i cuts r := by
+  intro L M₀ sz s i cuts hSafe hL hM hS hpre hcuts r hr
+  have F := launch_pre_facts hL hpre
+  rw [summary_eq] at hr
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl | rfl
+  · exact lseaccum_reads_land_under_safe L M₀ sz s i cuts hSafe.1 hL hM hS hpre hcuts _ (List.mem_of_getElem? (i := 0) (by rw [summary_eq]; rfl)) rfl
+  · -- R_oaccum[0]
+    intro cid t hgrid
+    rw [summary_ntid] at hgrid
+    obtain ⟨hcx, _, _, ht⟩ := hgrid
+    obtain ⟨htrips, htc⟩ := eval_roaccum_loop F cuts cid t
+    refine ⟨htc, ?_⟩
+    intro iter ⟨n_tr, htr_ev, hiter_n⟩ _ layout hlay
+    change evalInt (cutThreadEnv cuts L cid t) M₀ t145 = some n_tr at htr_ev
+    rw [htrips, Option.some.injEq] at htr_ev; subst htr_ev
+    obtain ⟨hb1, hh1, hg0, hg_lt, hiter_v, hdiv0, hrem0, _, _, had0, _⟩ :=
+      eval_roaccum_iter F hSafe cuts cid t iter hcx ht hiter_n
+    let env := cutIterEnv cuts L cid t (some readOaccumLoop) iter
+    have hidx_ev := indicesAt_5_eq (v := 0) hiter_v (evalInt_const env M₀ 0) (evalInt_const env M₀ 0) hdiv0 hrem0
+    obtain ⟨view, hv0, f_layout, hfl, hinSh, hval_e, heval_e⟩ := eval_oaccum_view (s_st := s) (i_in := i) F hlay
+    refine ⟨view, hv0, f_layout, hfl, _, hidx_ev, _, had0, by decide, ?_⟩
+    intro j hj
+    have hj2 : j < 2 := hj
+    have hd_in : 0 ≤ (((t % 32) * 4 : ℕ) : ℤ) + (j : ℤ) ∧ (((t % 32) * 4 : ℕ) : ℤ) + (j : ℤ) < (sz.D : ℤ) := by
+      have := F.h_d; omega
+    refine ⟨Or.inr ((hinSh _ _ _ _ _).mpr ⟨⟨Nat.cast_nonneg _, hiter_n⟩, ⟨by decide, by omega⟩, ⟨by decide, by omega⟩, ⟨hg0, hg_lt⟩, hd_in⟩), ?_⟩
+    intro e he_idx
+    simp only [bumpLast] at he_idx
+    have hev := heval_e e _ _ _ _ _ he_idx
+    let p : ℤ := paramInt L 120 .w64 +
+      ((((iter : ℤ) * (sz.Lq : ℤ) + (4 * (cid.x : ℤ) + (t / 32 : ℕ))) * 128 + (((t % 32) * 4 : ℕ) + (j : ℤ))) * 4)
+    have hev' : eval binding params L M₀ (view.var[e] + f_layout[e]) = some (.pointer p (.float .fp32)) := by
+      convert hev using 3; rw [hb1, hh1]; dsimp only [p]; push_cast; ring
+    refine ⟨p, .float .fp32, .w32, hev', rfl, rfl, ?_, Or.inr ⟨?_, ⟨.fp32, rfl⟩, hval_e e⟩⟩
+    · apply congrArg (· % 2 ^ 64); dsimp only [p, Width.bytes]; push_cast; ring
+    · exact oaccum_addr_mod8 F.hp_oacc.2.2 rfl ⟨(t % 32) * 2, by push_cast; ring⟩
+  · -- R_oaccum[1]
+    intro cid t hgrid
+    rw [summary_ntid] at hgrid
+    obtain ⟨hcx, _, _, ht⟩ := hgrid
+    obtain ⟨htrips, htc⟩ := eval_roaccum_loop F cuts cid t
+    refine ⟨htc, ?_⟩
+    intro iter ⟨n_tr, htr_ev, hiter_n⟩ _ layout hlay
+    change evalInt (cutThreadEnv cuts L cid t) M₀ t145 = some n_tr at htr_ev
+    rw [htrips, Option.some.injEq] at htr_ev; subst htr_ev
+    obtain ⟨hb1, hh1, hg0, hg_lt, hiter_v, _, _, hdiv1, hrem1, _, had1⟩ :=
+      eval_roaccum_iter F hSafe cuts cid t iter hcx ht hiter_n
+    let env := cutIterEnv cuts L cid t (some readOaccumLoop) iter
+    have hidx_ev := indicesAt_5_eq (v := 0) hiter_v (evalInt_const env M₀ 0) (evalInt_const env M₀ 0) hdiv1 hrem1
+    obtain ⟨view, hv0, f_layout, hfl, hinSh, hval_e, heval_e⟩ := eval_oaccum_view (s_st := s) (i_in := i) F hlay
+    refine ⟨view, hv0, f_layout, hfl, _, hidx_ev, _, had1, by decide, ?_⟩
+    intro j hj
+    have hj2 : j < 2 := hj
+    have hd_in : 0 ≤ (((t % 32) * 4 + 2 : ℕ) : ℤ) + (j : ℤ) ∧ (((t % 32) * 4 + 2 : ℕ) : ℤ) + (j : ℤ) < (sz.D : ℤ) := by
+      have := F.h_d; omega
+    refine ⟨Or.inr ((hinSh _ _ _ _ _).mpr ⟨⟨Nat.cast_nonneg _, hiter_n⟩, ⟨by decide, by omega⟩, ⟨by decide, by omega⟩, ⟨hg0, hg_lt⟩, hd_in⟩), ?_⟩
+    intro e he_idx
+    simp only [bumpLast] at he_idx
+    have hev := heval_e e _ _ _ _ _ he_idx
+    let p : ℤ := paramInt L 120 .w64 +
+      ((((iter : ℤ) * (sz.Lq : ℤ) + (4 * (cid.x : ℤ) + (t / 32 : ℕ))) * 128 + (((t % 32) * 4 + 2 : ℕ) + (j : ℤ))) * 4)
+    have hev' : eval binding params L M₀ (view.var[e] + f_layout[e]) = some (.pointer p (.float .fp32)) := by
+      convert hev using 3; rw [hb1, hh1]; dsimp only [p]; push_cast; ring
+    refine ⟨p, .float .fp32, .w32, hev', rfl, rfl, ?_, Or.inr ⟨?_, ⟨.fp32, rfl⟩, hval_e e⟩⟩
+    · apply congrArg (· % 2 ^ 64); dsimp only [p, Width.bytes]; push_cast; ring
+    · exact oaccum_addr_mod8 F.hp_oacc.2.2 rfl ⟨(t % 32) * 2 + 1, by push_cast; ring⟩
+
+/-! ## 10. `elements_written_under_safe` (`o`, `softmax_lse`, & `AllStructuralUnder` Bundle) -/
+
+private theorem writerAt_x {L : Launch 𝕜} {M₀ : Mem 𝕜} {cuts : CutVal} {idx : List ℤ}
+    {site bytes span : Nat} {g a wt : SymTerm} {el : ViewElem} {cx : SymTerm} {dom : List SymTerm}
+    {hx ht : Nat}
+    (hcx : evalInt (withCutVal cuts (atIndices (launchEnv L) idx)) M₀ cx = some (hx : ℤ))
+    (hwt : evalInt (withCutVal cuts (atIndices (launchEnv L) idx)) M₀ wt = some (ht : ℤ)) :
+    WriteEventSummary.writerAt
+      { site := site, guard := g, addr := a, bytes := bytes, span := span, elem := el,
+        loop := none, atomic := false,
+        writerCta := [(Var.sreg .ctaidX, cx)],
+        writerThread := wt, writerInst := [], writerDomain := dom }
+      L M₀ cuts idx = some (⟨hx, 0, 0⟩, ht, 0) := by
+  have hxx : (Var.sreg .ctaidX == Var.sreg .ctaidX) = true := by decide
+  have hyx : (Var.sreg .ctaidY == Var.sreg .ctaidX) = false := by decide
+  have hzx : (Var.sreg .ctaidZ == Var.sreg .ctaidX) = false := by decide
+  simp [WriteEventSummary.writerAt, List.lookup, hxx, hyx, hzx, hcx, hwt]
+
+set_option maxHeartbeats 8000000 in
+private theorem eval_o_writer {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes}
+    (F : PreFacts L sz) (hSafe : SafeCombineWrites L sz) (cuts : CutVal)
+    {b i h d : Nat} (hb : b < sz.B) (hi : i < sz.Lq) (hh : h < sz.H) (hd : d < 128) :
+    let env := withCutVal cuts (atIndices (launchEnv L) [(b : ℤ), (i : ℤ), (h : ℤ), (d : ℤ)])
+    let g : Nat := (b * sz.H + h) * sz.Lq + i
+    (g : ℤ) < (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) ∧
+    evalInt env M₀ t128 = some ((g / 4 : ℕ) : ℤ) ∧
+    ((d / 2) % 2 = 0 → evalInt env M₀ t132 = some (((g % 4) * 32 + d / 4 : ℕ) : ℤ)) ∧
+    ((d / 2) % 2 = 1 → evalInt env M₀ t135 = some (((g % 4) * 32 + d / 4 : ℕ) : ℤ)) := by
+  dsimp only
+  let env := withCutVal cuts (atIndices (launchEnv L) [(b : ℤ), (i : ℤ), (h : ℤ), (d : ℤ)])
+  let g : Nat := (b * sz.H + h) * sz.Lq + i
+  have hbhlq_31 := hSafe.2.2.2
+  have hg_lt : (g : ℤ) < (sz.B : ℤ) * (sz.H : ℤ) * (sz.Lq : ℤ) := by
+    have hb1 : (b : ℤ) + 1 ≤ (sz.B : ℤ) := by exact_mod_cast hb
+    have hh1 : (h : ℤ) + 1 ≤ (sz.H : ℤ) := by exact_mod_cast hh
+    have hi1 : (i : ℤ) + 1 ≤ (sz.Lq : ℤ) := by exact_mod_cast hi
+    have hbh1 : (b : ℤ) * (sz.H : ℤ) + (h : ℤ) + 1 ≤ (sz.B : ℤ) * (sz.H : ℤ) := by nlinarith
+    have hgz : (g : ℤ) = ((b : ℤ) * (sz.H : ℤ) + (h : ℤ)) * (sz.Lq : ℤ) + (i : ℤ) := by dsimp only [g]; push_cast; ring
+    nlinarith
+  have ho0 : evalInt env M₀ (.var (.outIndex 0)) = some (b : ℤ) := rfl
+  have ho1 : evalInt env M₀ (.var (.outIndex 1)) = some (i : ℤ) := rfl
+  have ho2 : evalInt env M₀ (.var (.outIndex 2)) = some (h : ℤ) := rfl
+  have ho3 : evalInt env M₀ (.var (.outIndex 3)) = some (d : ℤ) := rfl
+  have hp96 : evalInt env M₀ (.var (.param 96 .w32)) = some (sz.H : ℤ) := by
+    rw [← F.h_h.1]; simp [env, withCutVal, atIndices, launchEnv, threadEnv, evalInt, SymTerm.evalVal, F.hload_96]
+  have hp180 : evalInt env M₀ (.var (.param 180 .w32)) = some (sz.Lq : ℤ) := by
+    rw [← F.h_lq.1]; simp [env, withCutVal, atIndices, launchEnv, threadEnv, evalInt, SymTerm.evalVal, F.hload_180]
+  have hrow2 : evalInt env M₀ t127 = some ((2 * g : ℕ) : ℤ) := by
+    unfold t127
+    have hm1 := evalInt_mulLo64 (bas := .s) hp180 ho0
+    have hm2 := evalInt_mulLo64 (bas := .s) hm1 hp96
+    have hm3 := evalInt_mulLo64 (bas := .s) hm2 (evalInt_const env M₀ 2)
+    have hn1 := evalInt_mulLo64 (bas := .s) hp180 ho2
+    have hn2 := evalInt_mulLo64 (bas := .s) hn1 (evalInt_const env M₀ 2)
+    have hk1 := evalInt_mulLo64 (bas := .s) ho1 (evalInt_const env M₀ 2)
+    have ha1 := evalInt_add64 (bas := .s) hm3 hn2
+    rw [evalInt_add64 (bas := .s) ha1 hk1]
+    simp only [mul_emod_left, Int.emod_add_emod, Int.add_emod_emod]
+    have hsum : (sz.Lq : ℤ) * (b : ℤ) * (sz.H : ℤ) * 2 + (sz.Lq : ℤ) * (h : ℤ) * 2 + (i : ℤ) * 2 = ((2 * g : ℕ) : ℤ) := by
+      dsimp only [g]; push_cast; ring
+    rw [hsum, Int.emod_eq_of_lt (Nat.cast_nonneg _) (by omega)]
+  have hwcta : evalInt env M₀ t128 = some ((g / 4 : ℕ) : ℤ) := by
+    unfold t128
+    rw [evalInt_div_u64 8 hrow2 (Nat.cast_nonneg _) (by omega) (by decide)]
+    congr 1; omega
+  have hrem8 : evalInt env M₀ t130 = some ((2 * (g % 4) : ℕ) : ℤ) := by
+    unfold t130
+    rw [evalInt_rem_u64 8 hrow2 (Nat.cast_nonneg _) (by decide) (by decide)]
+    congr 1; omega
+  have hshl5 : evalInt env M₀ t131 = some (((g % 4) * 32 : ℕ) : ℤ) := by
+    unfold t131
+    have hshr := evalInt_shr_u64 1 1 rfl (by decide) hrem8 (Nat.cast_nonneg _) (by omega)
+    rw [show ((2 * (g % 4) : ℕ) : ℤ) / 2 ^ 1 = ((g % 4 : ℕ) : ℤ) by omega] at hshr
+    have hand := evalInt_and_u64 3 hshr (Nat.cast_nonneg _) (by omega) (by decide) (by decide)
+    simp only [Int.toNat_natCast, show (3 : ℤ).toNat = 3 by decide,
+      nat_and_3_eq_mod (g % 4) (Nat.mod_lt _ (by decide))] at hand
+    have hshl := evalInt_shl64_lit (bas := .u) 5 5 rfl (by decide) hand
+    simpa only [show ((g % 4 : ℕ) : ℤ) * 2 ^ 5 = (((g % 4) * 32 : ℕ) : ℤ) by push_cast; ring,
+      Int.emod_eq_of_lt (Nat.cast_nonneg _) (by omega : (((g % 4) * 32 : ℕ) : ℤ) < 2 ^ 64)] using hshl
+  have hoi3_mod2 : evalInt env M₀ (.app2 (.zbin .emod .int) (.var (.outIndex 3)) (.const 2)) = some ((d % 2 : ℕ) : ℤ) := by
+    simpa using evalInt_zbin_emod 2 ho3 (by decide)
+  have hoi3_even : evalInt env M₀ t129 = some ((4 * (d / 2) : ℕ) : ℤ) := by
+    unfold t129
+    have hm1 := evalInt_mulLo64 (bas := .s) hoi3_mod2 (evalInt_const env M₀ (-2))
+    have hm2 := evalInt_mulLo64 (bas := .s) ho3 (evalInt_const env M₀ 2)
+    rw [evalInt_add64 (bas := .s) hm1 hm2]
+    simp only [Int.emod_add_emod, Int.add_emod_emod]
+    have hd_eq : ((d % 2 : ℕ) : ℤ) * -2 + (d : ℤ) * 2 = ((4 * (d / 2) : ℕ) : ℤ) := by omega
+    rw [hd_eq, Int.emod_eq_of_lt (Nat.cast_nonneg _) (by omega)]
+  have mk_wth : ∀ (tx : SymTerm), evalInt env M₀ tx = some ((8 * (d / 4) : ℕ) : ℤ) →
+      evalInt env M₀ (.app2 (.ibin .or ⟨.u, .w64⟩)
+        (.app2 (.ibin .or ⟨.u, .w64⟩)
+          (.app2 (.ibin .or ⟨.u, .w64⟩) (.const 0)
+            (.app2 (.shl ⟨.u, .w64⟩) (.app2 (.ibin .and ⟨.u, .w64⟩) (.app2 (.shr ⟨.u, .w64⟩) tx (.const 3)) (.const 31)) (.const 0)))
+          t131)
+        (.const 0)) = some (((g % 4) * 32 + d / 4 : ℕ) : ℤ) := by
+    intro tx htx
+    have hshr := evalInt_shr_u64 3 3 rfl (by decide) htx (Nat.cast_nonneg _) (by omega)
+    rw [show ((8 * (d / 4) : ℕ) : ℤ) / 2 ^ 3 = ((d / 4 : ℕ) : ℤ) by omega] at hshr
+    have hand := evalInt_and_u64 31 hshr (Nat.cast_nonneg _) (by omega) (by decide) (by decide)
+    simp only [Int.toNat_natCast, show (31 : ℤ).toNat = 31 by decide,
+      nat_and_31_of_lt32 (d / 4) (by omega)] at hand
+    have hshl := evalInt_shl64_lit (bas := .u) 0 0 rfl (by decide) hand
+    simp only [pow_zero, mul_one, Int.emod_eq_of_lt (Nat.cast_nonneg _) (by omega : ((d / 4 : ℕ) : ℤ) < 2 ^ 64)] at hshl
+    have hor0 := evalInt_or_u64 (evalInt_const env M₀ 0) hshl (by decide) (by decide) (Nat.cast_nonneg _) (by omega)
+    simp only [show (0 : ℤ).toNat = 0 by decide, Int.toNat_natCast, Nat.zero_or] at hor0
+    have hor1 := evalInt_or_u64 hor0 hshl5 (Nat.cast_nonneg _) (by omega) (Nat.cast_nonneg _) (by omega)
+    simp only [Int.toNat_natCast] at hor1
+    rw [Nat.or_comm, or_eq_add_of_dvd 5 ⟨g % 4, by ring⟩ (by omega : d / 4 < 2 ^ 5)] at hor1
+    exact evalInt_or_zero_right hor1 (by omega)
+  refine ⟨hg_lt, hwcta, ?_, ?_⟩
+  · intro hev_d
+    unfold t132
+    apply mk_wth
+    rw [hoi3_even]; congr 1; omega
+  · intro hodd_d
+    unfold t135
+    apply mk_wth
+    unfold t134
+    rw [evalInt_sub64_mod (bas := .u) hoi3_even (evalInt_const env M₀ 4)]
+    have hsub_eq : ((4 * (d / 2) : ℕ) : ℤ) - 4 = ((8 * (d / 4) : ℕ) : ℤ) := by omega
+    rw [hsub_eq, Int.emod_eq_of_lt (Nat.cast_nonneg _) (by omega)]
+
+set_option maxHeartbeats 8000000 in
+/-- Conditional `ElementsWrittenOn 0` (`output.o`) under `SafeCombineWrites` for general `B, H, Lq`. -/
+theorem o_elements_written_under_safe :
+    ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes) (s : (memSpec (𝕜 := 𝕜)).State sz) (i : (memSpec (𝕜 := 𝕜)).In sz) (cuts : CutVal),
+      SafeCombineWrites L sz →
+      summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ → (memSpec (𝕜 := 𝕜)).Specialized L →
+      (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s i M₀ →
+      summary.CutValSatisfies L M₀ cuts →
+      ∀ layout, ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout → ∀ view, layout.outputs[0]? = some view →
+        ∀ idx : view.shape.Index, ∃ w ∈ summary.writes, w.elem.view = 0 ∧ ∃ cid t iter,
+          w.writerAt L M₀ cuts idx.toInts = some (cid, t, iter) ∧ InGrid L summary.ntid cid t ∧
+          LoopSummary.InIteration w.loop (cutThreadEnv cuts L cid t) M₀ iter ∧
+          HoldsIn (cutIterEnv cuts L cid t w.loop iter) M₀ w.guard ∧
+          runPos idx.toInts w.span < w.span ∧
+          (w.elem.indicesAt (cutIterEnv cuts L cid t w.loop iter) M₀).map
+            (bumpLast · (runPos idx.toInts w.span)) = some idx.toInts := by
+  intro L M₀ sz s i cuts hSafe hL _ _ hpre _ layout hlay view hview idx
+  have F := launch_pre_facts hL hpre
+  dsimp only [MemSpec.of, memSpec, flash_fwd_splitkv_combine_kernel_spec] at hlay
+  injection hlay with hlay_eq; subst hlay_eq
+  injection hview with hv_eq; subst hv_eq
+  rcases idx with ⟨b_f, i_f, h_f, d_f, ⟨⟩⟩
+  simp only [Spec.TensorLayout.withBuffer, Spec.TensorLayout.withTolerance, Spec.TensorLayout.of,
+    Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar,
+    Spec.Shape.Index.toInts, Spec.Shape.Index.toInts_dim, Spec.Shape.Index.toInts_scalar]
+  have hd128 : (d_f : ℕ) < 128 := by have := d_f.isLt; have := F.h_d; omega
+  obtain ⟨hg_lt, hw_cta, hw_t2, hw_t3⟩ := eval_o_writer F hSafe cuts b_f.isLt i_f.isLt h_f.isLt hd128
+  let g : Nat := ((b_f : ℕ) * sz.H + (h_f : ℕ)) * sz.Lq + (i_f : ℕ)
+  let cid : Dim3 := ⟨g / 4, 0, 0⟩
+  let tid : Nat := (g % 4) * 32 + (d_f : ℕ) / 4
+  have hcx : cid.x < L.nctaid.x := by have := F.hgx; dsimp only [cid]; omega
+  have htid_lt : tid < 128 := by dsimp only [tid]; omega
+  have hgrid : InGrid L summary.ntid cid tid := by
+    rw [summary_ntid]
+    exact ⟨hcx, by dsimp only [cid]; rw [F.hgy]; decide, by dsimp only [cid]; rw [F.hgz]; decide, htid_lt⟩
+  let env := cutIterEnv cuts L cid tid none 0
+  have he : EnvAgrees L cid tid env := envAgrees_cutIterEnv cuts L cid tid none 0
+  obtain ⟨hgd, hw2_b, hw2_i, hw2_h, hw2_d0, hw3_d0, _, _⟩ := eval_w2_w3_common F hSafe he hcx htid_lt
+  have hgRow_eq : 4 * (cid.x : ℤ) + (tid / 32 : ℕ) = (g : ℤ) := by dsimp only [cid, tid]; omega
+  have hdiv_lq : (g : ℤ) / (sz.Lq : ℤ) = (b_f : ℤ) * (sz.H : ℤ) + (h_f : ℤ) := by
+    have hgz : (g : ℤ) = (i_f : ℤ) + ((b_f : ℤ) * (sz.H : ℤ) + (h_f : ℤ)) * (sz.Lq : ℤ) := by
+      dsimp only [g]; push_cast; ring
+    have hi_lt : (i_f : ℤ) < (sz.Lq : ℤ) := by exact_mod_cast i_f.isLt
+    have hlq_ne : (sz.Lq : ℤ) ≠ 0 := by omega
+    rw [hgz, Int.add_mul_ediv_right _ _ hlq_ne, Int.ediv_eq_zero_of_lt (Nat.cast_nonneg _) hi_lt, zero_add]
+  have hrem_lq : (g : ℤ) % (sz.Lq : ℤ) = (i_f : ℤ) := by
+    have hgz : (g : ℤ) = (i_f : ℤ) + ((b_f : ℤ) * (sz.H : ℤ) + (h_f : ℤ)) * (sz.Lq : ℤ) := by
+      dsimp only [g]; push_cast; ring
+    have hi_lt : (i_f : ℤ) < (sz.Lq : ℤ) := by exact_mod_cast i_f.isLt
+    rw [hgz, Int.add_mul_emod_self_right, Int.emod_eq_of_lt (Nat.cast_nonneg _) hi_lt]
+  have hb_val : ((g : ℤ) / (sz.Lq : ℤ)) / (sz.H : ℤ) = (b_f : ℤ) := by
+    have hh_lt : (h_f : ℤ) < (sz.H : ℤ) := by exact_mod_cast h_f.isLt
+    have hh_ne : (sz.H : ℤ) ≠ 0 := by omega
+    rw [hdiv_lq, add_comm, Int.add_mul_ediv_right _ _ hh_ne, Int.ediv_eq_zero_of_lt (Nat.cast_nonneg _) hh_lt, zero_add]
+  have hh_val : ((g : ℤ) / (sz.Lq : ℤ)) % (sz.H : ℤ) = (h_f : ℤ) := by
+    have hh_lt : (h_f : ℤ) < (sz.H : ℤ) := by exact_mod_cast h_f.isLt
+    rw [hdiv_lq, add_comm, Int.add_mul_emod_self_right, Int.emod_eq_of_lt (Nat.cast_nonneg _) hh_lt]
+  rw [hgRow_eq, hb_val] at hw2_b
+  rw [hgRow_eq, hrem_lq] at hw2_i
+  rw [hgRow_eq, hh_val] at hw2_h
+  rcases (by omega : ((d_f : ℕ) / 2) % 2 = 0 ∨ ((d_f : ℕ) / 2) % 2 = 1) with hd_ev | hd_od
+  · obtain ⟨w2, hw2_mem, hw2_eq⟩ : ∃ w ∈ summary.writes, w = _ :=
+      ⟨_, List.mem_of_getElem? (i := 2) (by rw [summary_eq]; rfl), rfl⟩
+    subst hw2_eq
+    have hidx := indicesAt_4_eq (v := 0) hw2_b hw2_i hw2_h hw2_d0
+    refine ⟨_, hw2_mem, rfl, cid, tid, 0, writerAt_x hw_cta (hw_t2 hd_ev), hgrid, rfl, hgd, by simp [runPos]; omega, ?_⟩
+    change (ViewElem.indicesAt _ env M₀).map _ = _
+    rw [hidx]
+    simp only [Option.map_some, Option.some.injEq, runPos, bumpLast, List.getLastD_cons, List.getLastD_nil, List.cons.injEq, true_and, and_true]
+    have hd_match : (((tid % 32) * 4 : ℕ) : ℤ) + (((d_f : ℤ) % 2).toNat : ℤ) = (d_f : ℤ) := by
+      dsimp only [tid]; omega
+    exact hd_match
+  · obtain ⟨w3, hw3_mem, hw3_eq⟩ : ∃ w ∈ summary.writes, w = _ :=
+      ⟨_, List.mem_of_getElem? (i := 3) (by rw [summary_eq]; rfl), rfl⟩
+    subst hw3_eq
+    have hidx := indicesAt_4_eq (v := 0) hw2_b hw2_i hw2_h hw3_d0
+    refine ⟨_, hw3_mem, rfl, cid, tid, 0, writerAt_x hw_cta (hw_t3 hd_od), hgrid, rfl, hgd, by simp [runPos]; omega, ?_⟩
+    change (ViewElem.indicesAt _ env M₀).map _ = _
+    rw [hidx]
+    simp only [Option.map_some, Option.some.injEq, runPos, bumpLast, List.getLastD_cons, List.getLastD_nil, List.cons.injEq, true_and, and_true]
+    have hd_match : (((tid % 32) * 4 + 2 : ℕ) : ℤ) + (((d_f : ℤ) % 2).toNat : ℤ) = (d_f : ℤ) := by
+      dsimp only [tid]; omega
+    exact hd_match
+
+set_option maxHeartbeats 8000000 in
+/-- Conditional `ElementsWrittenOn 1` (`output.softmax_lse`) under `SafeCombineAll`. -/
+theorem lse_elements_written_under_safe :
+    ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes) (s : (memSpec (𝕜 := 𝕜)).State sz) (i : (memSpec (𝕜 := 𝕜)).In sz) (cuts : CutVal),
+      SafeCombineAll L M₀ sz →
+      summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ → (memSpec (𝕜 := 𝕜)).Specialized L →
+      (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s i M₀ →
+      summary.CutValSatisfies L M₀ cuts →
+      ∀ layout, ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout → ∀ view, layout.outputs[1]? = some view →
+        ∀ idx : view.shape.Index, ∃ w ∈ summary.writes, w.elem.view = 1 ∧ ∃ cid t iter,
+          w.writerAt L M₀ cuts idx.toInts = some (cid, t, iter) ∧ InGrid L summary.ntid cid t ∧
+          LoopSummary.InIteration w.loop (cutThreadEnv cuts L cid t) M₀ iter ∧
+          HoldsIn (cutIterEnv cuts L cid t w.loop iter) M₀ w.guard ∧
+          runPos idx.toInts w.span < w.span ∧
+          (w.elem.indicesAt (cutIterEnv cuts L cid t w.loop iter) M₀).map
+            (bumpLast · (runPos idx.toInts w.span)) = some idx.toInts := by
+  intro L M₀ sz s i cuts hSafe hL _ _ hpre _ layout hlay view hview idx
+  have F := launch_pre_facts hL hpre
+  dsimp only [MemSpec.of, memSpec, flash_fwd_splitkv_combine_kernel_spec] at hlay
+  injection hlay with hlay_eq; subst hlay_eq
+  injection hview with hv_eq; subst hv_eq
+  rcases idx with ⟨b_f, h_f, i_f, ⟨⟩⟩
+  simp only [Spec.TensorLayout.withBuffer, Spec.TensorLayout.withTolerance, Spec.TensorLayout.of,
+    Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar,
+    Spec.Shape.Index.toInts, Spec.Shape.Index.toInts_dim, Spec.Shape.Index.toInts_scalar]
+  have hb_eq1 : sz.B = 1 := by have := b_f.isLt; have := hSafe.2.1; omega
+  have hh_eq1 : sz.H = 1 := by have := h_f.isLt; have := hSafe.2.2.1; omega
+  have hb0 : (b_f : ℕ) = 0 := by have := b_f.isLt; omega
+  have hh0 : (h_f : ℕ) = 0 := by have := h_f.isLt; omega
+  have hlq_31 : (sz.Lq : ℤ) < 2 ^ 31 := F.h_lq.2
+  have hi_lq : (i_f : ℕ) < sz.Lq := i_f.isLt
+  let cid : Dim3 := ⟨(i_f : ℕ) / 4, 0, 0⟩
+  let tid : Nat := ((i_f : ℕ) % 4) * 2
+  have hdiv4 : (sz.Lq : ℤ) % 4 = 0 := by
+    have hd := hSafe.1.2.2.1
+    simpa [hb_eq1, hh_eq1] using hd
+  have hcx : cid.x < L.nctaid.x := by
+    have hgx := F.hgx; rw [hb_eq1, hh_eq1] at hgx; dsimp only [cid]; omega
+  have htid_lt : tid < 128 := by dsimp only [tid]; omega
+  have hgrid : InGrid L summary.ntid cid tid := by
+    rw [summary_ntid]
+    exact ⟨hcx, by dsimp only [cid]; rw [F.hgy]; decide, by dsimp only [cid]; rw [F.hgz]; decide, htid_lt⟩
+  obtain ⟨w0, hw0_mem, hw0_eq⟩ : ∃ w ∈ summary.writes, w = _ :=
+    ⟨_, List.mem_of_getElem? (i := 0) (by rw [summary_eq]; rfl), rfl⟩
+  subst hw0_eq
+  let wenv := withCutVal cuts (atIndices (launchEnv L) [(b_f : ℤ), (h_f : ℤ), (i_f : ℤ)])
+  have hw_ag : EnvAgrees L ⟨0, 0, 0⟩ 0 wenv := ⟨rfl, rfl, fun _ _ => rfl⟩
+  obtain ⟨_, _, hc_both_w⟩ := eval_t1_c_both F hSafe.1.1 hSafe.1.2.1 hw_ag M₀
+  have ho2 : evalInt wenv M₀ (.var (.outIndex 2)) = some (i_f : ℤ) := rfl
+  have hoi2_m4 : evalInt wenv M₀ t20 = some ((4 * (i_f : ℕ) : ℕ) : ℤ) := by
+    unfold t20
+    rw [evalInt_mulLo64 (bas := .s) ho2 (evalInt_const wenv M₀ 4),
+        show (i_f : ℤ) * 4 = ((4 * (i_f : ℕ) : ℕ) : ℤ) by push_cast; ring,
+        Int.emod_eq_of_lt (Nat.cast_nonneg _) (by omega)]
+  have hw_cta_t : evalInt wenv M₀ t21 = some (((i_f : ℕ) / 4 : ℕ) : ℤ) := by
+    unfold t21
+    rw [evalInt_div_u64 16 hoi2_m4 (Nat.cast_nonneg _) (by omega) (by decide)]
+    congr 1; omega
+  have hoi2_r16 : evalInt wenv M₀ t24 = some ((4 * ((i_f : ℕ) % 4) : ℕ) : ℤ) := by
+    unfold t24
+    rw [evalInt_rem_u64 16 hoi2_m4 (Nat.cast_nonneg _) (by decide) (by decide)]
+    congr 1; omega
+  have hw_th_t : evalInt wenv M₀ t25 = some (tid : ℤ) := by
+    unfold t25
+    have hshr := evalInt_shr_u64 2 2 rfl (by decide) hoi2_r16 (Nat.cast_nonneg _) (by omega)
+    rw [show ((4 * ((i_f : ℕ) % 4) : ℕ) : ℤ) / 2 ^ 2 = (((i_f : ℕ) % 4 : ℕ) : ℤ) by omega] at hshr
+    have hand := evalInt_and_u64 3 hshr (Nat.cast_nonneg _) (by omega) (by decide) (by decide)
+    simp only [Int.toNat_natCast, show (3 : ℤ).toNat = 3 by decide,
+      nat_and_3_eq_mod ((i_f : ℕ) % 4) (Nat.mod_lt _ (by decide))] at hand
+    have hshl := evalInt_shl64_lit (bas := .u) 1 1 rfl (by decide) hand
+    rw [show (((i_f : ℕ) % 4 : ℕ) : ℤ) * 2 ^ 1 = (tid : ℤ) by dsimp only [tid]; push_cast; ring,
+        Int.emod_eq_of_lt (Nat.cast_nonneg _) (by omega : (tid : ℤ) < 2 ^ 64)] at hshl
+    have hor_w0 := evalInt_or_u64 (evalInt_const wenv M₀ 0) hshl (by decide) (by decide) (Nat.cast_nonneg _) (by omega)
+    simp only [show (0 : ℤ).toNat = 0 by decide, Int.toNat_natCast, Nat.zero_or] at hor_w0
+    have hor_w0 := evalInt_or_zero_right hor_w0 (by omega)
+    have hor_w0 := evalInt_or_zero_right hor_w0 (by omega)
+    have hor_w0 := evalInt_or_zero_right hor_w0 (by omega)
+    have hor_w0 := evalInt_or_zero_right hor_w0 (by omega)
+    have hor_w0 := evalInt_or_zero_right hor_w0 (by omega)
+    exact hor_w0
+  let env := cutIterEnv cuts L cid tid none 0
+  have he : EnvAgrees L cid tid env := envAgrees_cutIterEnv cuts L cid tid none 0
+  obtain ⟨ht1, _, hc_both⟩ := eval_t1_c_both F hSafe.1.1 hSafe.1.2.1 he M₀
+  have ht0 : evalInt env M₀ t0 = some (if tid < 8 ∧ tid % 2 = 0 then 1 else 0) :=
+    evalInt_tidOnly_of_all t0 (fun u => if u < 8 ∧ u % 2 = 0 then 1 else 0) rfl (by rfl) he.htid htid_lt
+  have hgd : HoldsIn env M₀ (.app2 (.pbin .and) t0 t1) := by
+    have hgd_ev := evalInt_pbin_and ht0 ht1
+    rw [holdsIn_iff_evalInt hgd_ev]
+    have ht_ok : tid < 8 ∧ tid % 2 = 0 := by dsimp only [tid]; omega
+    simp [ht_ok]
+  obtain ⟨_, _, _, hcx4_u64, hlq_u64, hh_u64, _, _, _⟩ := eval_cta_size_terms F hSafe.1 he M₀ hcx
+  have htdivR_u64 : evalInt env M₀ ((SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t3))) = some ((tid / 2 : ℕ) : ℤ) :=
+    evalInt_tidOnly_of_all ((SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t3))) (fun u => ((u / 2 : ℕ) : ℤ)) rfl (by rfl) he.htid htid_lt
+  have hg_ev : evalInt env M₀ t10 = some (4 * (cid.x : ℤ) + (tid / 2 : ℕ)) := by
+    have := F.hcx_lim
+    unfold t10
+    rw [evalInt_add64 (bas := .s) hcx4_u64 htdivR_u64, Int.emod_eq_of_lt (by omega) (by omega)]
+  have hg_val : 4 * (cid.x : ℤ) + (tid / 2 : ℕ) = (i_f : ℤ) := by dsimp only [cid, tid]; omega
+  rw [hg_val] at hg_ev
+  have hi_63 : (i_f : ℤ) < 2 ^ 63 := by omega
+  have hlq_pos : 0 < (sz.Lq : ℤ) := by omega
+  have hw0_div : evalInt env M₀ t12 = some 0 := by
+    unfold t12
+    rw [evalInt_div_s64_var hg_ev hlq_u64 (Nat.cast_nonneg _) hi_63 hlq_pos (by omega),
+        Int.ediv_eq_zero_of_lt (Nat.cast_nonneg _) (by exact_mod_cast hi_lq)]
+  have hw0_rem : evalInt env M₀ t19 = some (i_f : ℤ) := by
+    unfold t19
+    rw [evalInt_rem_s64_var hg_ev hlq_u64 (Nat.cast_nonneg _) hi_63 hlq_pos (by omega),
+        Int.emod_eq_of_lt (Nat.cast_nonneg _) (by exact_mod_cast hi_lq)]
+  have hb_br : evalInt env M₀ (.app2 (.ibin .div ⟨.s, .w64⟩) t12 t13) = some (b_f : ℤ) := by
+    rw [evalInt_div_s64_var hw0_div hh_u64 (by decide) (by decide) (by omega) (by omega), Int.zero_ediv, hb0]; rfl
+  have hh_br : evalInt env M₀ (.app2 (.ibin .rem ⟨.s, .w64⟩) t12 t13) = some (h_f : ℤ) := by
+    rw [evalInt_rem_s64_var hw0_div hh_u64 (by decide) (by decide) (by omega) (by omega), Int.zero_emod, hh0]; rfl
+  refine ⟨_, hw0_mem, rfl, cid, tid, 0,
+    writerAt_x (evalInt_selp_true hc_both_w hw_cta_t _) (evalInt_selp_true hc_both_w hw_th_t _),
+    hgrid, rfl, hgd, by simp [runPos], ?_⟩
+  have hidx := eval_w0_indices hc_both hb_br hh_br hw0_rem
+  change (ViewElem.indicesAt _ env M₀).map _ = _
+  rw [hidx]
+  simp only [Option.map_some, Option.some.injEq, runPos, bumpLast, Nat.cast_one, Int.emod_one, Int.toNat_zero, Nat.cast_zero, add_zero]
+
+theorem elements_written_under_safe :
+    ∀ k : Nat, summary.isAtomicAccumView k = false →
+      ∀ (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes) (s : (memSpec (𝕜 := 𝕜)).State sz) (i : (memSpec (𝕜 := 𝕜)).In sz) (cuts : CutVal),
+        SafeCombineAll L M₀ sz →
+        summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L → MemIntFits M₀ → (memSpec (𝕜 := 𝕜)).Specialized L →
+        (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) params binding L).pre s i M₀ →
+        summary.CutValSatisfies L M₀ cuts →
+        ∀ layout, ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout → ∀ view, layout.outputs[k]? = some view →
+          ∀ idx : view.shape.Index, ∃ w ∈ summary.writes, w.elem.view = k ∧ ∃ cid t iter,
+            w.writerAt L M₀ cuts idx.toInts = some (cid, t, iter) ∧ InGrid L summary.ntid cid t ∧
+            LoopSummary.InIteration w.loop (cutThreadEnv cuts L cid t) M₀ iter ∧
+            HoldsIn (cutIterEnv cuts L cid t w.loop iter) M₀ w.guard ∧
+            runPos idx.toInts w.span < w.span ∧
+            (w.elem.indicesAt (cutIterEnv cuts L cid t w.loop iter) M₀).map
+              (bumpLast · (runPos idx.toInts w.span)) = some idx.toInts := by
+  intro k _ L M₀ sz s i cuts hSafe hL hM hS hpre hcuts layout hlay view hview idx
+  rcases k with _ | _ | k
+  · exact o_elements_written_under_safe L M₀ sz s i cuts hSafe.1 hL hM hS hpre hcuts layout hlay view hview idx
+  · exact lse_elements_written_under_safe L M₀ sz s i cuts hSafe hL hM hS hpre hcuts layout hlay view hview idx
+  · dsimp only [MemSpec.of, memSpec, flash_fwd_splitkv_combine_kernel_spec] at hlay
+    injection hlay with hl'; subst hl'; nomatch hview
+
+/-- Full Structural Correctness Bundle under `SafeCombineAll`. -/
+theorem all_structural_under_safe :
+    summary.AllStructuralUnder (memSpec (𝕜 := 𝕜)) SafeCombineAll where
+  view_forms := view_forms
+  output_places := fun L M₀ M₁ sz s i cuts _ => output_places L M₀ M₁ sz s i cuts
+  cuts_hold := fun L M₀ sz s i cuts _ => cuts_hold L M₀ sz s i cuts
+  writes_land := fun L M₀ sz s i cuts hSafe => writes_land_under_safe L M₀ sz s i cuts hSafe.1
+  read_events_land := read_events_land_under_safe
+  one_writer := fun L M₀ sz s i cuts _ => one_writer L M₀ sz s i cuts
+  elements_written := elements_written_under_safe
+
+end StructuralProofs
+
+/-! ## 11. Concrete Upstream Bug #3190 Disproof (`not_writes_land_issue3190`) -/
+
+section Issue3190Counterexample
+
+private def writeRange (m : Mem ℝ) (base step : Nat) (c : Cell ℝ) : Nat → Mem ℝ
+  | 0 => m
+  | n + 1 => (writeRange m base step c n).wr (base + n * step) (some c)
+
+private theorem rd_writeRange_hit (m : Mem ℝ) (base step : Nat) (c : Cell ℝ) (hstep : 0 < step) :
+    ∀ (n k : Nat), k < n → (writeRange m base step c n).rd (base + k * step) = some c
+  | 0, _, hk => nomatch hk
+  | n + 1, k, hk => by
+    dsimp only [writeRange]
+    by_cases hkn : k = n
+    · subst hkn; exact Mem.rd_wr_eq _ _ _
+    · rw [Mem.rd_wr_ne _ _ (by intro heq; have : n = k := Nat.eq_of_mul_eq_mul_right hstep (Nat.add_left_cancel heq); exact hkn this.symm)]
+      exact rd_writeRange_hit m base step c hstep n k (by omega)
+
+private theorem rd_writeRange_cases (m : Mem ℝ) (base step : Nat) (c : Cell ℝ) :
+    ∀ (n a : Nat), (writeRange m base step c n).rd a = some c ∨ (writeRange m base step c n).rd a = m.rd a
+  | 0, _ => Or.inr rfl
+  | n + 1, a => by
+    dsimp only [writeRange]
+    by_cases heq : base + n * step = a
+    · subst heq; exact Or.inl (Mem.rd_wr_eq _ _ _)
+    · rw [Mem.rd_wr_ne _ _ heq]; exact rd_writeRange_cases m base step c n a
+
+private theorem load_of_rd_some {m : Mem ℝ} {a : Addr} {w : Width} {v : Val ℝ}
+    (h : m.rd a = some ⟨w, v⟩) : MemRead.load m a w = some v := by
+  unfold MemRead.load MemRead.cellAt?
+  rw [Mem.memRead_rd, h]
+  simp
+
+private theorem intAt?_of_rd_int {m : Mem ℝ} {a : Addr} {w : Width} {z : ℤ}
+    (h : m.rd a = some ⟨w, .int z⟩) :
+    MemRead.load m a w = some (.int z) ∧ MemRead.intAt? m a w = some z := by
+  have hl := load_of_rd_some h
+  exact ⟨hl, by simp [MemRead.intAt?, hl]⟩
+
+private def paramMem3190 : Mem ℝ :=
+  (((((((((((((((Mem.empty
+    |>.wr 96  (some ⟨.w32, .int 1⟩))
+    |>.wr 112 (some ⟨.w64, .int 16384⟩))
+    |>.wr 120 (some ⟨.w64, .int 4096⟩))
+    |>.wr 128 (some ⟨.w64, .int 128⟩))
+    |>.wr 136 (some ⟨.w64, .int 128⟩))
+    |>.wr 144 (some ⟨.w64, .int 128⟩))
+    |>.wr 160 (some ⟨.w64, .int 24576⟩))
+    |>.wr 168 (some ⟨.w64, .int 8192⟩))
+    |>.wr 176 (some ⟨.w32, .int 1⟩))
+    |>.wr 180 (some ⟨.w32, .int 1⟩))
+    |>.wr 192 (some ⟨.w32, .int 128⟩))
+    |>.wr 204 (some ⟨.w32, .int 128⟩))
+    |>.wr 444 (some ⟨.w32, .int 2⟩))
+    |>.wr 464 (some ⟨.w8,  .int 0⟩))
+    |>.wr 465 (some ⟨.w8,  .int 0⟩))
+
+private def L3190 : Launch ℝ := {
+  param := paramMem3190
+  nctaid := ⟨1, 1, 1⟩
+  ntid := some ⟨128, 1, 1⟩
+}
+
+private def M3190 : Mem ℝ :=
+  writeRange Mem.empty 4096 4 ⟨.w32, .num .fp32 ((0 : ℝ) : ExtReal ℝ)⟩ 2048
+
+private def sz3190 : Sizes := {
+  Nsplit := 2, B := 1, H := 1, D := 128, Lq := 1
+}
+
+private def s3190 : (memSpec (𝕜 := ℝ)).State sz3190 := ()
+
+private def i3190 : (memSpec (𝕜 := ℝ)).In sz3190 := {
+  oaccum := fun _ _ _ _ _ => 0
+  softmax_lseaccum := fun _ _ _ _ => ((0 : ℝ) : WithBot ℝ)
+}
+
+private theorem param3190_rd :
+    paramMem3190.rd 96  = some ⟨.w32, .int 1⟩ ∧
+    paramMem3190.rd 112 = some ⟨.w64, .int 16384⟩ ∧
+    paramMem3190.rd 120 = some ⟨.w64, .int 4096⟩ ∧
+    paramMem3190.rd 128 = some ⟨.w64, .int 128⟩ ∧
+    paramMem3190.rd 136 = some ⟨.w64, .int 128⟩ ∧
+    paramMem3190.rd 144 = some ⟨.w64, .int 128⟩ ∧
+    paramMem3190.rd 160 = some ⟨.w64, .int 24576⟩ ∧
+    paramMem3190.rd 168 = some ⟨.w64, .int 8192⟩ ∧
+    paramMem3190.rd 176 = some ⟨.w32, .int 1⟩ ∧
+    paramMem3190.rd 180 = some ⟨.w32, .int 1⟩ ∧
+    paramMem3190.rd 192 = some ⟨.w32, .int 128⟩ ∧
+    paramMem3190.rd 204 = some ⟨.w32, .int 128⟩ ∧
+    paramMem3190.rd 444 = some ⟨.w32, .int 2⟩ ∧
+    paramMem3190.rd 464 = some ⟨.w8,  .int 0⟩ ∧
+    paramMem3190.rd 465 = some ⟨.w8,  .int 0⟩ := by
+  simp only [paramMem3190, Mem.rd_wr_ne, Mem.rd_wr_eq, ne_eq, Nat.reduceEqDiff, not_false_eq_true, and_self]
+
+private theorem memIntFits_M3190 : MemIntFits M3190 := by
+  intro a w z hload
+  have hrd_num : ∀ (b : Addr) (c : Cell ℝ), M3190.rd b = some c →
+      c = ⟨.w32, .num .fp32 ((0 : ℝ) : ExtReal ℝ)⟩ := by
+    intro b c hc
+    unfold M3190 at hc
+    rcases rd_writeRange_cases Mem.empty 4096 4 _ 2048 b with h | h
+    · rw [h] at hc; exact Option.some.inj hc.symm
+    · rw [h, Mem.rd_empty] at hc; nomatch hc
+  unfold MemRead.load at hload
+  have hor_split : ∀ {o1 o2 : Option (Val ℝ)}, (o1 <|> o2) = some (.int z) → o1 = some (.int z) ∨ o2 = some (.int z) := by
+    intro o1 o2 h; cases o1 with | none => exact Or.inr h | some v => exact Or.inl h
+  rcases hor_split hload with h1 | h2345
+  · unfold MemRead.cellAt? at h1; rw [Mem.memRead_rd] at h1
+    cases hrd : M3190.rd a with
+    | none => simp [hrd] at h1
+    | some c =>
+      obtain rfl := hrd_num a c hrd
+      simp [hrd] at h1
+  · rcases hor_split h2345 with h2 | h345
+    · split_ifs at h2; simp only [Option.some.injEq, Val.int.injEq] at h2; subst h2; cases w <;> decide
+    · rcases hor_split h345 with h3 | h45
+      · cases hw : w.half? with
+        | none => simp [hw] at h3
+        | some hw' =>
+          simp only [hw, Option.bind_eq_bind, Option.bind_some] at h3
+          cases hlo : MemRead.cellAt? M3190 a hw' <;> simp only [hlo, Option.bind_some, Option.bind_none, reduceCtorEq] at h3
+          cases hhi : MemRead.cellAt? M3190 (a + hw'.bytes) hw' <;> simp [hhi] at h3
+      · rcases hor_split h45 with h4 | h5
+        · obtain ⟨_, ⟨d, cw⟩, _, hw_eq, hfn, _⟩ := List.findSome?_eq_some_iff.mp h4
+          have hmem_w : (d, cw) ∈ w.wider := by rw [hw_eq]; simp
+          have hd_pos : ∃ d', d = d' + 1 := by
+            cases w <;> simp only [Width.wider, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem_w <;>
+              rcases hmem_w with ⟨rfl, _⟩ | ⟨rfl, _⟩ | ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> exact ⟨_, rfl⟩
+          obtain ⟨d', rfl⟩ := hd_pos
+          dsimp only at hfn; split_ifs at hfn
+          unfold MemRead.cellAt? at hfn; rw [Mem.memRead_rd] at hfn
+          cases hrd : M3190.rd (a - a % cw.bytes) with
+          | none => simp [hrd] at hfn
+          | some c =>
+            obtain rfl := hrd_num _ c hrd
+            by_cases hcw : Width.w32 = cw <;> simp [hrd, hcw, Val.partAt, Val.intSliceAt] at hfn
+        · have h5_unfold : MemRead.loadParts M3190 4 a w =
+              (do let hw' ← w.half?
+                  let v1 ← MemRead.cellAt? M3190 a hw' <|> MemRead.loadParts M3190 3 a hw'
+                  let v2 ← MemRead.cellAt? M3190 (a + hw'.bytes) hw' <|> MemRead.loadParts M3190 3 (a + hw'.bytes) hw'
+                  pure (v1.pair v2)) := rfl
+          rw [h5_unfold] at h5
+          cases hw : w.half? with
+          | none => simp [hw] at h5
+          | some hw' =>
+            simp only [hw, Option.bind_eq_bind, Option.bind_some] at h5
+            cases hp1 : (MemRead.cellAt? M3190 a hw' <|> MemRead.loadParts M3190 3 a hw') <;>
+              simp only [hp1, Option.bind_some, Option.bind_none, reduceCtorEq] at h5
+            cases hp2 : (MemRead.cellAt? M3190 (a + hw'.bytes) hw' <|> MemRead.loadParts M3190 3 (a + hw'.bytes) hw') <;>
+              simp [hp2] at h5
+
+private theorem launchFits_L3190 : summary.LaunchFits (memSpec (𝕜 := ℝ)).block L3190 := by
+  obtain ⟨r96, r112, r120, r128, r136, r144, r160, r168, r176, r180, _, r204, r444, r464, r465⟩ := param3190_rd
+  refine ⟨rfl, by rw [summary_ntid]; rfl, by decide, by decide, by decide, ?_⟩
+  intro p hp
+  rw [summary_eq] at hp
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+  have mkp : ∀ {off : Nat} {w : Width} {z : ℤ},
+      paramMem3190.rd off = some ⟨w, .int z⟩ → 0 ≤ z → z < 2 ^ w.bits →
+      ParamFits L3190 off w ∧ 0 ≤ paramInt L3190 off w ∧ paramInt L3190 off w < 2 ^ w.bits := by
+    intro off w z hrd hz0 hz1
+    have hi := (intAt?_of_rd_int hrd).2
+    exact ⟨by simp [ParamFits, L3190, hi],
+      by simp [paramInt, L3190, Mem.intAt?, hi, hz0],
+      by simp [paramInt, L3190, Mem.intAt?, hi, hz1]⟩
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact Or.inl (mkp r444 (by decide) (by decide))
+  · exact Or.inl (mkp r96  (by decide) (by decide))
+  · exact Or.inl (mkp r176 (by decide) (by decide))
+  · exact Or.inl (mkp r180 (by decide) (by decide))
+  · exact Or.inl (mkp r168 (by decide) (by decide))
+  · exact Or.inl (mkp r120 (by decide) (by decide))
+  · exact Or.inl (mkp r204 (by decide) (by decide))
+  · exact Or.inl (mkp r464 (by decide) (by decide))
+  · exact Or.inl (mkp r160 (by decide) (by decide))
+  · exact Or.inl (mkp r465 (by decide) (by decide))
+  · exact Or.inl (mkp r112 (by decide) (by decide))
+  · exact Or.inl (mkp r128 (by decide) (by decide))
+  · exact Or.inl (mkp r144 (by decide) (by decide))
+  · exact Or.inl (mkp r136 (by decide) (by decide))
+
+set_option maxHeartbeats 8000000 in
+private theorem pre_3190 :
+    (LoweredSpec.of ((memSpec (𝕜 := ℝ)).spec sz3190) params binding L3190).pre s3190 i3190 M3190 := by
+  obtain ⟨r96, r112, r120, r128, r136, r144, r160, r168, r176, r180, r192, r204, r444, r464, r465⟩ := param3190_rd
+  have i96  := (intAt?_of_rd_int r96).2
+  have i112 := (intAt?_of_rd_int r112).2
+  have i120 := (intAt?_of_rd_int r120).2
+  have i128 := (intAt?_of_rd_int r128).2
+  have i136 := (intAt?_of_rd_int r136).2
+  have i144 := (intAt?_of_rd_int r144).2
+  have i168 := (intAt?_of_rd_int r168).2
+  have i176 := (intAt?_of_rd_int r176).2
+  have i180 := (intAt?_of_rd_int r180).2
+  have i192 := (intAt?_of_rd_int r192).2
+  have i204 := (intAt?_of_rd_int r204).2
+  have i444 := (intAt?_of_rd_int r444).2
+  have i464 := (intAt?_of_rd_int r464).2
+  have i465 := (intAt?_of_rd_int r465).2
+  have hM_load : ∀ k < 2048, MemRead.load M3190 (4096 + k * 4) .w32 = some (.num .fp32 ((0 : ℝ) : ExtReal ℝ)) :=
+    fun k hk => load_of_rd_some (rd_writeRange_hit Mem.empty 4096 4 _ (by decide) 2048 k hk)
+  have deref_fp32 : ∀ {e : Layout.Expr} {p : ℤ} {k : Nat},
+      eval binding params L3190 M3190 e = some (.pointer p (.float .fp32)) →
+      k < 2048 →
+      p = 4096 + (k : ℤ) * 4 →
+      SrcValue.Same (M3190[eval binding params L3190 M3190 e]) (some (.real ((0 : ℝ) : ExtReal ℝ))) := by
+    intro e p k hev hk hp; subst hp
+    have hpos_a : ¬ (4096 + (k : ℤ) * 4 < 0) := by omega
+    have haddr_eq : (4096 + (k : ℤ) * 4).toNat = 4096 + k * 4 := by omega
+    change SrcValue.Same (deref M3190 (eval binding params L3190 M3190 e)) _
+    rw [hev]
+    simp [Spec.Lowering.deref, Spec.Lowering.read, SrcType.ptxWidth, Numerics.FloatFormat.regWidth?,
+      Numerics.FloatFormat.fp32, SrcType.decode, hpos_a, haddr_eq, hM_load k hk, SrcValue.Same]
+  dsimp only [MemSpec.of, memSpec, LoweredSpec.of, flash_fwd_splitkv_combine_kernel_spec,
+    Spec.Lowering.lower, sz3190, s3190, i3190, L3190]
+  refine ⟨⟨fun _ _ _ _ _ => by unfold sigmaRange; norm_num,
+           fun _ _ _ _ x hx => by
+             have hx0 : (0 : ℝ) = x := WithBot.coe_eq_coe.mp hx
+             subst hx0; unfold sigmaRange; constructor <;> norm_num⟩, ?_⟩
+  simp only [List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true, and_true]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · -- oaccum
+    dsimp (config := { instances := true }) only [Spec.TensorLayout.withBuffer, Spec.TensorLayout.of,
+      Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar]
+    rw [Spec.Lowering.Tolerance.holds_none]
+    rintro ⟨⟨s_v, hs_lt⟩, ⟨b_v, hb_lt⟩, ⟨h_v, hh_lt⟩, ⟨i_v, hi_lt⟩, ⟨d_v, hd_lt⟩, ⟨⟩⟩
+    change s_v < 2 at hs_lt; change b_v < 1 at hb_lt; change h_v < 1 at hh_lt; change i_v < 1 at hi_lt; change d_v < 128 at hd_lt
+    obtain rfl : b_v = 0 := by omega
+    obtain rfl : h_v = 0 := by omega
+    obtain rfl : i_v = 0 := by omega
+    dsimp (config := { instances := true }) only [Spec.Shape.getElem_eq_at, GetElem.getElem, Spec.Shape.at,
+      Spec.Lowering.tensor_nil, Spec.Lowering.instHasSpecEntryTypeα]
+    simp only [Spec.Lowering.absent_real, Bool.false_eq_true, ↓reduceIte,
+      Spec.Lowering.srcValue_real, Spec.Lowering.Tolerance.elemHolds_none]
+    exact deref_fp32 (k := s_v * 128 + d_v)
+      (by lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params, L3190,
+            signedBits, i120, i176, i96, i180, i204])
+      (by omega) (by push_cast; ring)
+  · -- softmax_lseaccum
+    dsimp (config := { instances := true }) only [Spec.TensorLayout.withBuffer, Spec.TensorLayout.of,
+      Spec.HasShape.shape_dim, Spec.HasShape.shape_scalar]
+    rw [Spec.Lowering.Tolerance.holds_none]
+    rintro ⟨⟨s_v, hs_lt⟩, ⟨b_v, hb_lt⟩, ⟨h_v, hh_lt⟩, ⟨i_v, hi_lt⟩, ⟨⟩⟩
+    change s_v < 2 at hs_lt; change b_v < 1 at hb_lt; change h_v < 1 at hh_lt; change i_v < 1 at hi_lt
+    obtain rfl : b_v = 0 := by omega
+    obtain rfl : h_v = 0 := by omega
+    obtain rfl : i_v = 0 := by omega
+    dsimp (config := { instances := true }) only [Spec.Shape.getElem_eq_at, GetElem.getElem, Spec.Shape.at,
+      Spec.Lowering.tensor_nil, Spec.Lowering.instHasSpecEntryTypeα]
+    simp only [Spec.Lowering.absent_extendedReal, Bool.false_eq_true, ↓reduceIte,
+      Spec.Lowering.srcValue_extendedReal, Spec.Lowering.Tolerance.elemHolds_none]
+    exact deref_fp32 (k := 1024 + s_v)
+      (by lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params, L3190,
+            signedBits, i168, i176, i96, i180])
+      (by omega) (by push_cast; ring)
+  all_goals
+    lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params,
+      i96, i112, i120, i128, i136, i144, i176, i180, i192, i204, i444, i464, i465]
+    try decide
+
+set_option maxHeartbeats 8000000 in
+/-- Disproof of unconditional `summary.WritesLand` over `ℝ` due to upstream Issue #3190:
+for `B = 1, H = 1, Lq = 1, Nsplit = 2` (`unpadded_lse = 0`), thread `tid = 2` in CTA `⟨0, 0, 0⟩`
+executes `W0` (`softmax_lse` store) without an `row < B * H * Lq` bounds check, writing out of bounds
+at index `[1, 0, 0]` (`1 ≮ B = 1`, `hasBuffer = false`). -/
+theorem not_writes_land_issue3190 : ¬ summary.WritesLand (memSpec (𝕜 := ℝ)) := by
+  intro hWL
+  have hS : (memSpec (𝕜 := ℝ)).Specialized L3190 := fun _ hd => nomatch hd
+  have hcuts : summary.CutValSatisfies L3190 M3190 zeroCutVal :=
+    summary.cutValSatisfies_of_nil (by rw [summary_eq])
+  obtain ⟨w0, hw0_mem, hw0_eq⟩ : ∃ w ∈ summary.writes, w = _ :=
+    ⟨_, List.mem_of_getElem? (i := 0) (by rw [summary_eq]; rfl), rfl⟩
+  have hland0 := hWL L3190 M3190 sz3190 s3190 i3190 zeroCutVal launchFits_L3190 memIntFits_M3190 hS pre_3190 hcuts w0 hw0_mem
+  rw [hw0_eq] at hland0
+  have hgrid : InGrid L3190 summary.ntid ⟨0, 0, 0⟩ 2 := by
+    rw [summary_ntid]; exact ⟨by decide, by decide, by decide, by decide⟩
+  have F := launch_pre_facts launchFits_L3190 pre_3190
+  let env := cutIterEnv zeroCutVal L3190 ⟨0, 0, 0⟩ 2 none 0
+  have he : EnvAgrees L3190 ⟨0, 0, 0⟩ 2 env := envAgrees_cutIterEnv zeroCutVal L3190 ⟨0, 0, 0⟩ 2 none 0
+  have h464_0 : paramInt L3190 464 .w8 = 0 := by
+    have hi := (intAt?_of_rd_int param3190_rd.2.2.2.2.2.2.2.2.2.2.2.2.2.1).2
+    simp [paramInt, L3190, Mem.intAt?, hi]
+  have h465_0 : paramInt L3190 465 .w8 = 0 := by
+    have hi := (intAt?_of_rd_int param3190_rd.2.2.2.2.2.2.2.2.2.2.2.2.2.2).2
+    simp [paramInt, L3190, Mem.intAt?, hi]
+  obtain ⟨ht1, _, hc_both⟩ := eval_t1_c_both F h464_0 h465_0 he M3190
+  have ht0 : evalInt env M3190 t0 = some 1 := by
+    have h := evalInt_tidOnly_of_all (M₀ := M3190) t0 (fun u => if u < 8 ∧ u % 2 = 0 then 1 else 0) rfl (by rfl) he.htid (by decide : 2 < 128)
+    simpa using h
+  have hgd : HoldsIn env M3190 (.app2 (.pbin .and) t0 t1) := by
+    have h := evalInt_pbin_and ht0 ht1
+    rw [holdsIn_iff_evalInt h]; decide
+  have hcx_v : evalInt env M3190 (.var (.sreg .ctaidX)) = some 0 := rfl
+  have hcx_u64 : evalInt env M3190 t8 = some 0 := by
+    unfold t8; exact evalInt_cvt_s32_64_nonneg (sd := false) hcx_v (by decide) (by decide)
+  have hcx4_u64 : evalInt env M3190 t9 = some (4 * (0 : ℤ)) := by
+    unfold t9; rw [evalInt_mulLo64 (bas := .s) hcx_u64 (evalInt_const env M3190 4)]; rfl
+  have hp96 : evalInt env M3190 (.var (.param 96 .w32)) = some 1 := by
+    have hl := (intAt?_of_rd_int param3190_rd.1).1; exact evalInt_env_param he M3190 hl
+  have hp180 : evalInt env M3190 (.var (.param 180 .w32)) = some 1 := by
+    have hl := (intAt?_of_rd_int param3190_rd.2.2.2.2.2.2.2.2.2.1).1; exact evalInt_env_param he M3190 hl
+  have hlq_u64 : evalInt env M3190 t11 = some 1 := by
+    unfold t11; exact evalInt_cvt_s32_64_nonneg (sd := false) hp180 (by decide) (by decide)
+  have hh_u64 : evalInt env M3190 t13 = some 1 := by
+    unfold t13; exact evalInt_cvt_s32_64_nonneg (sd := false) hp96 (by decide) (by decide)
+  have htdivR_u64 : evalInt env M3190 ((SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t3))) = some 1 := by
+    have h := evalInt_tidOnly_of_all (M₀ := M3190) ((SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (t3))) (fun u => ((u / 2 : ℕ) : ℤ)) rfl (by rfl) he.htid (by decide : 2 < 128)
+    simpa using h
+  have hg_ev : evalInt env M3190 t10 = some 1 := by
+    unfold t10
+    rw [evalInt_add64 (bas := .s) hcx4_u64 htdivR_u64]; rfl
+  have hw0_div : evalInt env M3190 t12 = some 1 := by
+    unfold t12; rw [evalInt_div_s64_var hg_ev hlq_u64 (by decide) (by decide) (by decide) (by decide)]; rfl
+  have hw0_rem : evalInt env M3190 t19 = some 0 := by
+    unfold t19; rw [evalInt_rem_s64_var hg_ev hlq_u64 (by decide) (by decide) (by decide) (by decide)]; rfl
+  have hb_br : evalInt env M3190 (.app2 (.ibin .div ⟨.s, .w64⟩) t12 t13) = some 1 := by
+    rw [evalInt_div_s64_var hw0_div hh_u64 (by decide) (by decide) (by decide) (by decide)]; rfl
+  have hh_br : evalInt env M3190 (.app2 (.ibin .rem ⟨.s, .w64⟩) t12 t13) = some 0 := by
+    rw [evalInt_rem_s64_var hw0_div hh_u64 (by decide) (by decide) (by decide) (by decide)]; rfl
+  have hidx_ev := eval_w0_indices hc_both hb_br hh_br hw0_rem
+  obtain ⟨layout, hlay, _, _⟩ := view_forms (𝕜 := ℝ) sz3190
+  obtain ⟨-, hstep⟩ := hland0 ⟨0, 0, 0⟩ 2 hgrid
+  obtain ⟨view, hv1, _, _, idx, hidx, _, _, hsp, -, hrun⟩ := hstep 0 rfl hgd layout hlay
+  rw [hidx_ev, Option.some.injEq] at hidx; subst hidx
+  rcases hrun with hrun | ⟨hbuf, -⟩
+  · have hin := (hrun 0 hsp).1
+    obtain ⟨view', hv1', _, _, hinSh, _⟩ := eval_lse_out_view (M₀ := M3190) F h464_0 h465_0 hlay
+    rw [hv1, Option.some.injEq] at hv1'; subst hv1'
+    simp only [bumpLast, Nat.cast_zero, add_zero] at hin
+    have hbounds := (hinSh 1 0 0).mp hin
+    dsimp only [sz3190] at hbounds
+    omega
+  · rw [hasBuffer_false_of_output L3190 hlay hv1] at hbuf; exact Bool.noConfusion hbuf
+
+end Issue3190Counterexample
+
+/-! ## 12. Axiom Audit -/
+
+#print axioms launch_fits_of_cuda
+#print axioms view_forms
+#print axioms cuts_hold
+#print axioms output_places
+#print axioms one_writer
+#print axioms writes_land_under_safe
+#print axioms lseaccum_reads_land_under_safe
+#print axioms read_events_land_under_safe
+#print axioms o_elements_written_under_safe
+#print axioms lse_elements_written_under_safe
+#print axioms elements_written_under_safe
+#print axioms all_structural_under_safe
+#print axioms not_writes_land_issue3190
+
+end FA_2.flash_fwd_splitkv_combine_kernel.d573306e14.Structural

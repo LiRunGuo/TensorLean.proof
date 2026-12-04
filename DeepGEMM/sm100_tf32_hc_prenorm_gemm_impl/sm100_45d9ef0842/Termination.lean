@@ -1,0 +1,5 @@
+import DeepGEMM.sm100_tf32_hc_prenorm_gemm_impl.sm100_45d9ef0842.Internal.DLF.Certificate
+
+namespace DeepGEMM.sm100_tf32_hc_prenorm_gemm_impl.sm100_45d9ef0842.Termination
+abbrev main := @DeepGEMM.sm100_tf32_hc_prenorm_gemm_impl.«sm100_45d9ef0842».DLF.dlf_holds
+end DeepGEMM.sm100_tf32_hc_prenorm_gemm_impl.sm100_45d9ef0842.Termination

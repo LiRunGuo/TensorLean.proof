@@ -1,0 +1,5 @@
+import DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_91663a94fc.Internal.Numerics.WriteFits
+
+namespace DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_91663a94fc.Tolerance
+abbrev main := @DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_91663a94fc.Numerics.write_fits
+end DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_91663a94fc.Tolerance

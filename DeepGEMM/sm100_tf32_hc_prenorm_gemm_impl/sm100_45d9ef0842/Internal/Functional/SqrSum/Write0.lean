@@ -1,0 +1,417 @@
+import Reconstruct.CertTactic
+
+set_option maxHeartbeats 800000
+
+/-! Auto-generated Layer-1 proof reconstruction from `Check.Cert.RewriteCert`.
+- Goal: `final_values 1 write 0 (site 2709): by rewriting, its loops' values closed` (element 0)
+- Outcome: `equalBy`, CTA bits: 8, lifted cells: 0
+- Kernel steps: 42, Spec steps: 4, Join steps: 1
+- Replay plan: 13 obligations, 14 condRules, 8 kernel stages, 0 spec stages -/
+
+namespace DeepGEMM.sm100_tf32_hc_prenorm_gemm_impl.sm100_45d9ef0842.Functional.SqrSum.Write0
+open PtxSem.Semantics PtxSem.Symbolic SymValue PtxSem.Symbolic.Reconstruct
+open scoped Classical
+
+/-! ## 1. Goal Environment & Context Hypotheses -/
+
+/-- Bundled certificate context hypotheses (elaborated once, unpacked in O(1) via `cases H`). -/
+structure CertHyps
+    (ctaidX tid p_0 nctaidX nctaidY nctaidZ ntidX ntidY ntidZ : ℤ)
+    (e_sz_M : ℤ)
+    (e_input_a : List ℤ → ℝ)
+    (e_sz_S : ℤ)
+    (e_input_kSplit_cu : List ℤ → ℤ)
+    (e_sz_K : ℤ) : Prop where
+  h_e_sz_M_nonneg : (0 : ℤ) ≤ e_sz_M
+  h_e_sz_S_nonneg : (0 : ℤ) ≤ e_sz_S
+  h_e_input_kSplit_cu_nonneg : ∀ xs, (0 : ℤ) ≤ e_input_kSplit_cu xs
+  h_e_sz_K_nonneg : (0 : ℤ) ≤ e_sz_K
+  htid_lo : (0 : ℤ) ≤ tid
+  htid_hi : tid < (256 : ℤ)
+  htid_lt_ntidX : tid < ntidX
+  htid_guard : (tid / (128 : ℤ)) % (2 : ℤ) = (1 : ℤ)
+  h_ctaidX_lo : (0 : ℤ) ≤ ctaidX
+  h_ctaidX_hi : ctaidX < (2147483648 : ℤ)
+  h_ctaidX_lt_nctaidX : ctaidX < nctaidX
+  h_p_0_lo : (0 : ℤ) ≤ p_0
+  h_p_0_hi : p_0 < (4294967296 : ℤ)
+  h_nctaidX_lo : (1 : ℤ) ≤ nctaidX
+  h_nctaidX_hi : nctaidX < (2147483648 : ℤ)
+  h_nctaidY_lo : (1 : ℤ) ≤ nctaidY
+  h_nctaidY_hi : nctaidY < (65536 : ℤ)
+  h_nctaidZ_lo : (1 : ℤ) ≤ nctaidZ
+  h_nctaidZ_hi : nctaidZ < (65536 : ℤ)
+  h_ntidX_lo : (1 : ℤ) ≤ ntidX
+  h_ntidX_hi : ntidX < (2147483648 : ℤ)
+  h_ntidY_lo : (1 : ℤ) ≤ ntidY
+  h_ntidY_hi : ntidY < (2147483648 : ℤ)
+  h_ntidZ_lo : (1 : ℤ) ≤ ntidZ
+  h_ntidZ_hi : ntidZ < (2147483648 : ℤ)
+  h_guard_0 : (¬ (((toSigned .w32 (((((Int.tmod (tid) ((32 : ℤ))) % (4294967296 : ℤ))) % (4 : ℤ)))) ≠ (0 : ℤ)) ∨ (((((((((tid) / (32 : ℤ)) % (4294967296 : ℤ)) + (-4 : ℤ)) * (16 : ℤ)) + ((((Int.tmod (tid) ((32 : ℤ))) % (4294967296 : ℤ))) / (4 : ℤ))) + (ctaidX * (64 : ℤ))) % (4294967296 : ℤ)) ≥ p_0)))
+  h_guard_1 : (¬ ((toSigned .w32 ((((tid) / (32 : ℤ)) % (4294967296 : ℤ)))) = (2 : ℤ)))
+  h_guard_2 : (¬ ((toSigned .w32 ((((tid) / (32 : ℤ)) % (4294967296 : ℤ)))) = (1 : ℤ)))
+  h_guard_3 : ((toSigned .w32 ((((tid) / (32 : ℤ)) % (4294967296 : ℤ)))) ≠ (0 : ℤ))
+  h_guard_4 : ((((tid) / (32 : ℤ)) % (4294967296 : ℤ)) > (3 : ℤ))
+  h_inView_0 : ((0 : ℤ) < e_sz_S)
+  h_inView_1 : ((0 : ℤ) ≤ (((((ctaidX * (64 : ℤ)) + ((((Int.tmod (tid) ((32 : ℤ))) % (4294967296 : ℤ))) / (4 : ℤ))) + ((((tid) / (32 : ℤ)) % (4294967296 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ)))
+  h_inView_2 : ((((((ctaidX * (64 : ℤ)) + ((((Int.tmod (tid) ((32 : ℤ))) % (4294967296 : ℤ))) / (4 : ℤ))) + ((((tid) / (32 : ℤ)) % (4294967296 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ)) < e_sz_M)
+  h_pre_0 : ((0 : ℤ) < e_sz_S)
+  h_pre_1 : ((e_input_kSplit_cu [((0 : ℤ) % (e_sz_S + (1 : ℤ)))]) = (0 : ℤ))
+  h_pre_2 : ((e_input_kSplit_cu [e_sz_S]) = e_sz_K)
+  h_pre_3 : (∀ j_0 ∈ Finset.Ico ((0 : ℤ)) ((e_sz_S + (1 : ℤ))), ((if ((((j_0 * (64 : ℤ)) + (if (j_0 < (0 : ℤ)) then j_0 else (0 : ℤ))) * (64 : ℤ)) < (4096 : ℤ)) then (((j_0 * (64 : ℤ)) + (if (j_0 < (0 : ℤ)) then j_0 else (0 : ℤ))) * (64 : ℤ)) else (4096 : ℤ)) = (e_input_kSplit_cu [j_0])))
+  h_pre_4 : (p_0 = e_sz_M)
+  h_pre_5 : ((1 : ℤ) = e_sz_S)
+  h_pre_6 : (∀ j_0 ∈ Finset.Ico ((0 : ℤ)) ((3 : ℤ)), (if (j_0 = (0 : ℤ)) then (nctaidX = ((1 : ℤ) * (((p_0 + (64 : ℤ)) - (1 : ℤ)) / (64 : ℤ)))) else (if ((¬ (j_0 = (0 : ℤ))) ∧ (j_0 = (1 : ℤ))) then (nctaidY = (1 : ℤ)) else (nctaidZ = (1 : ℤ)))))
+  h_pre_7 : (∀ j_0 ∈ Finset.Ico ((0 : ℤ)) ((3 : ℤ)), (if (j_0 = (0 : ℤ)) then (ntidX = (256 : ℤ)) else (if ((¬ (j_0 = (0 : ℤ))) ∧ (j_0 = (1 : ℤ))) then (ntidY = (1 : ℤ)) else (ntidZ = (1 : ℤ)))))
+  h_pre_8 : (ntidX = (256 : ℤ))
+
+section CertProof
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+variable
+  {ctaidX tid p_0 nctaidX nctaidY nctaidZ ntidX ntidY ntidZ : ℤ}
+  {e_sz_M : ℤ}
+  {e_input_a : List ℤ → ℝ}
+  {e_sz_S : ℤ}
+  {e_input_kSplit_cu : List ℤ → ℤ}
+  {e_sz_K : ℤ}
+  (H : CertHyps ctaidX tid p_0 nctaidX nctaidY nctaidZ ntidX ntidY ntidZ e_sz_M e_input_a e_sz_S e_input_kSplit_cu e_sz_K)
+include H
+
+/-! ## 2. Deduplicated Side-Condition Lemmas -/
+
+/-- Rule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma obl_rule_0 :
+    ((((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ)) % (18446744073709551616 : ℤ)) = ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) := by
+  recon_cert_int
+
+/-- Rule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma obl_rule_1 :
+    ((((((-64 : ℤ) + (((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ))) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) - ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (-64 : ℤ))) % (18446744073709551616 : ℤ)) = ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (64 : ℤ))) - (64 : ℤ))) := by
+  recon_cert_int
+
+/-- Rule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma obl_rule_2 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) :
+    ((((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ)) % (18446744073709551616 : ℤ)) = ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) := by
+  recon_cert_int
+
+/-- Rule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma obl_rule_3 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) :
+    ((((((-64 : ℤ) + (((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ))) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) - ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (-64 : ℤ))) % (18446744073709551616 : ℤ)) = ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (64 : ℤ))) - (64 : ℤ))) := by
+  recon_cert_int
+
+/-- Rule (kernel): "an integer's low bits where it is below them, the integer" [Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt: x < 2^n → x &&& (2^n - 1) = x = Σ_{i < n} 2^i x.te] -/
+private lemma obl_rule_4 :
+    (((0 : ℤ) ≤ (((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) ∧ ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) < (8 : ℤ))) := by
+  recon_cert_int
+
+/-- Rule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma obl_rule_5 :
+    ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ)) % (18446744073709551616 : ℤ)) = ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) := by
+  recon_cert_int
+
+/-- Rule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma obl_rule_6 :
+    ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) = ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ)))) := by
+  recon_cert_int
+
+/-- Rule (kernel): "an integer's low bits where it is below them, the integer" [Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt: x < 2^n → x &&& (2^n - 1) = x = Σ_{i < n} 2^i x.te] -/
+private lemma obl_rule_7 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) (hg_0 : (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ))) < e_sz_M)) :
+    (((0 : ℤ) ≤ (((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) ∧ ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) < (8 : ℤ))) := by
+  recon_cert_int
+
+/-- Rule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma obl_rule_8 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) (hg_0 : (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ))) < e_sz_M)) :
+    ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ)) % (18446744073709551616 : ℤ)) = ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) := by
+  recon_cert_int
+
+/-- Rule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma obl_rule_9 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) (hg_0 : (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ))) < e_sz_M)) :
+    ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) = ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ)))) := by
+  recon_cert_int
+
+/-- Rule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma obl_rule_10 :
+    ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) = ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ)))) := by
+  recon_cert_int
+
+/-- Rule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma obl_rule_11 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) :
+    ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) = ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ)))) := by
+  recon_cert_int
+
+/-- Rule (kernel): "an integer max or min whose arguments' order the ranges show, that argument" [max_eq_left, max_eq_right, min_eq_left, min_eq_right] -/
+private lemma obl_rule_12 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) :
+    ((0 : ℤ) ≤ ((ctaidX * (64 : ℤ)) + ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))))) := by
+  recon_cert_int
+
+/-! ## 2b. Per-Rule Local Rewrite Lemmas (`condRule` replay) -/
+
+/-- CondRule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma rule_step_0 :
+    ((((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ)) % (18446744073709551616 : ℤ)) = ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) := by
+  recon_rule_step [obl_rule_0 H]
+
+/-- CondRule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma rule_step_1 :
+    ((((((-64 : ℤ) + (((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ))) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) - ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (-64 : ℤ))) % (18446744073709551616 : ℤ)) = ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (64 : ℤ))) - (64 : ℤ))) := by
+  recon_rule_step [obl_rule_1 H]
+
+/-- CondRule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma rule_step_2 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) :
+    ((((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ)) % (18446744073709551616 : ℤ)) = ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) := by
+  recon_rule_step [obl_rule_2 H j_0 h_j_0_lo h_j_0_hi]
+
+/-- CondRule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma rule_step_3 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) :
+    ((((((-64 : ℤ) + (((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ))) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) - ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (-64 : ℤ))) % (18446744073709551616 : ℤ)) = ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (64 : ℤ))) - (64 : ℤ))) := by
+  recon_rule_step [obl_rule_3 H j_0 h_j_0_lo h_j_0_hi]
+
+/-- CondRule (kernel): "an integer's low bits where it is below them, the integer" [Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt: x < 2^n → x &&& (2^n - 1) = x = Σ_{i < n} 2^i x.te] -/
+private lemma rule_step_4 :
+    ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) = (((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) := by
+  recon_rule_step [obl_rule_4 H]
+
+/-- CondRule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma rule_step_5 :
+    ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ)) % (18446744073709551616 : ℤ)) = ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) := by
+  recon_rule_step [obl_rule_5 H]
+
+/-- CondRule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma rule_step_6 :
+    ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) = ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ)))) := by
+  recon_rule_step [obl_rule_6 H]
+
+/-- CondRule (kernel): "an integer's low bits where it is below them, the integer" [Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt: x < 2^n → x &&& (2^n - 1) = x = Σ_{i < n} 2^i x.te] -/
+private lemma rule_step_7 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) (hg_0 : (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ))) < e_sz_M)) :
+    ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) = (((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) := by
+  recon_rule_step [obl_rule_7 H j_0 h_j_0_lo h_j_0_hi hg_0]
+
+/-- CondRule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma rule_step_8 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) (hg_0 : (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ))) < e_sz_M)) :
+    ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ)) % (18446744073709551616 : ℤ)) = ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) := by
+  recon_rule_step [obl_rule_8 H j_0 h_j_0_lo h_j_0_hi hg_0]
+
+/-- CondRule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma rule_step_9 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) (hg_0 : (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ))) < e_sz_M)) :
+    ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) = ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ)))) := by
+  recon_rule_step [obl_rule_9 H j_0 h_j_0_lo h_j_0_hi hg_0]
+
+/-- CondRule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma rule_step_10 :
+    ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) = ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ)))) := by
+  recon_rule_step [obl_rule_10 H]
+
+/-- CondRule (kernel): "a w-bit operation the exact integer's where they agree" [Int.emod_eq_of_lt: 0 ≤ t → t < 2^w → t % 2^w = t; a w-bit affine form's coefficients modulo 2^w] -/
+private lemma rule_step_11 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) :
+    ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) = ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ)))) := by
+  recon_rule_step [obl_rule_11 H j_0 h_j_0_lo h_j_0_hi]
+
+/-- CondRule (kernel): "an integer max or min whose arguments' order the ranges show, that argument" [max_eq_left, max_eq_right, min_eq_left, min_eq_right] -/
+private lemma rule_step_12 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) :
+    ((max (((ctaidX * (64 : ℤ)) + ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))))) ((0 : ℤ))) = ((ctaidX * (64 : ℤ)) + ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))))) := by
+  recon_rule_step [obl_rule_12 H j_0 h_j_0_lo h_j_0_hi]
+
+/-- CondRule (kernel): "an element's index of the reductions' bits, its bits read exactly" [Nat.eq_of_testBit_eq: a number its bits', each bit a polynomial over GF(2) of the variables' bits (c] -/
+private lemma rule_step_13 (j_0 : ℤ) (h_j_0_lo : (0 : ℤ) ≤ j_0) (h_j_0_hi : j_0 < (4096 : ℤ)) :
+    ((e_input_a [((ctaidX * (64 : ℤ)) + ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ)))), j_0]) = (e_input_a [(((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + (ctaidX * (64 : ℤ))), j_0])) := by
+  recon_rule_step
+
+/-! ## 3. Per-Stage Replay & Milestone Equivalences -/
+
+/-- Kernel stage 0: `norm.r0.init` -/
+private lemma stage_k_0 :
+    (if (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]))) else (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4 : ℤ)), (∑ j_1 ∈ Finset.Ico ((0 : ℤ)) ((2 : ℤ)), (∑ j_2 ∈ Finset.Ico ((0 : ℤ)) ((2 : ℤ)), (∑ j_3 ∈ Finset.Ico ((0 : ℤ)) ((256 : ℤ)), (((0 : ℤ)) : ℝ)))))) =
+    (if (((ctaidX * (64 : ℤ)) + (((((-64 : ℤ) + (((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ))) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) - ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (-64 : ℤ))) % (18446744073709551616 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + (((((-64 : ℤ) + (((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ))) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) - ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (-64 : ℤ))) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + (((((-64 : ℤ) + (((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ))) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) - ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (-64 : ℤ))) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) := by
+  recon_stage_normal
+
+/-- Kernel stage 1: `norm.r0.a.rules_cf` -/
+private lemma stage_k_1 :
+    (if (((ctaidX * (64 : ℤ)) + (((((-64 : ℤ) + (((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ))) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) - ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (-64 : ℤ))) % (18446744073709551616 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + (((((-64 : ℤ) + (((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ))) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) - ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (-64 : ℤ))) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + (((((-64 : ℤ) + (((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ))) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) - ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (-64 : ℤ))) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) =
+    (if (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (64 : ℤ))) - (64 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (64 : ℤ))) - (64 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (64 : ℤ))) - (64 : ℤ)))) ((0 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) := by
+  recon_apply_rules [rule_step_0 H, rule_step_1 H, rule_step_2 H, rule_step_3 H]
+
+/-- Kernel stage 2: `norm.r0.a.normal_cf` -/
+private lemma stage_k_2 :
+    (if (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (64 : ℤ))) - (64 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (64 : ℤ))) - (64 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + ((((((tid) / (128 : ℤ)) % (18446744073709551616 : ℤ))) % (2 : ℤ)) * (64 : ℤ))) - (64 : ℤ)))) ((0 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) =
+    (if (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) - (64 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) - (64 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) - (64 : ℤ)))) ((0 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) := by
+  recon_stage_normal
+
+/-- Kernel stage 3: `norm.r0.a.rules0` -/
+private lemma stage_k_3 :
+    (if (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) - (64 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) - (64 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) - (64 : ℤ)))) ((0 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) =
+    (if (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)))) ((0 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) := by
+  recon_apply_rules [rule_step_4 H, rule_step_5 H, rule_step_6 H, rule_step_7 H, rule_step_8 H, rule_step_9 H]
+
+/-- Kernel stage 4: `norm.r0.a.normal0` -/
+private lemma stage_k_4 :
+    (if (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)))) ((0 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) =
+    (if (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) - (64 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) - (64 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) - (64 : ℤ)))) ((0 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) := by
+  recon_stage_normal
+
+/-- Kernel stage 5: `decideInCase.normal` -/
+private lemma stage_k_5 :
+    (if (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) - (64 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) - (64 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)) - (64 : ℤ)))) ((0 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) =
+    (if (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) := by
+  recon_stage_normal
+
+/-- Kernel stage 6: `norm.r0.a.rules_cf` -/
+private lemma stage_k_6 :
+    (if (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) =
+    (if (((ctaidX * (64 : ℤ)) + ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ)))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + (ctaidX * (64 : ℤ))), j_0]) * (e_input_a [(((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + (ctaidX * (64 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) := by
+  recon_apply_rules [rule_step_0 H, rule_step_10 H, rule_step_2 H, rule_step_11 H, rule_step_12 H, rule_step_13 H]
+
+/-- Kernel stage 7: `norm.r0.a.normal_cf` -/
+private lemma stage_k_7 :
+    (if (((ctaidX * (64 : ℤ)) + ((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ)))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + (ctaidX * (64 : ℤ))), j_0]) * (e_input_a [(((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) + (ctaidX * (64 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) =
+    (if (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))), j_0]) * (e_input_a [((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) := by
+  recon_stage_normal
+
+/-- Milestone: rolled kernel (`kl`) equals normalized kernel (`normKernel`) by per-stage replay. -/
+theorem milestone_kl_eq_normK :
+    (if (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]))) else (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4 : ℤ)), (∑ j_1 ∈ Finset.Ico ((0 : ℤ)) ((2 : ℤ)), (∑ j_2 ∈ Finset.Ico ((0 : ℤ)) ((2 : ℤ)), (∑ j_3 ∈ Finset.Ico ((0 : ℤ)) ((256 : ℤ)), (((0 : ℤ)) : ℝ)))))) =
+    (if (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))), j_0]) * (e_input_a [((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) :=
+  (stage_k_0 H).trans ((stage_k_1 H).trans ((stage_k_2 H).trans ((stage_k_3 H).trans ((stage_k_4 H).trans ((stage_k_5 H).trans ((stage_k_6 H).trans (stage_k_7 H)))))))
+
+/-- Milestone: normalized kernel (`normKernel`) equals normalized spec (`normSpec`). -/
+theorem milestone_normK_eq_normS :
+    (if (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))), j_0]) * (e_input_a [((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))), j_0]))) else (((0 : ℤ)) : ℝ)) =
+    (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))), j_0]) * (e_input_a [((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))), j_0]))) := by
+  have h2 := H.h_inView_2
+  have htmod : Int.tmod tid 32 = tid % 32 := int_tmod_eq_emod_of_nonneg H.htid_lo (by decide)
+  rw [htmod] at h2
+  have h_nctaid : nctaidX = 1 * ((p_0 + 64 - 1) / 64) := by
+    have := H.h_pre_6 0 (by decide); simpa using this
+  have hlt : (((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ)))) < e_sz_M := by
+    have := H.htid_lo; have := H.htid_hi; have := H.htid_guard
+    have := H.h_ctaidX_lo; have := H.h_ctaidX_lt_nctaidX
+    have := H.h_p_0_hi; have := H.h_pre_4; omega
+  exact ite_eq_left_of_eq_true _ _ (eq_true hlt)
+
+/-- Milestone: normalized spec (`normSpec`) equals raw spec (`rawSpec`). -/
+theorem milestone_normS_eq_rawS :
+    (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))), j_0]) * (e_input_a [((ctaidX * (64 : ℤ)) + (((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ))) % (4 : ℤ)) * (16 : ℤ))) % (18446744073709551616 : ℤ))), j_0]))) =
+    (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), (((e_input_a [(((((ctaidX * (64 : ℤ)) + ((((Int.tmod (tid) ((32 : ℤ))) % (4294967296 : ℤ))) / (4 : ℤ))) + ((((tid) / (32 : ℤ)) % (4294967296 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ)), ((0 : ℤ) + j_0)])) ^ 2)) := by
+  recon_stage_normal
+
+/-- End-to-end pure-math equivalence from rolled kernel (`kl`) to raw spec (`rawSpec`). -/
+theorem milestone_kl_eq_rawS :
+    (if (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ))) < e_sz_M) then (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), ((e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]) * (e_input_a [(max (((ctaidX * (64 : ℤ)) + ((((((((tid) / (4 : ℤ)) % (18446744073709551616 : ℤ))) % (8 : ℤ)) + ((((tid) / (32 : ℤ)) % (18446744073709551616 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ)))) ((0 : ℤ))), j_0]))) else (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4 : ℤ)), (∑ j_1 ∈ Finset.Ico ((0 : ℤ)) ((2 : ℤ)), (∑ j_2 ∈ Finset.Ico ((0 : ℤ)) ((2 : ℤ)), (∑ j_3 ∈ Finset.Ico ((0 : ℤ)) ((256 : ℤ)), (((0 : ℤ)) : ℝ)))))) =
+    (∑ j_0 ∈ Finset.Ico ((0 : ℤ)) ((4096 : ℤ)), (((e_input_a [(((((ctaidX * (64 : ℤ)) + ((((Int.tmod (tid) ((32 : ℤ))) % (4294967296 : ℤ))) / (4 : ℤ))) + ((((tid) / (32 : ℤ)) % (4294967296 : ℤ)) * (16 : ℤ))) - (64 : ℤ)) % (18446744073709551616 : ℤ)), ((0 : ℤ) + j_0)])) ^ 2)) :=
+  (milestone_kl_eq_normK H).trans ((milestone_normK_eq_normS H).trans (milestone_normS_eq_rawS H))
+
+end CertProof
+
+/-! ## 4. Certified `SymTerm` DAG Definitions & `SymTerm.denote` Join -/
+
+def termNormKernel : SymTerm :=
+  let n0 : SymTerm := SymTerm.var (PtxSem.Symbolic.Var.sreg (PtxSem.Semantics.SReg.ctaidX))
+  let n1 : SymTerm := SymTerm.const (64)
+  let n2 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.zbin (PtxSem.Symbolic.ZBin.mul) (PtxSem.Symbolic.ZTy.int)) n0 n1
+  let n3 : SymTerm := SymTerm.var (PtxSem.Symbolic.Var.tid)
+  let n4 : SymTerm := SymTerm.const (2)
+  let n5 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.shr { basic := PtxSem.Semantics.Basic.u, width := PtxSem.Semantics.Width.w64 }) n3 n4
+  let n6 : SymTerm := SymTerm.const (7)
+  let n7 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.ibin
+  (PtxSem.Semantics.IBin.and)
+  { basic := PtxSem.Semantics.Basic.b, width := PtxSem.Semantics.Width.w64 }) n5 n6
+  let n8 : SymTerm := SymTerm.const (5)
+  let n9 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.shr { basic := PtxSem.Semantics.Basic.u, width := PtxSem.Semantics.Width.w64 }) n3 n8
+  let n10 : SymTerm := SymTerm.const (3)
+  let n11 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.ibin
+  (PtxSem.Semantics.IBin.and)
+  { basic := PtxSem.Semantics.Basic.b, width := PtxSem.Semantics.Width.w64 }) n9 n10
+  let n12 : SymTerm := SymTerm.const (16)
+  let n13 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.ibin
+  (PtxSem.Semantics.IBin.mulLo)
+  { basic := PtxSem.Semantics.Basic.u, width := PtxSem.Semantics.Width.w64 }) n11 n12
+  let n14 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.ibin
+  (PtxSem.Semantics.IBin.add)
+  { basic := PtxSem.Semantics.Basic.u, width := PtxSem.Semantics.Width.w64 }) n7 n13
+  let n15 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.zbin (PtxSem.Symbolic.ZBin.add) (PtxSem.Symbolic.ZTy.int)) n2 n14
+  let n16 : SymTerm := SymTerm.const (0)
+  let n17 : SymTerm := SymTerm.app1 (PtxSem.Symbolic.Fn1.specElem "sz.M" (PtxSem.Symbolic.SpecElemTy.nat)) n16
+  let n18 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.zcmp (PtxSem.Semantics.Cmp.lt)) n15 n17
+  let n19 : SymTerm := SymTerm.const (4096)
+  let n20 : SymTerm := SymTerm.var (PtxSem.Symbolic.Var.bound 0)
+  let n21 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.idxCons) n20 n16
+  let n22 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.idxCons) n15 n21
+  let n23 : SymTerm := SymTerm.app1 (PtxSem.Symbolic.Fn1.specElem "input.a" (PtxSem.Symbolic.SpecElemTy.real)) n22
+  let n24 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.real (PtxSem.Symbolic.RBin.mul)) n23 n23
+  let n25 : SymTerm := SymTerm.app3 (PtxSem.Symbolic.Fn3.reduce (PtxSem.Symbolic.RedOp.radd) 0) n16 n19 n24
+  let n26 : SymTerm := SymTerm.app1 (PtxSem.Symbolic.Fn1.real (PtxSem.Symbolic.RUn.ofInt)) n16
+  let n27 : SymTerm := SymTerm.app3 (PtxSem.Symbolic.Fn3.selp) n18 n25 n26
+  n27
+
+def termNormSpec : SymTerm :=
+  let n0 : SymTerm := SymTerm.const (0)
+  let n1 : SymTerm := SymTerm.const (4096)
+  let n2 : SymTerm := SymTerm.var (PtxSem.Symbolic.Var.sreg (PtxSem.Semantics.SReg.ctaidX))
+  let n3 : SymTerm := SymTerm.const (64)
+  let n4 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.zbin (PtxSem.Symbolic.ZBin.mul) (PtxSem.Symbolic.ZTy.int)) n2 n3
+  let n5 : SymTerm := SymTerm.var (PtxSem.Symbolic.Var.tid)
+  let n6 : SymTerm := SymTerm.const (2)
+  let n7 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.shr { basic := PtxSem.Semantics.Basic.u, width := PtxSem.Semantics.Width.w64 }) n5 n6
+  let n8 : SymTerm := SymTerm.const (7)
+  let n9 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.ibin
+  (PtxSem.Semantics.IBin.and)
+  { basic := PtxSem.Semantics.Basic.b, width := PtxSem.Semantics.Width.w64 }) n7 n8
+  let n10 : SymTerm := SymTerm.const (5)
+  let n11 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.shr { basic := PtxSem.Semantics.Basic.u, width := PtxSem.Semantics.Width.w64 }) n5 n10
+  let n12 : SymTerm := SymTerm.const (3)
+  let n13 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.ibin
+  (PtxSem.Semantics.IBin.and)
+  { basic := PtxSem.Semantics.Basic.b, width := PtxSem.Semantics.Width.w64 }) n11 n12
+  let n14 : SymTerm := SymTerm.const (16)
+  let n15 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.ibin
+  (PtxSem.Semantics.IBin.mulLo)
+  { basic := PtxSem.Semantics.Basic.u, width := PtxSem.Semantics.Width.w64 }) n13 n14
+  let n16 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.ibin
+  (PtxSem.Semantics.IBin.add)
+  { basic := PtxSem.Semantics.Basic.u, width := PtxSem.Semantics.Width.w64 }) n9 n15
+  let n17 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.zbin (PtxSem.Symbolic.ZBin.add) (PtxSem.Symbolic.ZTy.int)) n4 n16
+  let n18 : SymTerm := SymTerm.var (PtxSem.Symbolic.Var.bound 0)
+  let n19 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.idxCons) n18 n0
+  let n20 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.idxCons) n17 n19
+  let n21 : SymTerm := SymTerm.app1 (PtxSem.Symbolic.Fn1.specElem "input.a" (PtxSem.Symbolic.SpecElemTy.real)) n20
+  let n22 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.real (PtxSem.Symbolic.RBin.mul)) n21 n21
+  let n23 : SymTerm := SymTerm.app3 (PtxSem.Symbolic.Fn3.reduce (PtxSem.Symbolic.RedOp.radd) 0) n0 n1 n22
+  n23
+
+def termNormGuard : SymTerm :=
+  let n0 : SymTerm := SymTerm.var (PtxSem.Symbolic.Var.sreg (PtxSem.Semantics.SReg.ctaidX))
+  let n1 : SymTerm := SymTerm.const (64)
+  let n2 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.zbin (PtxSem.Symbolic.ZBin.mul) (PtxSem.Symbolic.ZTy.int)) n0 n1
+  let n3 : SymTerm := SymTerm.var (PtxSem.Symbolic.Var.tid)
+  let n4 : SymTerm := SymTerm.const (2)
+  let n5 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.shr { basic := PtxSem.Semantics.Basic.u, width := PtxSem.Semantics.Width.w64 }) n3 n4
+  let n6 : SymTerm := SymTerm.const (7)
+  let n7 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.ibin
+  (PtxSem.Semantics.IBin.and)
+  { basic := PtxSem.Semantics.Basic.b, width := PtxSem.Semantics.Width.w64 }) n5 n6
+  let n8 : SymTerm := SymTerm.const (5)
+  let n9 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.shr { basic := PtxSem.Semantics.Basic.u, width := PtxSem.Semantics.Width.w64 }) n3 n8
+  let n10 : SymTerm := SymTerm.const (3)
+  let n11 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.ibin
+  (PtxSem.Semantics.IBin.and)
+  { basic := PtxSem.Semantics.Basic.b, width := PtxSem.Semantics.Width.w64 }) n9 n10
+  let n12 : SymTerm := SymTerm.const (16)
+  let n13 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.ibin
+  (PtxSem.Semantics.IBin.mulLo)
+  { basic := PtxSem.Semantics.Basic.u, width := PtxSem.Semantics.Width.w64 }) n11 n12
+  let n14 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.ibin
+  (PtxSem.Semantics.IBin.add)
+  { basic := PtxSem.Semantics.Basic.u, width := PtxSem.Semantics.Width.w64 }) n7 n13
+  let n15 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.zbin (PtxSem.Symbolic.ZBin.add) (PtxSem.Symbolic.ZTy.int)) n2 n14
+  let n16 : SymTerm := SymTerm.const (0)
+  let n17 : SymTerm := SymTerm.app1 (PtxSem.Symbolic.Fn1.specElem "sz.M" (PtxSem.Symbolic.SpecElemTy.nat)) n16
+  let n18 : SymTerm := SymTerm.app2 (PtxSem.Symbolic.Fn2.zcmp (PtxSem.Semantics.Cmp.lt)) n15 n17
+  n18
+
+/-- Guarded `SymTerm.denote` join: when `termNormGuard` evaluates to `1`, `termNormKernel` denotes `termNormSpec`. -/
+theorem denote_normKernel_eq_normSpec (I : SymInterp)
+    (hguard : termNormGuard.denote I [] = some (.int 1)) :
+    termNormKernel.denote I [] = termNormSpec.denote I [] :=
+  denote_selp_true I [] hguard
+
+end DeepGEMM.sm100_tf32_hc_prenorm_gemm_impl.sm100_45d9ef0842.Functional.SqrSum.Write0

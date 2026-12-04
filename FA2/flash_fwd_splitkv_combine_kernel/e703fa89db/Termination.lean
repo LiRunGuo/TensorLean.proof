@@ -1,0 +1,5 @@
+import FA2.flash_fwd_splitkv_combine_kernel.e703fa89db.Internal.DLF.Certificate
+
+namespace FA2.flash_fwd_splitkv_combine_kernel.e703fa89db.Termination
+abbrev main := @FA_2.flash_fwd_splitkv_combine_kernel.e703fa89db.DLF.dlf_all_ctas
+end FA2.flash_fwd_splitkv_combine_kernel.e703fa89db.Termination

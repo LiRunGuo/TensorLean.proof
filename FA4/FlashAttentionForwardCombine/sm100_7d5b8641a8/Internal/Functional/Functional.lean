@@ -1,0 +1,17 @@
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Write1_Site447_C0_E0
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Write1_Site447_C0_E1
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Write1_Site447_C1_E0
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Write1_Site447_C1_E1
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Write1_Site447_C2_E0
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Write1_Site447_C2_E1
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Write2_Site447_C0_E0
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Write2_Site447_C0_E1
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Write2_Site447_C1_E0
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Write2_Site447_C1_E1
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Write2_Site447_C2_E0
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Write2_Site447_C2_E1
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Functional.Out1_Write0_Site198_E0
+
+/-! Standalone, release-clean (`ProofCore`-only, zero `Check`, zero `ErrorBound`, zero SMT,
+zero `sorryAx`, zero `native_decide`) Functional proof umbrella for FA-4 `kernel_cutlass_kernel_flash_attncuteflash_fwd_co`
+(`sm100_7d5b8641a8`): 13 replayed certificates across 13 modules, 52 public theorems. -/

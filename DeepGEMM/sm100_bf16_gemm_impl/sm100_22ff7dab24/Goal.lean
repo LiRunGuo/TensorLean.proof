@@ -1,0 +1,10 @@
+import DeepGEMM.sm100_bf16_gemm_impl.sm100_22ff7dab24.DataRaceFree
+import DeepGEMM.sm100_bf16_gemm_impl.sm100_22ff7dab24.Termination
+import DeepGEMM.sm100_bf16_gemm_impl.sm100_22ff7dab24.Functional
+import DeepGEMM.sm100_bf16_gemm_impl.sm100_22ff7dab24.Tolerance
+
+#check @DeepGEMM.sm100_bf16_gemm_impl.«sm100_22ff7dab24».DRF.drf_holds
+#check @DeepGEMM.sm100_bf16_gemm_impl.«sm100_22ff7dab24».DLF.dlf_holds
+#check @DeepGEMM.sm100_bf16_gemm_impl.sm100_22ff7dab24.Structural.all_structural
+#check @DeepGEMM.sm100_bf16_gemm_impl.sm100_22ff7dab24.Concrete.sgrid_frame_and_footprint
+#check @DeepGEMM.sm100_bf16_gemm_impl.sm100_22ff7dab24.Numerics.write_fits

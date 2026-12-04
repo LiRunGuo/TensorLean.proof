@@ -1,0 +1,5 @@
+import DeepGEMM.transpose_and_pack_fp32_into_ue8m0.sm100_5d5cd37333.Internal.DRF.Certificate
+
+namespace DeepGEMM.transpose_and_pack_fp32_into_ue8m0.sm100_5d5cd37333.DataRaceFree
+abbrev main := @DeepGEMM.transpose_and_pack_fp32_into_ue8m0.«sm100_5d5cd37333».DRF.drf_holds
+end DeepGEMM.transpose_and_pack_fp32_into_ue8m0.sm100_5d5cd37333.DataRaceFree

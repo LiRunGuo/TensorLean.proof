@@ -1,0 +1,8 @@
+import FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm90_1eb1a555e6.Internal.Structural.Structural
+import FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm90_1eb1a555e6.Internal.Concrete.Concrete
+import FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm90_1eb1a555e6.Internal.Functional.Functional
+
+namespace FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm90_1eb1a555e6.Functional
+abbrev memory_safety := @FA_2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.«1eb1a555e6».Structural.not_read_events_land_issue3162
+abbrev operational_frame := @FA_2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.«1eb1a555e6».Concrete.sgrid_frame_and_footprint
+end FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm90_1eb1a555e6.Functional

@@ -1,0 +1,5 @@
+import FA4.FlashPrepareScheduler.sm100_a9983ac072.Internal.DLF.Certificate
+
+namespace FA4.FlashPrepareScheduler.sm100_a9983ac072.Termination
+abbrev main := @FA_4.kernel_cutlass_kernel_flash_attncuteprepare_sche.sm100_a9983ac072.DLF.dlf_all_ctas
+end FA4.FlashPrepareScheduler.sm100_a9983ac072.Termination

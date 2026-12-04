@@ -1,0 +1,5 @@
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.DRF.Certificate
+
+namespace FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.DataRaceFree
+abbrev main := @FA_4.kernel_cutlass_kernel_flash_attncuteflash_bwd_pr.d9fb1b0e62.DRF.drf_holds
+end FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.DataRaceFree

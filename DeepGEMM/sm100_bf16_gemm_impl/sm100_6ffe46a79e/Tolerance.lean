@@ -1,0 +1,5 @@
+import DeepGEMM.sm100_bf16_gemm_impl.sm100_6ffe46a79e.Internal.Numerics.WriteFits
+
+namespace DeepGEMM.sm100_bf16_gemm_impl.sm100_6ffe46a79e.Tolerance
+abbrev main := @DeepGEMM.sm100_bf16_gemm_impl.sm100_6ffe46a79e.Numerics.write_fits
+end DeepGEMM.sm100_bf16_gemm_impl.sm100_6ffe46a79e.Tolerance

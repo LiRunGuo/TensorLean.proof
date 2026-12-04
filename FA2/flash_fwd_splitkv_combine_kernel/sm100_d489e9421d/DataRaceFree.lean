@@ -1,0 +1,5 @@
+import FA2.flash_fwd_splitkv_combine_kernel.sm100_d489e9421d.Internal.DRF.Certificate
+
+namespace FA2.flash_fwd_splitkv_combine_kernel.sm100_d489e9421d.DataRaceFree
+abbrev main := @FA_2.flash_fwd_splitkv_combine_kernel.sm100_d489e9421d.DRF.drf_holds
+end FA2.flash_fwd_splitkv_combine_kernel.sm100_d489e9421d.DataRaceFree

@@ -1,0 +1,8 @@
+import FA4.FlashPrepareScheduler.sm100_a9983ac072.Internal.Structural.Structural
+import FA4.FlashPrepareScheduler.sm100_a9983ac072.Internal.Concrete.Concrete
+import FA4.FlashPrepareScheduler.sm100_a9983ac072.Internal.Functional.Functional
+
+namespace FA4.FlashPrepareScheduler.sm100_a9983ac072.Functional
+abbrev memory_safety := @FA_4.kernel_cutlass_kernel_flash_attncuteprepare_sche.sm100_a9983ac072.Structural.not_writes_land_batch_idx_overflow
+abbrev operational_frame := @FA_4.kernel_cutlass_kernel_flash_attncuteprepare_sche.sm100_a9983ac072.Concrete.sgrid_frame_and_footprint
+end FA4.FlashPrepareScheduler.sm100_a9983ac072.Functional

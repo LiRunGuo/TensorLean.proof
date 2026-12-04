@@ -1,0 +1,147 @@
+import Lowered.CUDA.flash_attention_3.src.hopper.flash_prepare_scheduler.sm90.flash_prepare_scheduler
+import Reconstruct.StructuralCert
+
+/-! Static, zero-`Check`, zero-SMT structural kernel summary emitted offline from symbolic execution.
+Proof checking imports only `ProofCore` (PTX operational semantics, `Spec`, `SymTerm`/
+`ValueEval` denotation, and decoupled `Reconstruct.StructuralCert`). -/
+
+open PtxSem.Semantics PtxSem.Symbolic Spec.Numerics
+open PtxSem.Symbolic.Reconstruct.Summary PtxSem.Symbolic.Reconstruct.StructuralCert
+
+namespace FA_3.prepare_varlen_num_blocks_kernel.be785c1fa1.Structural
+
+def ptx : String :=
+  include_str "../../kernel.ptx"
+
+set_option maxRecDepth 200000 in
+def summary : StructuralSummary :=
+  let t0 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.sreg (SReg.ctaidX))) (SymTerm.const 992)
+  let t1 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w32 }) (t0) (SymTerm.var (Var.tid))
+  let t2 : SymTerm := SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.pbin (PBin.or)) (SymTerm.app2 (Fn2.setp (Cmp.gt) { basic := Basic.u, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 991)) (SymTerm.app2 (Fn2.setp (Cmp.ge) { basic := Basic.s, width := Width.w32 }) (t1) (SymTerm.var (Var.param 64 (Width.w32)))))
+  let t3 : SymTerm := SymTerm.app2 (Fn2.mulWide { basic := Basic.s, width := Width.w32 }) (t1) (SymTerm.const 4)
+  let t4 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.var (Var.sreg (SReg.ctaidX)))) (SymTerm.const 992)) (SymTerm.app1 (Fn1.cvt true (Width.w32) false (Width.w64) (Width.w64)) (SymTerm.var (Var.tid)))
+  let t5 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.outIndex 0)) (SymTerm.const 4)
+  let t6 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.u, width := Width.w64 }) (t5) (SymTerm.const 3968)
+  let t7 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.rem) { basic := Basic.u, width := Width.w64 }) (t5) (SymTerm.const 3968)
+  let t8 : SymTerm := SymTerm.app2 (Fn2.ibin (IBin.div) { basic := Basic.u, width := Width.w64 }) (t7) (SymTerm.const 4)
+  let t9 : SymTerm := SymTerm.app2 (Fn2.setp (Cmp.lt) { basic := Basic.u, width := Width.w64 }) (t8) (SymTerm.const 128)
+  let t10 : SymTerm := SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.u, width := Width.w64 }) (t7) (SymTerm.app2 (Fn2.ibin (IBin.mulLo) { basic := Basic.u, width := Width.w64 }) (t8) (SymTerm.const 4))
+  let t11 : SymTerm := SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 40 (Width.w64))) (SymTerm.const 0)
+  let t12 : SymTerm := SymTerm.app3 (Fn3.madLo { basic := Basic.s, width := Width.w32 }) (SymTerm.app2 (Fn2.shr { basic := Basic.u, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 5)) (SymTerm.const 31) (SymTerm.app2 (Fn2.ibin (IBin.or) { basic := Basic.b, width := Width.w32 }) (SymTerm.app2 (Fn2.ibin (IBin.and) { basic := Basic.b, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 31)) (t0))
+  let t13 : SymTerm := SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.setp (Cmp.gt) { basic := Basic.s, width := Width.w32 }) (t12) (SymTerm.var (Var.param 64 (Width.w32))))
+  let t14 : SymTerm := SymTerm.app2 (Fn2.mulWide { basic := Basic.s, width := Width.w32 }) (t12) (SymTerm.const 4)
+  let t15 : SymTerm := SymTerm.app2 (Fn2.setp (Cmp.ge) { basic := Basic.s, width := Width.w32 }) (t12) (SymTerm.var (Var.param 64 (Width.w32)))
+  let t16 : SymTerm := SymTerm.app1 (Fn1.pnot) (t15)
+  let t17 : SymTerm := SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 48 (Width.w64))) (SymTerm.const 0)
+  { ntid := 128
+    params := [(40, Width.w64), (16, Width.w64), (64, Width.w32), (56, Width.w64), (48, Width.w64), (24, Width.w64), (32, Width.w64), (112, Width.w64), (144, Width.w64), (120, Width.w64), (128, Width.w64), (136, Width.w64)]
+    writes := [
+  { site := 43
+    guard := SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.pbin (PBin.or)) (SymTerm.app2 (Fn2.setp (Cmp.ne) { basic := Basic.s, width := Width.w32 }) (SymTerm.var (Var.tid)) (SymTerm.const 0)) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 112 (Width.w64))) (SymTerm.const 0)))
+    addr := SymTerm.var (Var.param 112 (Width.w64))
+    bytes := 4
+    span := 1
+    elem := { view := 4, indices := [] }
+    loop := none
+    atomic := false
+    writerCta := []
+    writerThread := SymTerm.const 0
+    writerInst := []
+    writerDomain := [SymTerm.const 1] },
+  { site := 300
+    guard := SymTerm.app2 (Fn2.pbin (PBin.and)) (t2) (SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 144 (Width.w64))) (SymTerm.const 0)))
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 144 (Width.w64))) (t3)
+    bytes := 4
+    span := 1
+    elem := { view := 3, indices := [t4] }
+    loop := none
+    atomic := false
+    writerCta := [(Var.sreg (SReg.ctaidX), t6)]
+    writerThread := t8
+    writerInst := []
+    writerDomain := [t9, t10] },
+  { site := 303
+    guard := t2
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 120 (Width.w64))) (t3)
+    bytes := 4
+    span := 1
+    elem := { view := 1, indices := [t4] }
+    loop := none
+    atomic := false
+    writerCta := [(Var.sreg (SReg.ctaidX), t6)]
+    writerThread := t8
+    writerInst := []
+    writerDomain := [t9, t10] },
+  { site := 305
+    guard := t2
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 128 (Width.w64))) (t3)
+    bytes := 4
+    span := 1
+    elem := { view := 0, indices := [t4] }
+    loop := none
+    atomic := false
+    writerCta := [(Var.sreg (SReg.ctaidX), t6)]
+    writerThread := t8
+    writerInst := []
+    writerDomain := [t9, t10] },
+  { site := 307
+    guard := t2
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 136 (Width.w64))) (t3)
+    bytes := 4
+    span := 1
+    elem := { view := 2, indices := [t4] }
+    loop := none
+    atomic := false
+    writerCta := [(Var.sreg (SReg.ctaidX), t6)]
+    writerThread := t8
+    writerInst := []
+    writerDomain := [t9, t10] }
+  ]
+    reads := [
+  { site := 68
+    guard := SymTerm.app2 (Fn2.pbin (PBin.and)) (SymTerm.app2 (Fn2.pbin (PBin.and)) (t11) (SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 16 (Width.w64))) (SymTerm.const 0)))) (t13)
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 16 (Width.w64))) (t14)
+    bytes := 4
+    loop := none
+    lift := .memory
+    cells := [] },
+  { site := 58
+    guard := SymTerm.app2 (Fn2.pbin (PBin.and)) (SymTerm.app1 (Fn1.pnot) (t11)) (t16)
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 40 (Width.w64))) (t14)
+    bytes := 4
+    loop := none
+    lift := .memory
+    cells := [] },
+  { site := 94
+    guard := SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.pbin (PBin.or)) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 56 (Width.w64))) (SymTerm.const 0)) (t15))
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 56 (Width.w64))) (t14)
+    bytes := 4
+    loop := none
+    lift := .memory
+    cells := [] },
+  { site := 113
+    guard := SymTerm.app2 (Fn2.pbin (PBin.and)) (SymTerm.app2 (Fn2.pbin (PBin.and)) (t17) (SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 24 (Width.w64))) (SymTerm.const 0)))) (t13)
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 24 (Width.w64))) (t14)
+    bytes := 4
+    loop := none
+    lift := .memory
+    cells := [] },
+  { site := 103
+    guard := SymTerm.app2 (Fn2.pbin (PBin.and)) (SymTerm.app1 (Fn1.pnot) (t17)) (t16)
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 48 (Width.w64))) (t14)
+    bytes := 4
+    loop := none
+    lift := .memory
+    cells := [] },
+  { site := 127
+    guard := SymTerm.app2 (Fn2.pbin (PBin.and)) (SymTerm.app1 (Fn1.pnot) (SymTerm.app2 (Fn2.setp (Cmp.eq) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 32 (Width.w64))) (SymTerm.const 0))) (t13)
+    addr := SymTerm.app2 (Fn2.ibin (IBin.add) { basic := Basic.s, width := Width.w64 }) (SymTerm.var (Var.param 32 (Width.w64))) (t14)
+    bytes := 4
+    loop := none
+    lift := .memory
+    cells := [] }
+  ]
+    cutLines := []
+    cutFacts := [] }
+
+end FA_3.prepare_varlen_num_blocks_kernel.be785c1fa1.Structural

@@ -1,0 +1,5 @@
+import FA4.BlockSparsityKernel.sm100_7d3c6e5946.Internal.DRF.Certificate
+
+namespace FA4.BlockSparsityKernel.sm100_7d3c6e5946.DataRaceFree
+abbrev main := @FA_4.kernel_cutlass_kernel_flash_attncutecompute_bloc.sm100_7d3c6e5946.DRF.global_one_writer
+end FA4.BlockSparsityKernel.sm100_7d3c6e5946.DataRaceFree

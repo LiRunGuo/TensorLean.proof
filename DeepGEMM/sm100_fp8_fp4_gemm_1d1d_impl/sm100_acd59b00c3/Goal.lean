@@ -1,0 +1,10 @@
+import DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_acd59b00c3.DataRaceFree
+import DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_acd59b00c3.Termination
+import DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_acd59b00c3.Functional
+import DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_acd59b00c3.Tolerance
+
+#check @DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.«sm100_acd59b00c3».DRF.drf_holds
+#check @DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.«sm100_acd59b00c3».DLF.dlf_holds
+#check @DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_acd59b00c3.Structural.all_structural
+#check @DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_acd59b00c3.Concrete.sgrid_frame_and_footprint
+#check @DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_acd59b00c3.Numerics.write_fits

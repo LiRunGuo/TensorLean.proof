@@ -1,0 +1,10 @@
+import DeepGEMM.transpose_and_pack_fp32_into_ue8m0.sm90_1286628b11.DataRaceFree
+import DeepGEMM.transpose_and_pack_fp32_into_ue8m0.sm90_1286628b11.Termination
+import DeepGEMM.transpose_and_pack_fp32_into_ue8m0.sm90_1286628b11.Functional
+import DeepGEMM.transpose_and_pack_fp32_into_ue8m0.sm90_1286628b11.Tolerance
+
+#check @DeepGEMM.transpose_and_pack_fp32_into_ue8m0.«1286628b11».DRF.drf_holds
+#check @DeepGEMM.transpose_and_pack_fp32_into_ue8m0.«1286628b11».DLF.dlf_holds
+#check @DeepGEMM.transpose_and_pack_fp32_into_ue8m0.«1286628b11».Structural.not_vector_aligned_issue518
+#check @DeepGEMM.transpose_and_pack_fp32_into_ue8m0.«1286628b11».Concrete.sgrid_frame_and_footprint
+#check @DeepGEMM.transpose_and_pack_fp32_into_ue8m0.«1286628b11».Numerics.write_fits

@@ -1,0 +1,5 @@
+import FA2.flash_bwd_dot_do_o_kernel.sm100_c606f5f821.Internal.DRF.Certificate
+
+namespace FA2.flash_bwd_dot_do_o_kernel.sm100_c606f5f821.DataRaceFree
+abbrev main := @FA_2.flash_bwd_dot_do_o_kernel.sm100_c606f5f821.DRF.drf_holds
+end FA2.flash_bwd_dot_do_o_kernel.sm100_c606f5f821.DataRaceFree

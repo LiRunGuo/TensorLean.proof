@@ -1,0 +1,8 @@
+import FA2.flash_fwd_splitkv_kernel.sm90_099a264c7d.Internal.Structural.Structural
+import FA2.flash_fwd_splitkv_kernel.sm90_099a264c7d.Internal.Concrete.Concrete
+import FA2.flash_fwd_splitkv_kernel.sm90_099a264c7d.Internal.Functional.Functional
+
+namespace FA2.flash_fwd_splitkv_kernel.sm90_099a264c7d.Functional
+abbrev memory_safety := @FA_2.flash_fwd_splitkv_kernel.«099a264c7d».Structural.not_read_events_land_issue3096
+abbrev operational_frame := @FA_2.flash_fwd_splitkv_kernel.«099a264c7d».Concrete.sgrid_frame_and_footprint
+end FA2.flash_fwd_splitkv_kernel.sm90_099a264c7d.Functional

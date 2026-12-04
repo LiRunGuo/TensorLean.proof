@@ -1,0 +1,5 @@
+import FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm90_2547bedbce.Internal.DLF.Certificate
+
+namespace FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm90_2547bedbce.Termination
+abbrev main := @FA_2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.«2547bedbce».DLF.dlf_all_ctas
+end FA2.flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel.sm90_2547bedbce.Termination

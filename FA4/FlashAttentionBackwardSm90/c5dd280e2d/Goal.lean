@@ -1,0 +1,10 @@
+import FA4.FlashAttentionBackwardSm90.c5dd280e2d.DataRaceFree
+import FA4.FlashAttentionBackwardSm90.c5dd280e2d.Termination
+import FA4.FlashAttentionBackwardSm90.c5dd280e2d.Functional
+import FA4.FlashAttentionBackwardSm90.c5dd280e2d.Tolerance
+
+#check @FA_4.kernel_cutlass_kernel_flash_attncuteflash_bwd_sm.c5dd280e2d.DRF.drf_holds
+#check @FA_4.kernel_cutlass_kernel_flash_attncuteflash_bwd_sm.c5dd280e2d.DLF.dlf_all_ctas
+#check @FA_4.kernel_cutlass_kernel_flash_attncuteflash_bwd_sm.c5dd280e2d.Structural.all_structural
+#check @FA_4.kernel_cutlass_kernel_flash_attncuteflash_bwd_sm.c5dd280e2d.Concrete.sgrid_frame_and_footprint
+#check @FA_4.kernel_cutlass_kernel_flash_attncuteflash_bwd_sm.c5dd280e2d.Numerics.write_fits

@@ -1,0 +1,5 @@
+import DeepGEMM.sm100_tf32_hc_prenorm_gemm_impl.sm100_45d9ef0842.Internal.DRF.Certificate
+
+namespace DeepGEMM.sm100_tf32_hc_prenorm_gemm_impl.sm100_45d9ef0842.DataRaceFree
+abbrev main := @DeepGEMM.sm100_tf32_hc_prenorm_gemm_impl.«sm100_45d9ef0842».DRF.drf_holds
+end DeepGEMM.sm100_tf32_hc_prenorm_gemm_impl.sm100_45d9ef0842.DataRaceFree

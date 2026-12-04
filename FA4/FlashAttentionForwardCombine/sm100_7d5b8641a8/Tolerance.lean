@@ -1,0 +1,5 @@
+import FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Internal.Numerics.WriteFits
+
+namespace FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Tolerance
+abbrev main := @FA_4.kernel_cutlass_kernel_flash_attncuteflash_fwd_co.sm100_7d5b8641a8.Numerics.write_fits
+end FA4.FlashAttentionForwardCombine.sm100_7d5b8641a8.Tolerance

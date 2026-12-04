@@ -1,0 +1,8 @@
+import FA4.CuSeqlensToBlocksKernel.sm100_c7f79fcb39.DataRaceFree
+import FA4.CuSeqlensToBlocksKernel.sm100_c7f79fcb39.Termination
+import FA4.CuSeqlensToBlocksKernel.sm100_c7f79fcb39.Functional
+
+#check @FA_4.kernel_cutlass_kernel_flash_attncutecu_blocks_ke.sm100_c7f79fcb39.DRF.drf_holds
+#check @FA_4.kernel_cutlass_kernel_flash_attncutecu_blocks_ke.sm100_c7f79fcb39.DLF.dlf_all_ctas
+#check @FA_4.kernel_cutlass_kernel_flash_attncutecu_blocks_ke.sm100_c7f79fcb39.Structural.all_structural
+#check @FA_4.kernel_cutlass_kernel_flash_attncutecu_blocks_ke.sm100_c7f79fcb39.Concrete.sgrid_frame_and_footprint

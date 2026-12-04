@@ -1,0 +1,5 @@
+import DeepGEMM.pack_fp32_into_ue8m0.sm100_cfe0c7309e.Internal.Numerics.WriteFits
+
+namespace DeepGEMM.pack_fp32_into_ue8m0.sm100_cfe0c7309e.Tolerance
+abbrev main := @DeepGEMM.pack_fp32_into_ue8m0.sm100_cfe0c7309e.Numerics.write_fits
+end DeepGEMM.pack_fp32_into_ue8m0.sm100_cfe0c7309e.Tolerance

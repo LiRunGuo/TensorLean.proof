@@ -1,0 +1,8 @@
+import FA4.CuSeqlensToBlocksKernel.sm90_74e49652dd.DataRaceFree
+import FA4.CuSeqlensToBlocksKernel.sm90_74e49652dd.Termination
+import FA4.CuSeqlensToBlocksKernel.sm90_74e49652dd.Functional
+
+#check @FA_4.kernel_cutlass_kernel_flash_attncutecu_blocks_ke.«74e49652dd».DRF.drf_holds
+#check @FA_4.kernel_cutlass_kernel_flash_attncutecu_blocks_ke.«74e49652dd».DLF.dlf_all_ctas
+#check @FA_4.kernel_cutlass_kernel_flash_attncutecu_blocks_ke.«74e49652dd».Structural.all_structural
+#check @FA_4.kernel_cutlass_kernel_flash_attncutecu_blocks_ke.«74e49652dd».Concrete.sgrid_frame_and_footprint

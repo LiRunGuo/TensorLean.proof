@@ -1,0 +1,11 @@
+import FA2.flash_fwd_splitkv_combine_kernel.sm100_be367b91fd.DataRaceFree
+import FA2.flash_fwd_splitkv_combine_kernel.sm100_be367b91fd.Termination
+import FA2.flash_fwd_splitkv_combine_kernel.sm100_be367b91fd.Functional
+import FA2.flash_fwd_splitkv_combine_kernel.sm100_be367b91fd.Tolerance
+
+#check @FA_2.flash_fwd_splitkv_combine_kernel.sm100_be367b91fd.DRF.drf_holds
+#check @FA_2.flash_fwd_splitkv_combine_kernel.sm100_be367b91fd.DLF.dlf_all_ctas
+#check @FA_2.flash_fwd_splitkv_combine_kernel.sm100_be367b91fd.Structural.not_writes_land_issue3190
+#check @FA_2.flash_fwd_splitkv_combine_kernel.sm100_be367b91fd.Concrete.sgrid_frame_and_footprint
+#check @FA_2.flash_fwd_splitkv_combine_kernel.sm100_be367b91fd.Functional.final_values
+#check @FA_2.flash_fwd_splitkv_combine_kernel.sm100_be367b91fd.Numerics.write_fits

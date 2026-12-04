@@ -1,0 +1,9 @@
+import FA2.flash_fwd_splitkv_combine_kernel.sm100_fe97c4e96a.Internal.Structural.Structural
+import FA2.flash_fwd_splitkv_combine_kernel.sm100_fe97c4e96a.Internal.Concrete.Concrete
+import FA2.flash_fwd_splitkv_combine_kernel.sm100_fe97c4e96a.Internal.Functional.FinalValues
+
+namespace FA2.flash_fwd_splitkv_combine_kernel.sm100_fe97c4e96a.Functional
+abbrev memory_safety := @FA_2.flash_fwd_splitkv_combine_kernel.sm100_fe97c4e96a.Structural.not_writes_land_issue3190
+abbrev operational_frame := @FA_2.flash_fwd_splitkv_combine_kernel.sm100_fe97c4e96a.Concrete.sgrid_frame_and_footprint
+abbrev value_equivalence := @FA_2.flash_fwd_splitkv_combine_kernel.sm100_fe97c4e96a.Functional.final_values
+end FA2.flash_fwd_splitkv_combine_kernel.sm100_fe97c4e96a.Functional

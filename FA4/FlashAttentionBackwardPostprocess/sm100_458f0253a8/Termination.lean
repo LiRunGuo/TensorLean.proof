@@ -1,0 +1,5 @@
+import FA4.FlashAttentionBackwardPostprocess.sm100_458f0253a8.Internal.DLF.Certificate
+
+namespace FA4.FlashAttentionBackwardPostprocess.sm100_458f0253a8.Termination
+abbrev main := @FA_4.kernel_cutlass_kernel_flash_attncuteflash_bwd_po.sm100_458f0253a8.DLF.dlf_all_ctas
+end FA4.FlashAttentionBackwardPostprocess.sm100_458f0253a8.Termination

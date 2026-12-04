@@ -1,0 +1,8 @@
+import FA4.BlockSparsityKernel.sm100_7d3c6e5946.Internal.Structural.Structural
+import FA4.BlockSparsityKernel.sm100_7d3c6e5946.Internal.Concrete.Concrete
+import FA4.BlockSparsityKernel.sm100_7d3c6e5946.Internal.Functional.Functional
+
+namespace FA4.BlockSparsityKernel.sm100_7d3c6e5946.Functional
+abbrev memory_safety := @FA_4.kernel_cutlass_kernel_flash_attncutecompute_bloc.sm100_7d3c6e5946.Structural.all_structural
+abbrev operational_frame := @FA_4.kernel_cutlass_kernel_flash_attncutecompute_bloc.sm100_7d3c6e5946.Concrete.sgrid_frame_and_footprint
+end FA4.BlockSparsityKernel.sm100_7d3c6e5946.Functional

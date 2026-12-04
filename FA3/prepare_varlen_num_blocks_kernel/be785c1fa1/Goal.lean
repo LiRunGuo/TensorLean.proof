@@ -1,0 +1,11 @@
+import FA3.prepare_varlen_num_blocks_kernel.be785c1fa1.DataRaceFree
+import FA3.prepare_varlen_num_blocks_kernel.be785c1fa1.Termination
+import FA3.prepare_varlen_num_blocks_kernel.be785c1fa1.Functional
+import FA3.prepare_varlen_num_blocks_kernel.be785c1fa1.Tolerance
+
+#check @FA_3.prepare_varlen_num_blocks_kernel.be785c1fa1.DRF.drf_holds
+#check @FA_3.prepare_varlen_num_blocks_kernel.be785c1fa1.DLF.dlf_all_ctas
+#check @FA_3.prepare_varlen_num_blocks_kernel.be785c1fa1.Structural.all_structural_under_present
+#check @FA_3.prepare_varlen_num_blocks_kernel.be785c1fa1.Concrete.sgrid_frame_and_footprint
+#check @FA_3.prepare_varlen_num_blocks_kernel.be785c1fa1.Functional.final_values
+#check @FA_3.prepare_varlen_num_blocks_kernel.be785c1fa1.Numerics.write_fits

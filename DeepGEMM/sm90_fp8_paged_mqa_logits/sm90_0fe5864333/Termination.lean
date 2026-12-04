@@ -1,0 +1,5 @@
+import DeepGEMM.sm90_fp8_paged_mqa_logits.sm90_0fe5864333.Internal.DLF.Certificate
+
+namespace DeepGEMM.sm90_fp8_paged_mqa_logits.sm90_0fe5864333.Termination
+abbrev main := @DeepGEMM.sm90_fp8_paged_mqa_logits.«0fe5864333».DLF.paged_mqa_dlf_cert
+end DeepGEMM.sm90_fp8_paged_mqa_logits.sm90_0fe5864333.Termination

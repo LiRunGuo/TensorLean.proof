@@ -1,0 +1,5 @@
+import DeepGEMM.sm100_bmn_bnk_mn_gemm_impl.sm100_8d39e869b6.Internal.DLF.Certificate
+
+namespace DeepGEMM.sm100_bmn_bnk_mn_gemm_impl.sm100_8d39e869b6.Termination
+abbrev main := @DeepGEMM.sm100_bmn_bnk_mn_gemm_impl.«sm100_8d39e869b6».DLF.dlf_holds
+end DeepGEMM.sm100_bmn_bnk_mn_gemm_impl.sm100_8d39e869b6.Termination

@@ -1,0 +1,5 @@
+import FA4.CuSeqlensToBlocksKernel.sm100_c7f79fcb39.Internal.DRF.Certificate
+
+namespace FA4.CuSeqlensToBlocksKernel.sm100_c7f79fcb39.DataRaceFree
+abbrev main := @FA_4.kernel_cutlass_kernel_flash_attncutecu_blocks_ke.sm100_c7f79fcb39.DRF.drf_holds
+end FA4.CuSeqlensToBlocksKernel.sm100_c7f79fcb39.DataRaceFree

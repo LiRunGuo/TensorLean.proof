@@ -1,0 +1,5 @@
+import FA3.prepare_varlen_num_blocks_kernel.sm90_107fe06823.Internal.Numerics.WriteFits
+
+namespace FA3.prepare_varlen_num_blocks_kernel.sm90_107fe06823.Tolerance
+abbrev main := @FA_3.prepare_varlen_num_blocks_kernel.«107fe06823».Numerics.write_fits
+end FA3.prepare_varlen_num_blocks_kernel.sm90_107fe06823.Tolerance

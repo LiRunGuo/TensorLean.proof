@@ -1,0 +1,5 @@
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_62eda604ba.Internal.DLF.Certificate
+
+namespace FA3.FlashAttnBwdPostprocessConvertdQ.sm90_62eda604ba.Termination
+abbrev main := @FA_3.FlashAttnBwdPostprocessConvertdQ.«62eda604ba».DLF.dlf_all_ctas
+end FA3.FlashAttnBwdPostprocessConvertdQ.sm90_62eda604ba.Termination

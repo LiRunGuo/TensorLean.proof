@@ -1,0 +1,50 @@
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write0_Site350
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write1_Site354
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write2_Site358
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write3_Site362
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write4_Site366
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write5_Site377
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write6_Site377
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write7_Site377
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write8_Site377
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write9_Site378
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write10_Site378
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write11_Site378
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write12_Site378
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write13_Site379
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write14_Site379
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write15_Site379
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write16_Site379
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write17_Site380
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write18_Site380
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write19_Site380
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write20_Site380
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write21_Site381
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write22_Site381
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write23_Site381
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write24_Site381
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write25_Site382
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write26_Site382
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write27_Site382
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write28_Site382
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write29_Site383
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write30_Site383
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write31_Site383
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write32_Site383
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write33_Site384
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write34_Site384
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write35_Site384
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write36_Site384
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write37_Site385
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write38_Site385
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write39_Site385
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write40_Site385
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write41_Site386
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write42_Site386
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write43_Site386
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write44_Site386
+import FA4.FlashAttentionBackwardPreprocess.d9fb1b0e62.Internal.Functional.Write45_Site408
+
+/-! Standalone, release-clean (`ProofCore`-only, zero `Check`, zero `ErrorBound`, zero SMT,
+zero `sorryAx`, zero `native_decide`) Functional (`final_values`) proof umbrella for FA-4
+`kernel_cutlass_kernel_flash_attncuteflash_bwd_pr` (sm90, `d9fb1b0e62`): 46 write certificates, 230 public theorems. -/

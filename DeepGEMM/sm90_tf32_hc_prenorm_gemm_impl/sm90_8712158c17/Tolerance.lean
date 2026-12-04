@@ -1,0 +1,5 @@
+import DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.sm90_8712158c17.Internal.Numerics.WriteFits
+
+namespace DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.sm90_8712158c17.Tolerance
+abbrev main := @DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.«8712158c17».Numerics.write_fits
+end DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.sm90_8712158c17.Tolerance

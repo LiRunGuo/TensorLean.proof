@@ -1,0 +1,29 @@
+name = "TensorLeanProofs"
+packagesDir = "../lean/.lake/packages"
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "specs"
+path = "../specs"
+
+[[lean_lib]]
+name = "Lowered"
+globs = ["Lowered.+"]
+
+[[lean_lib]]
+name = "FA2"
+globs = ["FA2", "FA2.+"]
+
+[[lean_lib]]
+name = "FA3"
+globs = ["FA3", "FA3.+"]
+
+[[lean_lib]]
+name = "FA4"
+globs = ["FA4", "FA4.+"]
+
+[[lean_lib]]
+name = "DeepGEMM"
+globs = ["DeepGEMM", "DeepGEMM.+"]

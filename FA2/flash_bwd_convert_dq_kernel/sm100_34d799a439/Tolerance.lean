@@ -1,0 +1,5 @@
+import FA2.flash_bwd_convert_dq_kernel.sm100_34d799a439.Internal.Numerics.WriteFits
+
+namespace FA2.flash_bwd_convert_dq_kernel.sm100_34d799a439.Tolerance
+abbrev main := @FA_2.flash_bwd_convert_dq_kernel.sm100_34d799a439.Numerics.write_fits
+end FA2.flash_bwd_convert_dq_kernel.sm100_34d799a439.Tolerance

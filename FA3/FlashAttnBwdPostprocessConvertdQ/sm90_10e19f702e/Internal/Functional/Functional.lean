@@ -1,0 +1,20 @@
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write0_Site280
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write1_Site280
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write2_Site291
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write3_Site291
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write4_Site302
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write5_Site302
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write6_Site313
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write7_Site313
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write8_Site280
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write9_Site280
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write10_Site291
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write11_Site291
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write12_Site302
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write13_Site302
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write14_Site313
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Write15_Site313
+
+/-! Standalone, release-clean (`ProofCore`-only, zero `Check`, zero `ErrorBound`, zero SMT,
+zero `sorryAx`, zero `native_decide`) Functional proof umbrella for FA-3 `FlashAttnBwdPostprocessConvertdQ`
+(`10e19f702e`): 256 replayed certificates across 16 modules, 1280 public theorems. -/

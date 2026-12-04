@@ -1,0 +1,8 @@
+import DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.sm90_8712158c17.Internal.Structural.Structural
+import DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.sm90_8712158c17.Internal.Concrete.Concrete
+import DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.sm90_8712158c17.Internal.Functional.Functional
+
+namespace DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.sm90_8712158c17.Functional
+abbrev memory_safety := @DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.«8712158c17».Structural.all_structural
+abbrev operational_frame := @DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.«8712158c17».Concrete.sgrid_frame_and_footprint
+end DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.sm90_8712158c17.Functional

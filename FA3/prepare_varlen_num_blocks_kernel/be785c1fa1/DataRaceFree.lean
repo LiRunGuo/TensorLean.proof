@@ -1,0 +1,5 @@
+import FA3.prepare_varlen_num_blocks_kernel.be785c1fa1.Internal.DRF.Certificate
+
+namespace FA3.prepare_varlen_num_blocks_kernel.be785c1fa1.DataRaceFree
+abbrev main := @FA_3.prepare_varlen_num_blocks_kernel.be785c1fa1.DRF.drf_holds
+end FA3.prepare_varlen_num_blocks_kernel.be785c1fa1.DataRaceFree

@@ -1,0 +1,8 @@
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Structural.Structural
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Concrete.Concrete
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Internal.Functional.Functional
+
+namespace FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Functional
+abbrev memory_safety := @FA_3.FlashAttnBwdPostprocessConvertdQ.«10e19f702e».Structural.all_structural
+abbrev operational_frame := @FA_3.FlashAttnBwdPostprocessConvertdQ.«10e19f702e».Concrete.sgrid_frame_and_footprint
+end FA3.FlashAttnBwdPostprocessConvertdQ.sm90_10e19f702e.Functional

@@ -1,0 +1,8 @@
+import DeepGEMM.sm100_bf16_gemm_impl.sm100_92e8a39f55.Internal.Structural.Structural
+import DeepGEMM.sm100_bf16_gemm_impl.sm100_92e8a39f55.Internal.Concrete.Concrete
+import DeepGEMM.sm100_bf16_gemm_impl.sm100_92e8a39f55.Internal.Functional.Functional
+
+namespace DeepGEMM.sm100_bf16_gemm_impl.sm100_92e8a39f55.Functional
+abbrev memory_safety := @DeepGEMM.sm100_bf16_gemm_impl.sm100_92e8a39f55.Structural.all_structural
+abbrev operational_frame := @DeepGEMM.sm100_bf16_gemm_impl.sm100_92e8a39f55.Concrete.sgrid_frame_and_footprint
+end DeepGEMM.sm100_bf16_gemm_impl.sm100_92e8a39f55.Functional

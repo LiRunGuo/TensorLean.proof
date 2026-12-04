@@ -1,0 +1,32 @@
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write0_Site1701_C0
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write0_Site1701_C1
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write1_Site1704_C0
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write1_Site1704_C1
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write2_Site1701_C0
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write2_Site1701_C1
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write3_Site1704_C0
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write3_Site1704_C1
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write4_Site1701_C0
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write4_Site1701_C1
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write5_Site1704_C0
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write5_Site1704_C1
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write6_Site1701_C0
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write6_Site1701_C1
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write7_Site1704_C0
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write7_Site1704_C1
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write8_Site1701_C0
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write8_Site1701_C1
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write9_Site1704_C0
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write9_Site1704_C1
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write10_Site1701_C0
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write10_Site1701_C1
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write11_Site1704_C0
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write11_Site1704_C1
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write12_Site1714
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write13_Site1716
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write14_Site1714
+import FA4.FlashAttentionForwardSm90.sm90_19ccf74341.Internal.Functional.Write15_Site1716
+
+/-! Standalone, release-clean (`ProofCore`-only, zero `Check`, zero `ErrorBound`, zero SMT,
+zero `sorryAx`, zero `native_decide`) Functional (`final_values`) proof umbrella for FA-4
+`kernel_cutlass_kernel_flash_attncuteflash_fwd_sm` (sm90, `19ccf74341`): 28 write certificates, 116 public theorems. -/

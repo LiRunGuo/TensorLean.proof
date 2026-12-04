@@ -1,0 +1,7 @@
+import DeepGEMM.sm90_fp8_paged_mqa_logits.sm90_0fe5864333.Internal.Structural.Structural
+import DeepGEMM.sm90_fp8_paged_mqa_logits.sm90_0fe5864333.Internal.Concrete.Concrete
+
+namespace DeepGEMM.sm90_fp8_paged_mqa_logits.sm90_0fe5864333.Functional
+abbrev memory_safety := @DeepGEMM.sm90_fp8_paged_mqa_logits.«0fe5864333».Structural.all_structural
+abbrev operational_frame := @DeepGEMM.sm90_fp8_paged_mqa_logits.«0fe5864333».Concrete.sgrid_frame_and_footprint_safe
+end DeepGEMM.sm90_fp8_paged_mqa_logits.sm90_0fe5864333.Functional

@@ -1,0 +1,5 @@
+import FA3.FlashAttnBwdPostprocessConvertdQ.sm90_62eda604ba.Internal.Numerics.WriteFits
+
+namespace FA3.FlashAttnBwdPostprocessConvertdQ.sm90_62eda604ba.Tolerance
+abbrev main := @FA_3.FlashAttnBwdPostprocessConvertdQ.«62eda604ba».Numerics.write_fits
+end FA3.FlashAttnBwdPostprocessConvertdQ.sm90_62eda604ba.Tolerance

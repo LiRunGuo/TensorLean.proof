@@ -1,0 +1,9 @@
+import FA2.flash_bwd_dot_do_o_kernel.sm100_2f93d3fb32.Internal.Structural.Structural
+import FA2.flash_bwd_dot_do_o_kernel.sm100_2f93d3fb32.Internal.Concrete.Concrete
+import FA2.flash_bwd_dot_do_o_kernel.sm100_2f93d3fb32.Internal.Functional.FinalValues
+
+namespace FA2.flash_bwd_dot_do_o_kernel.sm100_2f93d3fb32.Functional
+abbrev memory_safety := @FA_2.flash_bwd_dot_do_o_kernel.sm100_2f93d3fb32.Structural.not_writes_land_issue3162
+abbrev operational_frame := @FA_2.flash_bwd_dot_do_o_kernel.sm100_2f93d3fb32.Concrete.sgrid_frame_and_footprint
+abbrev value_equivalence := @FA_2.flash_bwd_dot_do_o_kernel.sm100_2f93d3fb32.Functional.final_values
+end FA2.flash_bwd_dot_do_o_kernel.sm100_2f93d3fb32.Functional

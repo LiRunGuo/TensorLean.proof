@@ -1,0 +1,40 @@
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write4_Site1825
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write5_Site1825
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write6_Site1826
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write7_Site1826
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write8_Site1829
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write9_Site1829
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write10_Site1830
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write11_Site1830
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write12_Site1832
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write13_Site1832
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write14_Site1833
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write15_Site1833
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write16_Site1835
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write17_Site1835
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write18_Site1836
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write19_Site1836
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write20_Site1838
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write21_Site1838
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write22_Site1839
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write23_Site1839
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write24_Site1841
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write25_Site1841
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write26_Site1842
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write27_Site1842
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write28_Site1844
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write29_Site1844
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write30_Site1845
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write31_Site1845
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write32_Site1847
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write33_Site1847
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write34_Site1848
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Write35_Site1848
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Out1_Write0_Site1771
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Out1_Write1_Site1780
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Out1_Write2_Site1789
+import FA2.flash_fwd_kernel.sm90_865a5c6c44.Internal.Functional.Out1_Write3_Site1798
+
+/-! Standalone, release-clean (`ProofCore`-only, zero `Check`, zero `ErrorBound`, zero SMT,
+zero `sorryAx`, zero `native_decide`) Functional proof umbrella for FA-2 `flash_fwd_kernel`
+(`865a5c6c44`): 132 replayed certificates across 36 modules, 656 public theorems. -/

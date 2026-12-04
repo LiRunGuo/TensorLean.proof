@@ -1,0 +1,5 @@
+import DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_91663a94fc.Internal.DRF.Certificate
+
+namespace DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_91663a94fc.DataRaceFree
+abbrev main := @DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_91663a94fc.DRF.drf_holds
+end DeepGEMM.sm100_fp8_fp4_gemm_1d1d_impl.sm100_91663a94fc.DataRaceFree

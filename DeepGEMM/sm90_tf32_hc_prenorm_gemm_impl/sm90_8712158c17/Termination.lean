@@ -1,0 +1,5 @@
+import DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.sm90_8712158c17.Internal.DLF.Certificate
+
+namespace DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.sm90_8712158c17.Termination
+abbrev main := @DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.«8712158c17».DLF.dlf_holds
+end DeepGEMM.sm90_tf32_hc_prenorm_gemm_impl.sm90_8712158c17.Termination

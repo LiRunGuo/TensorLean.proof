@@ -1,0 +1,103 @@
+import FA3.prepare_varlen_num_blocks_kernel.sm90_0ff0e8b95b.Internal.DRF.Summary
+import Reconstruct.DlfDrf.ProofTrack
+import Reconstruct.DlfDrf.TrackedDrf
+
+/-! Standalone, `ProofCore`-only Data-Race-Freedom & DRF-SC proof instantiating
+this kernel's concrete `summary` (`sync`, `sharedAccesses`, `globalWrites`) via
+genuine `SyncModel.Before` proof-tracking (zero `Check`, zero SMT, zero `sorryAx`,
+zero `native_decide`). -/
+
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+set_option maxRecDepth 200000
+set_option maxHeartbeats 8000000
+
+open PtxSem.Semantics PtxSem.Symbolic Spec Spec.Lowering Spec.Numerics Frontend
+open PtxSem.Symbolic.Reconstruct.Summary PtxSem.Symbolic.Reconstruct.StructuralCert
+open PtxSem.Symbolic.Reconstruct.DlfDrf
+open _ZN5flash32prepare_varlen_num_blocks_kernelILi1ELb0EEEviiiPKiS2_S2_S2_S2_S2_iiiiiN7cutlass10FastDivmodES4_PiS5_S5_S5_S5_bbbi
+
+namespace FA_3.prepare_varlen_num_blocks_kernel.«0ff0e8b95b».DRF
+
+private theorem sync_checked : summary.sync.checkUniformBarSync = true := by decide
+
+/-- CTA synchronization acyclicity & deadlock-freedom on `summary.sync`. -/
+theorem cta_sync_deadlock_free :
+    summary.sync.AllCtasDeadlockFree (memSpec (𝕜 := ℝ)) params binding (fun _ _ _ => True) :=
+  summary.sync.allCtasDeadlockFree_of_uniformBarSync sync_checked (memSpec (𝕜 := ℝ)) params binding (fun _ _ _ => True)
+
+private def barIdxsTable : List (Option (List Nat)) := [some [0, 9]]
+private def barPairsTable : List (Nat × Nat × Nat) := [(0,0,0), (0,0,1)]
+private def barAccsTable : List (List (Nat × Bool) × List (Nat × Bool)) := [([(0,true)], []), ([(1,true)], [(0,true)]), ([], [(0,true), (1,true)])]
+private def ivTable : List (Option (ℤ × ℤ)) := [
+  none, none, none
+]
+private def addrPool : List (List (Nat × ℤ)) := [
+  [
+      (0,0)
+    ]
+]
+private def pureRepsTable : List (Nat × Nat) := [(0,0)]
+private def pureTable : List (Option (ℤ × Nat)) := [some (0,0), none, none]
+private def modRepsTable : List (Nat × ℤ × Nat × Nat) := []
+private def modTable : List (List (Nat × Nat)) := List.replicate 3 []
+private def disjTable : List (Nat × Bool × Nat × Nat × Nat × Nat × ℤ) := [
+  (0, true, 0, 4, 0, 4, 0)
+]
+
+private def pairRuleRows : List (List TrackedPairRule) := [
+  [.pureTidSelf, .topBar0 true 0, .topBar0 true 0],
+  [.benignSameAddr, .topBar0 true 1],
+  [.readOnly]
+]
+
+private theorem tables_bar_checked : checkPrecompBarTable summary barIdxsTable barPairsTable barAccsTable = true := by decide
+private theorem tables_iv_checked : checkPrecompIntervals summary ivTable = true := by decide
+private theorem tables_pure_checked : checkPrecompPureAddrs summary addrPool pureRepsTable pureTable = true := by decide
+private theorem tables_mod_checked : checkPrecompModAddrs summary addrPool modRepsTable modTable = true := by decide
+private theorem tables_disj_checked : checkPrecompDisj addrPool disjTable = true := by decide
+private theorem shared_rules_checked : summary.checkTrackedPairRows barPairsTable barAccsTable ivTable addrPool pureTable modTable disjTable pairRuleRows = true := by decide
+
+/-- Intra-CTA shared-memory Data-Race-Freedom proved directly via `SyncModel.Before`
+(real synchronization happens-before from `cta_sync_deadlock_free`) and general disjointness. -/
+theorem shared_drf :
+    summary.TrackedSharedDRF (memSpec (𝕜 := ℝ)) params binding :=
+  summary.trackedSharedDRF_of_rows cta_sync_deadlock_free
+    tables_bar_checked tables_iv_checked tables_pure_checked tables_mod_checked tables_disj_checked shared_rules_checked
+
+private theorem global_writes_checked :
+    DrfSummary.checkGlobalWritesUniformSpanBytes summary.structuralView = true := by decide
+
+private theorem hbuf_poly {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] :
+    ∀ sz layout, ((memSpec (𝕜 := 𝕜)).spec sz).Layout = some layout →
+      DrfSummary.outputsBuffersDisjoint layout.outputs = true := by
+  intro sz layout hlay
+  dsimp only [MemSpec.of, memSpec, CUDA.flash_attention_3.src.hopper.flash_prepare_scheduler.prepare_varlen_num_blocks_kernel_spec] at sz hlay ⊢
+  repeat split at hlay
+  all_goals
+    injection hlay with hlay_eq; subst hlay_eq
+    repeat split
+    all_goals rfl
+
+/-- Inter-CTA & intra-CTA global `OneWriter` freedom across all `summary.globalWrites`. -/
+theorem global_one_writer :
+    summary.GlobalOneWriterUnder (memSpec (𝕜 := ℝ)) (fun _ _ _ => True) := by
+  have hlayout : ∀ sz, ∃ layout, ((memSpec (𝕜 := ℝ)).spec sz).Layout = some layout := by
+    intro sz
+    dsimp only [MemSpec.of, memSpec, CUDA.flash_attention_3.src.hopper.flash_prepare_scheduler.prepare_varlen_num_blocks_kernel_spec]
+    repeat split
+    all_goals exact ⟨_, rfl⟩
+  exact summary.globalOneWriter_of_uniformSpanBytes_distinctBuffers hlayout (hbuf_poly (𝕜 := ℝ)) global_writes_checked
+
+/-- Master kernel-instantiated Data-Race-Freedom (`TrackedDRF`) theorem. -/
+theorem drf_holds :
+    summary.TrackedDRF (memSpec (𝕜 := ℝ)) params binding :=
+  summary.trackedDRFUnder_of_parts cta_sync_deadlock_free shared_drf global_one_writer
+
+#print axioms cta_sync_deadlock_free
+#print axioms shared_drf
+#print axioms global_one_writer
+#print axioms drf_holds
+
+end FA_3.prepare_varlen_num_blocks_kernel.«0ff0e8b95b».DRF

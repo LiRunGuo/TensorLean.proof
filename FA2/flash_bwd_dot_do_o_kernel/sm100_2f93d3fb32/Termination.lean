@@ -1,0 +1,5 @@
+import FA2.flash_bwd_dot_do_o_kernel.sm100_2f93d3fb32.Internal.DLF.Certificate
+
+namespace FA2.flash_bwd_dot_do_o_kernel.sm100_2f93d3fb32.Termination
+abbrev main := @FA_2.flash_bwd_dot_do_o_kernel.sm100_2f93d3fb32.DLF.dlf_all_ctas
+end FA2.flash_bwd_dot_do_o_kernel.sm100_2f93d3fb32.Termination

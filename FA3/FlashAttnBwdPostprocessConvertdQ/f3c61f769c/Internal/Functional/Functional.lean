@@ -1,0 +1,24 @@
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write0_Site311
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write1_Site311
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write2_Site322
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write3_Site322
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write4_Site333
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write5_Site333
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write6_Site344
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write7_Site344
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write8_Site355
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write9_Site355
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write10_Site311
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write11_Site311
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write12_Site322
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write13_Site322
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write14_Site333
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write15_Site333
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write16_Site344
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write17_Site344
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write18_Site355
+import FA3.FlashAttnBwdPostprocessConvertdQ.f3c61f769c.Internal.Functional.Write19_Site355
+
+/-! Standalone, release-clean (`ProofCore`-only, zero `Check`, zero `ErrorBound`, zero SMT,
+zero `sorryAx`, zero `native_decide`) Functional proof umbrella for FA-3 `FlashAttnBwdPostprocessConvertdQ`
+(`f3c61f769c`): 320 replayed certificates across 20 modules, 1600 public theorems. -/

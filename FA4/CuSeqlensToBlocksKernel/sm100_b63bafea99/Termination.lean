@@ -1,0 +1,5 @@
+import FA4.CuSeqlensToBlocksKernel.sm100_b63bafea99.Internal.DLF.Certificate
+
+namespace FA4.CuSeqlensToBlocksKernel.sm100_b63bafea99.Termination
+abbrev main := @FA_4.kernel_cutlass_kernel_flash_attncutecu_blocks_ke.sm100_b63bafea99.DLF.dlf_all_ctas
+end FA4.CuSeqlensToBlocksKernel.sm100_b63bafea99.Termination

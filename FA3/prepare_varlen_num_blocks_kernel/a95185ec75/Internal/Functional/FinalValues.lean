@@ -1,0 +1,1166 @@
+import FA3.prepare_varlen_num_blocks_kernel.a95185ec75.Internal.Functional.Summary
+
+/-!
+# Standalone, Decoupled, Release-Clean Functional Proof (`FinalValues`)
+for `FA-3/prepare_varlen_num_blocks_kernel` (`sm90`, `a95185ec75`, `NumWarps=4, Sort=false`)
+
+Pure `ProofCore`-only (zero `Check`, zero `ErrorBound`, zero SMT, zero `Structural`,
+zero `Numerics`, zero `sorryAx`, zero `native_decide`) functional correctness proof
+establishing that all 4 global stores (`w_0..w_3`: `tile_count_semaphore`, `num_nheads_in_l2`,
+`num_splits_dynamic`, `num_m_blocks`) evaluate in exact PTX semantics (`exactVal`) to
+`prepare_varlen_num_blocks_kernel_spec.f_machine` under the satisfiable assert-cut contract
+`CutOk` (`cutOk_satisfiable`, matching `Asserts.FlashPrepareScheduler.prep`).
+-/
+
+set_option linter.unusedSectionVars false
+set_option linter.unusedSimpArgs false
+set_option linter.unusedVariables false
+set_option linter.unnecessarySeqFocus false
+set_option maxRecDepth 200000
+
+open PtxSem.Semantics PtxSem.Symbolic Spec Spec.Lowering Frontend
+open PtxSem.Symbolic.Reconstruct.Summary PtxSem.Symbolic.Reconstruct.SummaryTactic
+open PtxSem.Symbolic.Reconstruct.StructuralCert
+open PtxSem.Symbolic.Reconstruct.Numerics PtxSem.Symbolic.Reconstruct.FinalValue
+open _ZN5flash32prepare_varlen_num_blocks_kernelILi4ELb0EEEviiiPKiS2_S2_S2_S2_S2_iiiiiN7cutlass10FastDivmodES4_PiS5_S5_S5_S5_bbbi
+open CUDA.flash_attention_3.src.hopper.flash_prepare_scheduler
+
+namespace FA_3.prepare_varlen_num_blocks_kernel.a95185ec75.Functional
+
+/-- Assert-cut contract matching `Asserts.FlashPrepareScheduler.prep` (`flash_prepare_scheduler.cu`:
+lines 127, 128, 158, 160) on active lanes (`lane < 31 ∧ b < B`). -/
+def CutOk {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [FloorRing 𝕜]
+    [Spec.Transcendental 𝕜]
+    (L : Launch 𝕜) (_M₀ : Mem 𝕜) (sz : Sizes) (_s : PrepareVarlen_State sz.B) (i : PrepareVarlen_In sz.B)
+    (cuts : CutVal) : Prop :=
+  ∀ (cid : Dim3) (t : Nat), InGrid L summary.ntid cid t →
+    t % 32 < 31 →
+    let bNat : Nat := cid.x * 992 + (t / 32) * 31 + t % 32
+    ∀ hb : bNat < sz.B,
+      let b : Fin sz.B := ⟨bNat, hb⟩
+      cuts 85 (cid.x : ℤ) (t : ℤ) = (numMBlocks i b : ℤ) % 2 ^ 32 ∧
+      cuts 140 (cid.x : ℤ) (t : ℤ) = (numNBlocks i b : ℤ) % 2 ^ 32 ∧
+      cuts 183 (cid.x : ℤ) (t : ℤ) = (numSplits i b) % 2 ^ 32 ∧
+      cuts 185 (cid.x : ℤ) (t : ℤ) = (numNBlocksSplit i b) % 2 ^ 32
+
+/-- `CutOk` is unconditionally satisfiable (non-vacuous). -/
+theorem cutOk_satisfiable {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜]
+    (L : Launch 𝕜) (M₀ : Mem 𝕜) (sz : Sizes) (s : PrepareVarlen_State sz.B) (i : PrepareVarlen_In sz.B) :
+    ∃ cuts : CutVal, CutOk L M₀ sz s i cuts := by
+  refine ⟨fun site cx tid =>
+    let bNat : Nat := cx.toNat * 992 + (tid.toNat / 32) * 31 + tid.toNat % 32
+    if hb : bNat < sz.B then
+      let b : Fin sz.B := ⟨bNat, hb⟩
+      if site = 85 then (numMBlocks i b : ℤ) % 2 ^ 32
+      else if site = 140 then (numNBlocks i b : ℤ) % 2 ^ 32
+      else if site = 183 then (numSplits i b) % 2 ^ 32
+      else if site = 185 then (numNBlocksSplit i b) % 2 ^ 32
+      else 0
+    else 0, ?_⟩
+  intro cid t _ _ bNat hb
+  simp [bNat, Int.toNat_natCast, hb]
+
+/-! ## 1. Pure Integer & PTX Evaluation Helpers -/
+
+private theorem toSigned_w32_mod {z : ℤ} (hlo : -(2 ^ 31 : ℤ) ≤ z) (hhi : z < 2 ^ 31) :
+    toSigned .w32 (z % 2 ^ 32) = z := by
+  simp only [toSigned, Width.bits]
+  omega
+
+private theorem toSigned_w32_of_nonneg {x : ℤ} (h0 : 0 ≤ x) (hlt : x < 2 ^ 31) :
+    toSigned .w32 x = x := by
+  simp only [toSigned, Width.bits]
+  omega
+
+private theorem toSigned_w64_of_nonneg {x : ℤ} (h0 : 0 ≤ x) (hlt : x < 2 ^ 63) :
+    toSigned .w64 x = x := by
+  simp only [toSigned, Width.bits]
+  omega
+
+private theorem toSigned_eq_signedBits (w : Width) (x : ℤ) :
+    toSigned w x = signedBits w x := by
+  simp only [toSigned, signedBits]; split_ifs <;> omega
+
+private theorem param_eq_of_signedBits_nat {raw : ℤ} {n : ℕ}
+    (h0 : 0 ≤ raw) (hlt : raw < 2 ^ 32) (hs : signedBits .w32 raw = (n : ℤ)) :
+    raw = (n : ℤ) ∧ (n : ℤ) < 2 ^ 31 := by
+  simp only [signedBits, Width.bits] at hs
+  omega
+
+private theorem numNBlocksSplit_bounds {B : ℕ} (s : PrepareVarlen_State B) (input : PrepareVarlen_In B)
+    (hpre : (prepare_varlen_num_blocks_kernel_spec B).Pre s input) (b : Fin B) :
+    1 ≤ numSplits input b ∧
+    numSplits input b ≤ (input.num_splits_static : ℤ) ∧
+    0 ≤ numNBlocksSplit input b ∧
+    numNBlocksSplit input b ≤ (numNBlocks input b : ℤ) ∧
+    16 * max (numNBlocksSplit input b) 1 < 2 ^ 31 := by
+  have h16 := (hpre.2.2.2.2.2.2.2.1 b).2.2
+  have hsp_pos : 0 < input.num_splits_static := hpre.2.2.2.2.2.1
+  have hsp : 1 ≤ numSplits input b ∧ numSplits input b ≤ (input.num_splits_static : ℤ) := by
+    unfold numSplits
+    split_ifs <;> omega
+  have hnn_nonneg : (0 : ℤ) ≤ (numNBlocks input b : ℤ) := Nat.cast_nonneg _
+  have hns_nonneg : 0 ≤ numNBlocksSplit input b := by
+    unfold numNBlocksSplit
+    exact Int.ediv_nonneg (by omega) (by omega)
+  have hns_le : numNBlocksSplit input b ≤ (numNBlocks input b : ℤ) := by
+    unfold numNBlocksSplit
+    have hpos : (0 : ℤ) < numSplits input b := by omega
+    have hmul : (numNBlocks input b : ℤ) + numSplits input b - 1 <
+        ((numNBlocks input b : ℤ) + 1) * numSplits input b := by nlinarith
+    have hlt : ((numNBlocks input b : ℤ) + numSplits input b - 1) / numSplits input b <
+        (numNBlocks input b : ℤ) + 1 :=
+      (Int.ediv_lt_iff_lt_mul hpos).mpr hmul
+    omega
+  refine ⟨hsp.1, hsp.2, hns_nonneg, hns_le, ?_⟩
+  omega
+
+private theorem numMBlocks_lt {B : ℕ} (s : PrepareVarlen_State B) (input : PrepareVarlen_In B)
+    (hpre : (prepare_varlen_num_blocks_kernel_spec B).Pre s input) (b : Fin B) :
+    (numMBlocks input b : ℤ) < 2 ^ 31 := by
+  have hsub : ∀ a k : ℕ, 0 < k → a + k ≤ 2 ^ 31 → (a + k - 1) / k < 2 ^ 31 :=
+    fun a k hk h => Nat.lt_of_le_of_lt (Nat.div_le_self _ _) (by omega)
+  unfold numMBlocks
+  exact_mod_cast hsub _ _ hpre.1 (hpre.2.2.2.2.2.2.2.1 b).1
+
+private theorem evalVal_cutValue_of_hbase {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {cuts : CutVal} {L : Launch 𝕜} {cid : Dim3} {t iter : Nat}
+    {M₀ : Mem 𝕜} {env : Var → Option (Val 𝕜)} {a : SymTerm} {s : Nat} {w : Width} {z : ℤ}
+    (hbase : EnvBaseAgree (writeBaseEnv cuts L cid t none iter) env)
+    (ha : a.evalVal env M₀ = some (.int cid.x))
+    (hc : cuts s (cid.x : ℤ) (t : ℤ) = z) :
+    (SymTerm.app2 (Fn2.cutValue s w) a (.var .tid)).evalVal env M₀ = some (.int z) := by
+  have htid : (SymTerm.var .tid).evalVal env M₀ = some (.int t) := by
+    rw [SymTerm.evalVal, hbase .tid rfl]; rfl
+  rw [SymTerm.evalVal, ha, htid]
+  simp only [Option.bind_eq_bind, Option.bind_some, Fn2.evalVal]
+  rw [hbase (.cutAt s cid.x t) rfl]
+  simp only [writeBaseEnv, envAt, cutThreadEnv, withCutVal, reduceCtorEq, ↓reduceIte, hc]
+
+private theorem srcValue_int {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [Transcendental 𝕜] (z : ℤ) :
+    (srcValue z : Option (SrcValue 𝕜)) = some (.int z) := by
+  unfold srcValue; dsimp only
+  split_ifs with h
+  · rfl
+  · exact absurd rfl h
+
+private theorem srcValue_opt_int_some {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [Transcendental 𝕜] (z : ℤ) :
+    (srcValue (some z : Option ℤ) : Option (SrcValue 𝕜)) = some (.int z) := by
+  unfold srcValue; dsimp only
+  split_ifs with h
+  · rfl
+  · exact absurd rfl h
+
+private theorem decodeVal_s32_mod_of_nonneg {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜]
+    [IsStrictOrderedRing 𝕜] [FloorRing 𝕜] [Spec.Transcendental 𝕜] {x : ℤ}
+    (h0 : 0 ≤ x) (hlt : x < 2 ^ 31) :
+    (decodeVal (.int .w32 true) (.int (x % 2 ^ 32)) : Option (SrcValue 𝕜)) = some (.int x) := by
+  simp only [decodeVal, SrcType.decode, signedBits, Width.bits]
+  congr 1; congr 1; omega
+
+private theorem cutIterEnv_param {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] (cuts : CutVal) (L : Launch 𝕜) (cid : Dim3) (t iter : Nat)
+    (off : Nat) (w : Width) :
+    cutIterEnv cuts L cid t none iter (.param off w) = MemRead.load L.param off w := rfl
+
+private theorem env_tid_of_hbase {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {cuts : CutVal} {L : Launch 𝕜} {cid : Dim3} {t iter : Nat}
+    {env : Var → Option (Val 𝕜)} (hbase : EnvBaseAgree (writeBaseEnv cuts L cid t none iter) env) :
+    env .tid = some (.int t) := by
+  rw [hbase .tid rfl]; rfl
+
+private theorem env_sreg_of_hbase {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {cuts : CutVal} {L : Launch 𝕜} {cid : Dim3} {t iter : Nat}
+    {env : Var → Option (Val 𝕜)} (hbase : EnvBaseAgree (writeBaseEnv cuts L cid t none iter) env)
+    (r : SReg) :
+    env (.sreg r) = threadEnv L cid t (.sreg r) := by
+  rw [hbase (.sreg r) rfl]; simp [writeBaseEnv, envAt, cutThreadEnv, withCutVal]
+
+private theorem env_param_of_hbase {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {cuts : CutVal} {L : Launch 𝕜} {cid : Dim3} {t iter : Nat}
+    {env : Var → Option (Val 𝕜)} (hbase : EnvBaseAgree (writeBaseEnv cuts L cid t none iter) env)
+    (off : Nat) (w : Width) :
+    env (.param off w) = MemRead.load L.param off w := by
+  rw [hbase (.param off w) rfl]; simp [writeBaseEnv, envAt, cutThreadEnv, withCutVal, threadEnv]
+
+private theorem env_cutAt_of_hbase {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {cuts : CutVal} {L : Launch 𝕜} {cid : Dim3} {t iter : Nat}
+    {env : Var → Option (Val 𝕜)} (hbase : EnvBaseAgree (writeBaseEnv cuts L cid t none iter) env)
+    (s : Nat) (c ti : ℤ) :
+    env (.cutAt s c ti) = some (.int (cuts s c ti)) := by
+  rw [hbase (.cutAt s c ti) rfl]; simp [writeBaseEnv, envAt, cutThreadEnv, withCutVal]
+
+private theorem env_sreg_ctaidX_eq {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {cuts : CutVal} {L : Launch 𝕜} {cid : Dim3} {t iter : Nat}
+    {env : Var → Option (Val 𝕜)} (hbase : EnvBaseAgree (writeBaseEnv cuts L cid t none iter) env) :
+    env (.sreg .ctaidX) = some (.int cid.x) := by
+  rw [env_sreg_of_hbase hbase]; rfl
+
+private theorem env_sreg_ctaidY_eq {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {cuts : CutVal} {L : Launch 𝕜} {cid : Dim3} {t iter : Nat}
+    {env : Var → Option (Val 𝕜)} (hbase : EnvBaseAgree (writeBaseEnv cuts L cid t none iter) env)
+    (hy : cid.y = 0) :
+    env (.sreg .ctaidY) = some (.int 0) := by
+  rw [env_sreg_of_hbase hbase]; simp [threadEnv, Launch.sreg, hy]
+
+private theorem env_sreg_ctaidZ_eq {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {cuts : CutVal} {L : Launch 𝕜} {cid : Dim3} {t iter : Nat}
+    {env : Var → Option (Val 𝕜)} (hbase : EnvBaseAgree (writeBaseEnv cuts L cid t none iter) env)
+    (hz : cid.z = 0) :
+    env (.sreg .ctaidZ) = some (.int 0) := by
+  rw [env_sreg_of_hbase hbase]; simp [threadEnv, Launch.sreg, hz]
+
+private theorem env_sreg_nctaidX_eq {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {cuts : CutVal} {L : Launch 𝕜} {cid : Dim3} {t iter : Nat}
+    {env : Var → Option (Val 𝕜)} (hbase : EnvBaseAgree (writeBaseEnv cuts L cid t none iter) env) :
+    env (.sreg .nctaidX) = some (.int L.nctaid.x) := by
+  rw [env_sreg_of_hbase hbase]; rfl
+
+private theorem target_of_ptr_add_int {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜]
+    {b : Binding} {ps : List Param} {L : Launch 𝕜} {M₀ : Mem 𝕜}
+    {e1 e2 : Layout.Expr} {p : ℤ} {target ty : SrcType}
+    (h1 : ∀ v, eval b ps L M₀ e1 = some v → ∃ p0, v = .pointer p0 ty)
+    (heval : eval b ps L M₀ (e1 + e2) = some (.pointer p target)) :
+    target = ty := by
+  simp only [eval] at heval
+  cases hv1 : eval b ps L M₀ e1 with
+  | none => simp [hv1] at heval
+  | some v1 =>
+    rw [hv1] at heval
+    obtain ⟨p0, rfl⟩ := h1 v1 hv1
+    cases hv2 : eval b ps L M₀ e2 with
+    | none => simp [hv2] at heval
+    | some v2 =>
+      rw [hv2] at heval
+      cases v2 with
+      | int k =>
+        simp only [Option.bind_some, SrcValue.add] at heval
+        cases hw : ty.ptxWidth with
+        | none => simp [hw] at heval
+        | some w =>
+          simp [hw] at heval
+          exact heval.2.symm
+      | _ => simp [SrcValue.add] at heval
+
+private theorem evalVal_fn1_pnot {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜}
+    {a : SymTerm} {x : ℤ} (ha : a.evalVal env M₀ = some (.int x)) :
+    (SymTerm.app1 Fn1.pnot a).evalVal env M₀ = some (.int (1 - x)) := by
+  simp only [SymTerm.evalVal, ha, Option.bind_some, Fn1.evalVal]
+  rfl
+
+private theorem evalVal_fn1_cvt {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜}
+    {ss sd : Bool} {st dt dw : Width} {a : SymTerm} {x : ℤ}
+    (ha : a.evalVal env M₀ = some (.int x)) :
+    (SymTerm.app1 (Fn1.cvt ss st sd dt dw) a).evalVal env M₀ =
+      some (.int (
+        let z := x % 2 ^ st.bits
+        let r := (if ss then toSigned st z else z) % 2 ^ dt.bits
+        (if sd ∧ dw ≠ dt then toSigned dt r else r) % 2 ^ dw.bits)) := by
+  simp only [SymTerm.evalVal, ha, Option.bind_some, Fn1.evalVal]
+  rfl
+
+private theorem evalVal_fn2_ibin {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜}
+    {op : IBin} {t : ITy} {a b : SymTerm} {x y : ℤ}
+    (ha : a.evalVal env M₀ = some (.int x)) (hb : b.evalVal env M₀ = some (.int y)) :
+    (SymTerm.app2 (Fn2.ibin op t) a b).evalVal env M₀ =
+      ((op.eval t (t.read x) (t.read y)).map (· % 2 ^ t.width.bits)).map .int := by
+  simp only [SymTerm.evalVal, ha, hb, Option.bind_some, Fn2.evalVal]
+  rfl
+
+private theorem evalVal_fn2_shl {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜}
+    {t : ITy} {a b : SymTerm} {x n : ℤ}
+    (ha : a.evalVal env M₀ = some (.int x)) (hb : b.evalVal env M₀ = some (.int n)) :
+    (SymTerm.app2 (Fn2.shl t) a b).evalVal env M₀ =
+      some (.int (x * 2 ^ (min n.toNat t.width.bits) % 2 ^ t.width.bits)) := by
+  simp only [SymTerm.evalVal, ha, hb, Option.bind_some, Fn2.evalVal]
+  rfl
+
+private theorem evalVal_fn2_shr {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜}
+    {t : ITy} {a b : SymTerm} {x n : ℤ}
+    (ha : a.evalVal env M₀ = some (.int x)) (hb : b.evalVal env M₀ = some (.int n)) :
+    (SymTerm.app2 (Fn2.shr t) a b).evalVal env M₀ =
+      some (.int (t.read x / 2 ^ (min n.toNat t.width.bits) % 2 ^ t.width.bits)) := by
+  simp only [SymTerm.evalVal, ha, hb, Option.bind_some, Fn2.evalVal]
+  rfl
+
+private theorem evalVal_fn2_setp {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜}
+    {c : Cmp} {t : ITy} {a b : SymTerm} {x y : ℤ}
+    (ha : a.evalVal env M₀ = some (.int x)) (hb : b.evalVal env M₀ = some (.int y)) :
+    (SymTerm.app2 (Fn2.setp c t) a b).evalVal env M₀ =
+      some (.int (if c.eval (if t.basic = .s then toSigned t.width x else x)
+                            (if t.basic = .s then toSigned t.width y else y) then 1 else 0)) := by
+  simp only [SymTerm.evalVal, ha, hb, Option.bind_some]
+  cases t with
+  | mk bs wd => cases bs <;> rfl
+
+private theorem evalVal_fn2_pbin {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜}
+    {op : PBin} {a b : SymTerm} {x y : ℤ}
+    (ha : a.evalVal env M₀ = some (.int x)) (hb : b.evalVal env M₀ = some (.int y)) :
+    (SymTerm.app2 (Fn2.pbin op) a b).evalVal env M₀ =
+      some (.int (if (match op with | .and => (x == 1) && (y == 1)
+                                    | .or  => (x == 1) || (y == 1)
+                                    | .xor => (x == 1) != (y == 1)) then 1 else 0)) := by
+  simp only [SymTerm.evalVal, ha, hb, Option.bind_some, Fn2.evalVal]
+  rfl
+
+private theorem evalVal_fn3_madLo {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜}
+    {t : ITy} {a b c : SymTerm} {x y z : ℤ}
+    (ha : a.evalVal env M₀ = some (.int x))
+    (hb : b.evalVal env M₀ = some (.int y))
+    (hc : c.evalVal env M₀ = some (.int z)) :
+    (SymTerm.app3 (Fn3.madLo t) a b c).evalVal env M₀ =
+      some (.int ((x * y + z) % 2 ^ t.width.bits)) := by
+  simp only [SymTerm.evalVal, ha, hb, hc, Option.bind_some, Fn3.evalVal]
+  rfl
+
+private theorem evalVal_selp_int {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜}
+    {c a b : SymTerm} {p : Prop} [Decidable p] {va vb : Val 𝕜}
+    (hc : c.evalVal env M₀ = some (.int (if p then 1 else 0)))
+    (ha : a.evalVal env M₀ = some va) (hb : b.evalVal env M₀ = some vb) :
+    (SymTerm.app3 Fn3.selp c a b).evalVal env M₀ = some (if p then va else vb) := by
+  by_cases hp : p
+  · simp [SymTerm.evalVal, hc, ha, hb, hp, Fn3.evalVal]
+  · simp [SymTerm.evalVal, hc, ha, hb, hp, Fn3.evalVal]
+
+private theorem evalVal_cvt_s8_s16_eq0 {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜}
+    {a : SymTerm} {x : ℤ} (hx0 : 0 ≤ x) (hxlt : x < 256)
+    (ha : a.evalVal env M₀ = some (.int x)) :
+    (SymTerm.app2 (Fn2.setp Cmp.eq { basic := .s, width := .w16 })
+      (SymTerm.app1 (Fn1.cvt true .w8 false .w16 .w16) a) (.const 0)).evalVal env M₀ =
+      some (.int (if x = 0 then 1 else 0)) := by
+  rw [evalVal_fn2_setp (evalVal_fn1_cvt ha) rfl]
+  simp only [Width.bits, toSigned, Cmp.eval, ↓reduceIte, Bool.false_eq_true, false_and,
+    decide_eq_true_eq]
+  congr 1; congr 1
+  split_ifs <;> omega
+
+private theorem evalVal_get_nheads_in_l2 {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜}
+    {tN tPack : SymTerm} {n l2Raw l2 qpk nh : ℤ} {packgqa : Bool}
+    (hn1 : 1 ≤ n) (hn16 : 16 * n < 2 ^ 31)
+    (hl2 : toSigned .w32 l2Raw = l2)
+    (hqpk1 : 0 < qpk) (hqpk16 : 16 * qpk < 2 ^ 31)
+    (hnh1 : 0 < nh) (hnhlt : nh < 2 ^ 31)
+    (htN : tN.evalVal env M₀ = some (.int (n % 2 ^ 32)))
+    (htPack : tPack.evalVal env M₀ = some (.int (if packgqa = false then 1 else 0)))
+    (hp156 : env (.param 156 .w32) = some (.int l2Raw))
+    (hp72 : env (.param 72 .w32) = some (.int qpk))
+    (hp68 : env (.param 68 .w32) = some (.int nh)) :
+    (SymTerm.app2 (Fn2.ibin IBin.min { basic := .s, width := .w32 })
+      (SymTerm.app2 (Fn2.ibin IBin.mulLo { basic := .s, width := .w32 })
+        (SymTerm.app3 Fn3.selp
+          (SymTerm.app2 (Fn2.setp Cmp.le { basic := .s, width := .w32 })
+            (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 4))
+            (.var (.param 156 .w32)))
+          (.const 16)
+          (SymTerm.app3 Fn3.selp
+            (SymTerm.app2 (Fn2.setp Cmp.le { basic := .s, width := .w32 })
+              (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 3))
+              (.var (.param 156 .w32)))
+            (.const 8)
+            (SymTerm.app3 Fn3.selp
+              (SymTerm.app2 (Fn2.setp Cmp.le { basic := .s, width := .w32 })
+                (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 2))
+                (.var (.param 156 .w32)))
+              (.const 4)
+              (SymTerm.app3 Fn3.selp
+                (SymTerm.app2 (Fn2.setp Cmp.gt { basic := .s, width := .w32 })
+                  (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 1))
+                  (.var (.param 156 .w32)))
+                (.const 1)
+                (.const 2)))))
+        (SymTerm.app3 Fn3.selp tPack (.var (.param 72 .w32)) (.const 1)))
+      (.var (.param 68 .w32))).evalVal env M₀ =
+    some (.int ((min
+      ((if n * 16 ≤ l2 then 16 else if n * 8 ≤ l2 then 8 else if n * 4 ≤ l2 then 4
+        else if n * 2 ≤ l2 then 2 else 1) * (if packgqa then 1 else qpk))
+      nh) % 2 ^ 32)) := by
+  have hsh : ∀ k : Nat, k ≤ 4 →
+      (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const (k : ℤ))).evalVal env M₀ =
+        some (.int ((n * (2 ^ k : ℤ)) % 2 ^ 32)) := by
+    intro k hk
+    rw [evalVal_fn2_shl htN rfl]
+    simp only [Width.bits]
+    have hclamp : min (k : ℤ).toNat 32 = k := by omega
+    have hmod : n % 2 ^ 32 = n := by omega
+    rw [hclamp, hmod]
+  have hcmp : ∀ (cmp : Cmp) (k : Nat), k ≤ 4 →
+      (SymTerm.app2 (Fn2.setp cmp { basic := .s, width := .w32 })
+        (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const (k : ℤ)))
+        (.var (.param 156 .w32))).evalVal env M₀ =
+      some (.int (if cmp.eval (n * (2 ^ k : ℤ)) l2 then 1 else 0)) := by
+    intro cmp k hk
+    rw [evalVal_fn2_setp (hsh k hk) (by rw [SymTerm.evalVal, hp156])]
+    simp only [↓reduceIte, hl2]
+    have hpow_lo : (1 : ℤ) ≤ (2 ^ k : ℤ) := by interval_cases k <;> norm_num
+    have hpow_hi : (2 ^ k : ℤ) ≤ 16 := by interval_cases k <;> norm_num
+    have hmul_lo : -(2 ^ 31 : ℤ) ≤ n * (2 ^ k : ℤ) := by nlinarith
+    have hmul_hi : n * (2 ^ k : ℤ) < 2 ^ 31 := by nlinarith
+    rw [toSigned_w32_mod hmul_lo hmul_hi]
+  have hc1 : (SymTerm.app2 (Fn2.setp Cmp.gt { basic := .s, width := .w32 })
+      (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 1))
+      (.var (.param 156 .w32))).evalVal env M₀ = some (.int (if l2 < n * 2 then 1 else 0)) := by
+    simpa [Cmp.eval] using hcmp Cmp.gt 1 (by omega)
+  have hc2 : (SymTerm.app2 (Fn2.setp Cmp.le { basic := .s, width := .w32 })
+      (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 2))
+      (.var (.param 156 .w32))).evalVal env M₀ = some (.int (if n * 4 ≤ l2 then 1 else 0)) := by
+    simpa [Cmp.eval] using hcmp Cmp.le 2 (by omega)
+  have hc3 : (SymTerm.app2 (Fn2.setp Cmp.le { basic := .s, width := .w32 })
+      (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 3))
+      (.var (.param 156 .w32))).evalVal env M₀ = some (.int (if n * 8 ≤ l2 then 1 else 0)) := by
+    simpa [Cmp.eval] using hcmp Cmp.le 3 (by omega)
+  have hc4 : (SymTerm.app2 (Fn2.setp Cmp.le { basic := .s, width := .w32 })
+      (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 4))
+      (.var (.param 156 .w32))).evalVal env M₀ = some (.int (if n * 16 ≤ l2 then 1 else 0)) := by
+    simpa [Cmp.eval] using hcmp Cmp.le 4 (by omega)
+  have hsel1 : (SymTerm.app3 Fn3.selp
+      (SymTerm.app2 (Fn2.setp Cmp.gt { basic := .s, width := .w32 })
+        (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 1))
+        (.var (.param 156 .w32)))
+      (.const 1) (.const 2)).evalVal env M₀ =
+      some (.int (if n * 2 ≤ l2 then 2 else 1)) := by
+    rw [evalVal_selp_int hc1 (a := .const 1) (va := .int 1) rfl (b := .const 2) (vb := .int 2) rfl]
+    congr 1; by_cases h : l2 < n * 2
+    · simp [h, (by omega : ¬ n * 2 ≤ l2)]
+    · simp [h, (by omega : n * 2 ≤ l2)]
+  have hsel2 := evalVal_selp_int hc2 (a := .const 4) (va := .int 4) rfl hsel1
+  have hsel3 := evalVal_selp_int hc3 (a := .const 8) (va := .int 8) rfl hsel2
+  have hsel4 := evalVal_selp_int hc4 (a := .const 16) (va := .int 16) rfl hsel3
+  set f1 : ℤ := if n * 16 ≤ l2 then 16 else if n * 8 ≤ l2 then 8 else if n * 4 ≤ l2 then 4
+    else if n * 2 ≤ l2 then 2 else 1
+  have hsel4' : (SymTerm.app3 Fn3.selp
+      (SymTerm.app2 (Fn2.setp Cmp.le { basic := .s, width := .w32 })
+        (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 4))
+        (.var (.param 156 .w32)))
+      (.const 16)
+      (SymTerm.app3 Fn3.selp
+        (SymTerm.app2 (Fn2.setp Cmp.le { basic := .s, width := .w32 })
+          (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 3))
+          (.var (.param 156 .w32)))
+        (.const 8)
+        (SymTerm.app3 Fn3.selp
+          (SymTerm.app2 (Fn2.setp Cmp.le { basic := .s, width := .w32 })
+            (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 2))
+            (.var (.param 156 .w32)))
+          (.const 4)
+          (SymTerm.app3 Fn3.selp
+            (SymTerm.app2 (Fn2.setp Cmp.gt { basic := .s, width := .w32 })
+              (SymTerm.app2 (Fn2.shl { basic := .b, width := .w32 }) tN (.const 1))
+              (.var (.param 156 .w32)))
+            (.const 1) (.const 2))))).evalVal env M₀ = some (.int f1) := by
+    rw [hsel4]; congr 1; simp only [f1]; split_ifs <;> rfl
+  have hpack : (SymTerm.app3 Fn3.selp tPack (.var (.param 72 .w32)) (.const 1)).evalVal env M₀ =
+      some (.int (if packgqa then 1 else qpk)) := by
+    rw [evalVal_selp_int htPack (by rw [SymTerm.evalVal, hp72]) (b := .const 1) (vb := .int 1) rfl]
+    cases packgqa <;> rfl
+  have hf1_bounds : 1 ≤ f1 ∧ f1 ≤ 16 := by
+    simp only [f1]; split_ifs <;> omega
+  have hpack_lo : 0 ≤ (if packgqa then 1 else qpk) := by cases packgqa <;> simp <;> omega
+  have hpack_hi : (if packgqa then 1 else qpk) < 2 ^ 31 := by cases packgqa <;> simp <;> omega
+  have hmul := evalVal_fn2_ibin (op := IBin.mulLo) (t := { basic := .s, width := .w32 }) hsel4' hpack
+  simp only [IBin.eval, ITy.read, ↓reduceIte, Width.bits, Option.map_some] at hmul
+  rw [toSigned_w32_of_nonneg (by omega) (by omega), toSigned_w32_of_nonneg hpack_lo hpack_hi] at hmul
+  rw [evalVal_fn2_ibin hmul (by rw [SymTerm.evalVal, hp68])]
+  simp only [IBin.eval, ITy.read, ↓reduceIte, Width.bits, Option.map_some]
+  have hprod_lo : 0 ≤ f1 * (if packgqa then 1 else qpk) := by
+    cases packgqa <;> simp <;> nlinarith
+  have hprod_hi : f1 * (if packgqa then 1 else qpk) < 2 ^ 31 := by
+    cases packgqa <;> simp <;> nlinarith
+  rw [toSigned_w32_mod (by omega) hprod_hi, toSigned_w32_of_nonneg (by omega) hnhlt]
+
+private theorem ctaId_eval {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] {env : Var → Option (Val 𝕜)} {M₀ : Mem 𝕜}
+    {cx : Nat} (hcx : cx < 2 ^ 31)
+    (hx : env (.sreg .ctaidX) = some (.int cx))
+    (hy : env (.sreg .ctaidY) = some (.int 0))
+    (hz : env (.sreg .ctaidZ) = some (.int 0)) :
+    (SymTerm.app2 (Fn2.ibin IBin.add { basic := .u, width := .w64 })
+      (SymTerm.app2 (Fn2.ibin IBin.mulLo { basic := .u, width := .w64 })
+        (.var (.sreg .ctaidZ)) (.const 140737488355328))
+      (SymTerm.app2 (Fn2.ibin IBin.add { basic := .u, width := .w64 })
+        (SymTerm.app2 (Fn2.ibin IBin.mulLo { basic := .u, width := .w64 })
+          (.var (.sreg .ctaidY)) (.const 2147483648))
+        (.var (.sreg .ctaidX)))).evalVal env M₀ = some (.int cx) := by
+  have hm1 : (SymTerm.app2 (Fn2.ibin IBin.mulLo { basic := .u, width := .w64 })
+      (.var (.sreg .ctaidZ)) (.const 140737488355328)).evalVal env M₀ = some (.int 0) := by
+    rw [evalVal_fn2_ibin (by rw [SymTerm.evalVal, hz]) rfl]; rfl
+  have hm2 : (SymTerm.app2 (Fn2.ibin IBin.mulLo { basic := .u, width := .w64 })
+      (.var (.sreg .ctaidY)) (.const 2147483648)).evalVal env M₀ = some (.int 0) := by
+    rw [evalVal_fn2_ibin (by rw [SymTerm.evalVal, hy]) rfl]; rfl
+  have ha1 : (SymTerm.app2 (Fn2.ibin IBin.add { basic := .u, width := .w64 })
+      (SymTerm.app2 (Fn2.ibin IBin.mulLo { basic := .u, width := .w64 })
+        (.var (.sreg .ctaidY)) (.const 2147483648))
+      (.var (.sreg .ctaidX))).evalVal env M₀ = some (.int cx) := by
+    rw [evalVal_fn2_ibin hm2 (by rw [SymTerm.evalVal, hx])]
+    simp only [IBin.eval, ITy.read, reduceCtorEq, ↓reduceIte, Width.bits, Option.map_some]
+    congr 1; congr 1; omega
+  rw [evalVal_fn2_ibin hm1 ha1]
+  simp only [IBin.eval, ITy.read, reduceCtorEq, ↓reduceIte, Width.bits, Option.map_some]
+  congr 1; congr 1; omega
+
+private theorem readExp_self_of_noMath {t : SymTerm} (h : noMathOps t = true) :
+    t.readExp = t :=
+  readExp_of_noMathOps h
+
+private theorem signedBits_w32_mod_of_nonneg {x : ℤ} (h0 : 0 ≤ x) (hlt : x < 2 ^ 31) :
+    signedBits .w32 (x % 2 ^ 32) = x := by
+  simp only [signedBits, Width.bits]; omega
+
+/-! ## 2. Lowered Precondition Extraction -/
+
+private structure LaunchFacts {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜]
+    (L : Launch 𝕜) (sz : Sizes) (s : PrepareVarlen_State sz.B) (i : PrepareVarlen_In sz.B) : Prop where
+  specPre : (prepare_varlen_num_blocks_kernel_spec sz.B).Pre s i
+  hSort : i.«Sort» = false
+  hGridX : (L.nctaid.x : ℤ) = ((sz.B : ℤ) + 991) / 992
+  hGridY : L.nctaid.y = 1
+  hGridZ : L.nctaid.z = 1
+  hCtaBound : (((sz.B : ℤ) + 991) / 992 - 1) * 992 + 128 ≤ 2147483648
+  hB_raw : paramInt L 64 .w32 = (sz.B : ℤ) ∧ (sz.B : ℤ) < 2 ^ 31
+  hNH_raw : paramInt L 68 .w32 = (i.num_head : ℤ) ∧ (i.num_head : ℤ) < 2 ^ 31
+  hQPK_raw : paramInt L 72 .w32 = (i.qhead_per_khead : ℤ) ∧ (i.qhead_per_khead : ℤ) < 2 ^ 31
+  hNS_raw : paramInt L 80 .w32 = (i.num_splits_static : ℤ) ∧ (i.num_splits_static : ℤ) < 2 ^ 31
+  hL2_raw : toSigned .w32 (paramInt L 156 .w32) = i.max_kvblocks_in_l2
+  hPack : (paramInt L 154 .w8 ≠ 0) ↔ i.packgqa = true
+  hL2Some : (paramInt L 144 .w64 ≠ 0) ↔ s.num_nheads_in_l2.isSome = true
+  hSemSome : (paramInt L 112 .w64 ≠ 0) ↔ s.tile_count_semaphore.isSome = true
+
+set_option maxHeartbeats 2000000 in
+private theorem extract_launchFacts {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜]
+    {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes} {s : PrepareVarlen_State sz.B} {i : PrepareVarlen_In sz.B}
+    (hL : summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L)
+    (hpre : (LoweredSpec.of ((memSpec (𝕜 := 𝕜)).spec sz) (memSpec (𝕜 := 𝕜)).params (memSpec (𝕜 := 𝕜)).binding L).pre s i M₀) :
+    LaunchFacts L sz s i := by
+  have hp64 := hL.intParam_facts (off := 64) (w := .w32) (by decide) (by decide)
+  have hp68 := hL.intParam_facts (off := 68) (w := .w32) (by decide) (by decide)
+  have hp72 := hL.intParam_facts (off := 72) (w := .w32) (by decide) (by decide)
+  have hp80 := hL.intParam_facts (off := 80) (w := .w32) (by decide) (by decide)
+  have hp112 := hL.intParam_facts (off := 112) (w := .w64) (by decide) (by decide)
+  have hp144 := hL.intParam_facts (off := 144) (w := .w64) (by decide) (by decide)
+  have hp154 := hL.intParam_facts (off := 154) (w := .w8) (by decide) (by decide)
+  have hp156 := hL.intParam_facts (off := 156) (w := .w32) (by decide) (by decide)
+  dsimp only [MemSpec.of, memSpec, LoweredSpec.of, prepare_varlen_num_blocks_kernel_spec,
+    Spec.TensorLayout.withAllocation, Spec.Lowering.lower] at hpre
+  rcases hpre with ⟨hSpecPre, hLow⟩
+  simp only [List.forall_mem_cons, List.not_mem_nil, IsEmpty.forall_iff, implies_true, and_true] at hLow
+  rcases hLow with ⟨_, _, _, _, _, _, h6, h7, _, h9, h10, _, h12, h13, _, h15, _, h17, h18, _, _, h21, h22, _⟩
+  lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params, hp64.2.1, hp68.2.1, hp72.2.1, hp80.2.1, hp112.2.1, hp144.2.1, hp154.2.1, hp156.2.1] at h6 h7 h9 h10 h12 h13 h15 h17 h18 h21 h22
+  have hB_eq := param_eq_of_signedBits_nat hp64.2.2.1 hp64.2.2.2 h15
+  have hNH_eq := param_eq_of_signedBits_nat hp68.2.2.1 hp68.2.2.2 h7
+  have hQPK_eq := param_eq_of_signedBits_nat hp72.2.2.1 hp72.2.2.2 h6
+  have hNS_eq := param_eq_of_signedBits_nat hp80.2.2.1 hp80.2.2.2 h9
+  have hSortF : i.«Sort» = false := by
+    cases hs : i.«Sort» <;> simp [hs] at h13 ⊢
+  have hPackIff : (paramInt L 154 .w8 ≠ 0) ↔ i.packgqa = true := by
+    cases hp : i.packgqa <;> simp [hp] at h12 ⊢ <;> omega
+  have hL2Iff : (paramInt L 144 .w64 ≠ 0) ↔ s.num_nheads_in_l2.isSome = true := by
+    cases hl : s.num_nheads_in_l2.isSome <;> simp [hl] at h17 ⊢ <;> omega
+  have hSemIff : (paramInt L 112 .w64 ≠ 0) ↔ s.tile_count_semaphore.isSome = true := by
+    cases hm : s.tile_count_semaphore.isSome <;> simp [hm] at h18 ⊢ <;> omega
+  have hgx : (L.nctaid.x : ℤ) = ((sz.B : ℤ) + 991) / 992 := by
+    have h1 := h22.1
+    rw [h15, Int.tdiv_eq_ediv_of_nonneg (by omega)] at h1
+    omega
+  have hgy : L.nctaid.y = 1 := by have := h22.2.1; omega
+  have hgz : L.nctaid.z = 1 := by have := h22.2.2; omega
+  have hcta : (((sz.B : ℤ) + 991) / 992 - 1) * 992 + 128 ≤ 2147483648 := by
+    rw [h15, Int.tdiv_eq_ediv_of_nonneg (by omega)] at h21
+    omega
+  have hl2 : toSigned .w32 (paramInt L 156 .w32) = i.max_kvblocks_in_l2 := by
+    rw [toSigned_eq_signedBits]; exact h10
+  exact ⟨hSpecPre, hSortF, hgx, hgy, hgz, hcta, hB_eq, hNH_eq, hQPK_eq, hNS_eq,
+    hl2, hPackIff, hL2Iff, hSemIff⟩
+
+/-! ## 3. Active-Lane Guard & Index Decoding (`t_0..t_8`) -/
+
+private theorem evalVal_t5_of_env {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜]
+    {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes} {s : PrepareVarlen_State sz.B} {i : PrepareVarlen_In sz.B}
+    {env : Var → Option (Val 𝕜)} {cid : Dim3} {t : Nat}
+    (hF : LaunchFacts L sz s i)
+    (hgrid : InGrid L summary.ntid cid t)
+    (htid : env .tid = some (.int t))
+    (hcx : env (.sreg .ctaidX) = some (.int cid.x))
+    (hp64 : env (.param 64 .w32) = some (.int (paramInt L 64 .w32))) :
+    t_0.evalVal env M₀ = some (.int ((t % 32 : Nat) : ℤ)) ∧
+    t_1.evalVal env M₀ = some (.int ((t / 32 : Nat) : ℤ)) ∧
+    t_5.evalVal env M₀ =
+      some (.int (if t % 32 = 31 ∨ sz.B ≤ cid.x * 992 + (t / 32) * 31 + t % 32 then 1 else 0)) := by
+  have htid_lt : t < 128 := hgrid.2.2.2
+  have hcx_lt : cid.x < L.nctaid.x := hgrid.1
+  have hcx_bound : (cid.x : ℤ) * 992 + 128 ≤ 2147483648 := by
+    have hgx := hF.hGridX
+    have h1 : (cid.x : ℤ) ≤ ((sz.B : ℤ) + 991) / 992 - 1 := by omega
+    have := hF.hCtaBound
+    nlinarith
+  have ht0 : t_0.evalVal env M₀ = some (.int ((t % 32 : Nat) : ℤ)) := by
+    rw [t_0, evalVal_fn2_ibin (by rw [SymTerm.evalVal, htid]) rfl]
+    simp only [IBin.eval, ITy.read, reduceCtorEq, ↓reduceIte, Width.bits, bitsOf, Option.map_some]
+    congr 1; congr 1
+    have h1 : (t : ℤ) % 2 ^ 32 = (t : ℤ) := by omega
+    have h31 : (31 % 2 ^ 32 : ℤ).toNat = 31 := by decide
+    rw [h1, Int.toNat_natCast, h31]
+    have h2 : t &&& 31 = t % 32 := Nat.and_two_pow_sub_one_eq_mod t 5
+    rw [h2]; omega
+  have ht1 : t_1.evalVal env M₀ = some (.int ((t / 32 : Nat) : ℤ)) := by
+    rw [t_1, evalVal_fn2_shr (by rw [SymTerm.evalVal, htid]) rfl]
+    simp only [ITy.read, reduceCtorEq, ↓reduceIte, Width.bits]
+    congr 1; congr 1
+    have hmin : min (5 : ℤ).toNat 32 = 5 := by decide
+    rw [hmin]; omega
+  have ht2 : t_2.evalVal env M₀ = some (.int ((cid.x * 992 : Nat) : ℤ)) := by
+    rw [t_2, evalVal_fn2_ibin (by rw [SymTerm.evalVal, hcx]) rfl]
+    simp only [IBin.eval, ITy.read, ↓reduceIte, Width.bits, Option.map_some]
+    rw [toSigned_w32_of_nonneg (by omega) (by omega), toSigned_w32_of_nonneg (by omega) (by omega)]
+    congr 1; congr 1; push_cast; omega
+  have ht3 : t_3.evalVal env M₀ =
+      some (.int ((cid.x * 992 + (t / 32) * 31 + t % 32 : Nat) : ℤ)) := by
+    have hor : (SymTerm.app2 (Fn2.ibin IBin.or { basic := .b, width := .w32 }) t_0 t_2).evalVal
+        env M₀ = some (.int ((cid.x * 992 + t % 32 : Nat) : ℤ)) := by
+      rw [evalVal_fn2_ibin ht0 ht2]
+      simp only [IBin.eval, ITy.read, reduceCtorEq, ↓reduceIte, Width.bits, bitsOf, Option.map_some]
+      congr 1; congr 1
+      have h1 : ((t % 32 : Nat) : ℤ) % 2 ^ 32 = (t % 32 : Nat) := by omega
+      have h2 : ((cid.x * 992 : Nat) : ℤ) % 2 ^ 32 = (cid.x * 992 : Nat) := by omega
+      rw [h1, h2, Int.toNat_natCast, Int.toNat_natCast]
+      have hdisj : (t % 32) ||| (cid.x * 992) = cid.x * 992 + t % 32 := by
+        have hm : cid.x * 992 = (cid.x * 31) <<< 5 := by
+          rw [Nat.shiftLeft_eq]; omega
+        rw [hm, Nat.or_comm]
+        have hlt32 : t % 32 < 2 ^ 5 := by omega
+        have hadd := Nat.shiftLeft_add_eq_or_of_lt hlt32 (a := cid.x * 31)
+        omega
+      rw [hdisj]; omega
+    rw [t_3, evalVal_fn3_madLo ht1 rfl hor]
+    simp only [Width.bits]; congr 1; congr 1; push_cast; omega
+  have ht4 : t_4.evalVal env M₀ =
+      some (.int (if sz.B ≤ cid.x * 992 + (t / 32) * 31 + t % 32 then 1 else 0)) := by
+    rw [t_4, evalVal_fn2_setp ht3 (by rw [SymTerm.evalVal, hp64])]
+    have hBlt := hF.hB_raw.2
+    simp only [↓reduceIte, hF.hB_raw.1, Cmp.eval, decide_eq_true_eq]
+    rw [toSigned_w32_of_nonneg (by omega) hBlt, toSigned_w32_of_nonneg (by omega) (by omega)]
+    congr 1; congr 1; split_ifs <;> omega
+  have ht5 : t_5.evalVal env M₀ =
+      some (.int (if t % 32 = 31 ∨ sz.B ≤ cid.x * 992 + (t / 32) * 31 + t % 32 then 1 else 0)) := by
+    have heq : (SymTerm.app2 (Fn2.setp Cmp.eq { basic := .s, width := .w32 }) t_0 (.const 31)).evalVal
+        env M₀ = some (.int (if t % 32 = 31 then 1 else 0)) := by
+      rw [evalVal_fn2_setp ht0 rfl]
+      simp only [↓reduceIte, Cmp.eval, decide_eq_true_eq]
+      rw [toSigned_w32_of_nonneg (by omega) (by omega), toSigned_w32_of_nonneg (by omega) (by omega)]
+      congr 1; congr 1; split_ifs <;> omega
+    rw [t_5, evalVal_fn2_pbin heq ht4]
+    split_ifs <;> (try simp_all) <;> omega
+  exact ⟨ht0, ht1, ht5⟩
+
+private theorem decode_t6_and_t7 {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜]
+    {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes} {s : PrepareVarlen_State sz.B} {i : PrepareVarlen_In sz.B}
+    {cuts : CutVal} {cid : Dim3} {t iter : Nat}
+    (hL : summary.LaunchFits (memSpec (𝕜 := 𝕜)).block L)
+    (hF : LaunchFacts L sz s i)
+    (hgrid : InGrid L summary.ntid cid t)
+    (hguard : HoldsIn (cutIterEnv cuts L cid t none iter) M₀ t_6) :
+    t % 32 < 31 ∧
+    cid.x * 992 + (t / 32) * 31 + t % 32 < sz.B ∧
+    t_7.evalVal (cutIterEnv cuts L cid t none iter) M₀ =
+      some (.int ((cid.x * 992 + (t / 32) * 31 + t % 32 : Nat) : ℤ)) := by
+  have hp64 := hL.intParam_facts (off := 64) (w := .w32) (by decide) (by decide)
+  have htid_lt : t < 128 := hgrid.2.2.2
+  have hcx_lt : cid.x < L.nctaid.x := hgrid.1
+  have hcx_bound : (cid.x : ℤ) * 992 + 128 ≤ 2147483648 := by
+    have hgx := hF.hGridX
+    have h1 : (cid.x : ℤ) ≤ ((sz.B : ℤ) + 991) / 992 - 1 := by omega
+    have := hF.hCtaBound
+    nlinarith
+  obtain ⟨ht0, ht1, ht5⟩ := evalVal_t5_of_env (L := L) (M₀ := M₀) (env := cutIterEnv cuts L cid t none iter)
+    hF hgrid rfl rfl (by rw [cutIterEnv_param, hp64.1])
+  have ht6 : t_6.evalVal (cutIterEnv cuts L cid t none iter) M₀ =
+      some (.int (if t % 32 = 31 ∨ sz.B ≤ cid.x * 992 + (t / 32) * 31 + t % 32 then 0 else 1)) := by
+    rw [t_6, evalVal_fn1_pnot ht5]
+    split_ifs <;> rfl
+  have hcond : ¬ (t % 32 = 31 ∨ sz.B ≤ cid.x * 992 + (t / 32) * 31 + t % 32) := by
+    simp only [HoldsIn, evalInt, ht6] at hguard
+    split_ifs at hguard with hc
+    · cases hguard
+    · exact hc
+  have hlane : t % 32 < 31 := by omega
+  have hb_lt : cid.x * 992 + (t / 32) * 31 + t % 32 < sz.B := by omega
+  have ht7 : t_7.evalVal (cutIterEnv cuts L cid t none iter) M₀ =
+      some (.int ((cid.x * 992 + (t / 32) * 31 + t % 32 : Nat) : ℤ)) := by
+    have hc_cx : (SymTerm.app1 (Fn1.cvt true .w32 false .w64 .w64) (.var (.sreg .ctaidX))).evalVal
+        (cutIterEnv cuts L cid t none iter) M₀ = some (.int cid.x) := by
+      rw [evalVal_fn1_cvt rfl]
+      simp only [Width.bits, ↓reduceIte, Bool.false_eq_true, false_and]
+      have hmod : (cid.x : ℤ) % 2 ^ 32 = (cid.x : ℤ) := by omega
+      rw [hmod, toSigned_w32_of_nonneg (by omega) (by omega)]
+      congr 1; congr 1; omega
+    have hc_t1 : (SymTerm.app1 (Fn1.cvt true .w32 false .w64 .w64) t_1).evalVal
+        (cutIterEnv cuts L cid t none iter) M₀ = some (.int ((t / 32 : Nat) : ℤ)) := by
+      rw [evalVal_fn1_cvt ht1]
+      simp only [Width.bits, ↓reduceIte, Bool.false_eq_true, false_and]
+      have hmod : ((t / 32 : Nat) : ℤ) % 2 ^ 32 = ((t / 32 : Nat) : ℤ) := by omega
+      rw [hmod, toSigned_w32_of_nonneg (by omega) (by omega)]
+      congr 1; congr 1; omega
+    have hc_t0 : (SymTerm.app1 (Fn1.cvt true .w32 false .w64 .w64) t_0).evalVal
+        (cutIterEnv cuts L cid t none iter) M₀ = some (.int ((t % 32 : Nat) : ℤ)) := by
+      rw [evalVal_fn1_cvt ht0]
+      simp only [Width.bits, ↓reduceIte, Bool.false_eq_true, false_and]
+      have hmod : ((t % 32 : Nat) : ℤ) % 2 ^ 32 = ((t % 32 : Nat) : ℤ) := by omega
+      rw [hmod, toSigned_w32_of_nonneg (by omega) (by omega)]
+      congr 1; congr 1; omega
+    have hm1 : (SymTerm.app2 (Fn2.ibin IBin.mulLo { basic := .s, width := .w64 })
+        (SymTerm.app1 (Fn1.cvt true .w32 false .w64 .w64) (.var (.sreg .ctaidX))) (.const 992)).evalVal
+        (cutIterEnv cuts L cid t none iter) M₀ = some (.int ((cid.x * 992 : Nat) : ℤ)) := by
+      rw [evalVal_fn2_ibin hc_cx rfl]
+      simp only [IBin.eval, ITy.read, ↓reduceIte, Width.bits, Option.map_some]
+      rw [toSigned_w64_of_nonneg (by omega) (by omega), toSigned_w64_of_nonneg (by omega) (by omega)]
+      congr 1; congr 1; push_cast; omega
+    have hm2 : (SymTerm.app2 (Fn2.ibin IBin.mulLo { basic := .s, width := .w64 })
+        (SymTerm.app1 (Fn1.cvt true .w32 false .w64 .w64) t_1) (.const 31)).evalVal
+        (cutIterEnv cuts L cid t none iter) M₀ = some (.int (((t / 32) * 31 : Nat) : ℤ)) := by
+      rw [evalVal_fn2_ibin hc_t1 rfl]
+      simp only [IBin.eval, ITy.read, ↓reduceIte, Width.bits, Option.map_some]
+      rw [toSigned_w64_of_nonneg (by omega) (by omega), toSigned_w64_of_nonneg (by omega) (by omega)]
+      congr 1; congr 1; push_cast; omega
+    have ha1 := evalVal_fn2_ibin (op := IBin.add) (t := { basic := .s, width := .w64 }) hm1 hm2
+    simp only [IBin.eval, ITy.read, ↓reduceIte, Width.bits, Option.map_some] at ha1
+    rw [toSigned_w64_of_nonneg (by omega) (by omega), toSigned_w64_of_nonneg (by omega) (by omega)] at ha1
+    have ha1' : (SymTerm.app2 (Fn2.ibin IBin.add { basic := .s, width := .w64 })
+        (SymTerm.app2 (Fn2.ibin IBin.mulLo { basic := .s, width := .w64 })
+          (SymTerm.app1 (Fn1.cvt true .w32 false .w64 .w64) (.var (.sreg .ctaidX))) (.const 992))
+        (SymTerm.app2 (Fn2.ibin IBin.mulLo { basic := .s, width := .w64 })
+          (SymTerm.app1 (Fn1.cvt true .w32 false .w64 .w64) t_1) (.const 31))).evalVal
+        (cutIterEnv cuts L cid t none iter) M₀ = some (.int ((cid.x * 992 + (t / 32) * 31 : Nat) : ℤ)) := by
+      rw [ha1]; congr 1; congr 1; push_cast; omega
+    rw [t_7, evalVal_fn2_ibin ha1' hc_t0]
+    simp only [IBin.eval, ITy.read, ↓reduceIte, Width.bits, Option.map_some]
+    rw [toSigned_w64_of_nonneg (by omega) (by omega), toSigned_w64_of_nonneg (by omega) (by omega)]
+    congr 1; congr 1; push_cast; omega
+  exact ⟨hlane, hb_lt, ht7⟩
+
+private theorem evalVal_t8 {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜]
+    {L : Launch 𝕜} {M₀ : Mem 𝕜} {sz : Sizes} {s : PrepareVarlen_State sz.B} {i : PrepareVarlen_In sz.B}
+    {env : Var → Option (Val 𝕜)}
+    (hF : LaunchFacts L sz s i)
+    (hncx : env (.sreg .nctaidX) = some (.int L.nctaid.x))
+    (hp80 : env (.param 80 .w32) = some (.int (paramInt L 80 .w32))) :
+    t_8.evalVal env M₀ = some (.int (if 992 < sz.B ∨ i.num_splits_static = 1 then 1 else 0)) := by
+  have hgt : (SymTerm.app2 (Fn2.setp Cmp.gt { basic := .s, width := .w32 })
+      (.var (.sreg .nctaidX)) (.const 1)).evalVal env M₀ =
+      some (.int (if 992 < sz.B then 1 else 0)) := by
+    rw [evalVal_fn2_setp (by rw [SymTerm.evalVal, hncx]) rfl]
+    have hgx := hF.hGridX; have hBlt := hF.hB_raw.2
+    simp only [↓reduceIte, Cmp.eval, decide_eq_true_eq]
+    rw [toSigned_w32_of_nonneg (by omega) (by omega), toSigned_w32_of_nonneg (by omega) (by omega)]
+    congr 1; congr 1; split_ifs <;> omega
+  have heq : (SymTerm.app2 (Fn2.setp Cmp.eq { basic := .s, width := .w32 })
+      (.var (.param 80 .w32)) (.const 1)).evalVal env M₀ =
+      some (.int (if i.num_splits_static = 1 then 1 else 0)) := by
+    rw [evalVal_fn2_setp (by rw [SymTerm.evalVal, hp80]) rfl]
+    have hnslt := hF.hNS_raw.2
+    simp only [↓reduceIte, hF.hNS_raw.1, Cmp.eval, decide_eq_true_eq]
+    rw [toSigned_w32_of_nonneg (by omega) hnslt, toSigned_w32_of_nonneg (by omega) (by omega)]
+    congr 1; congr 1; split_ifs <;> omega
+  rw [t_8, evalVal_fn2_pbin hgt heq]
+  split_ifs <;> (try simp_all) <;> omega
+
+/-! ## 4. Per-Write Exact Functional Proofs (`w_0..w_3`) -/
+
+private theorem write_0_exact {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] :
+    summary.WriteExactValueAt (𝕜 := 𝕜) memSpec (fun _ _ _ => True) CutOk w_0 := by
+  intro L M₀ sz s i cuts env _ hL _ _ _ hpre _ cid t iter hgrid _ hguard _ _ layout hlay view hview idx hidx
+  have hF := extract_launchFacts hL hpre
+  have hp112 := hL.intParam_facts (off := 112) (w := .w64) (by decide) (by decide)
+  have hsem_nz : paramInt L 112 .w64 ≠ 0 := by
+    intro h0
+    have hne : (SymTerm.app2 (Fn2.setp Cmp.ne { basic := .s, width := .w32 }) (.var .tid) (.const 0)).evalVal
+        (cutIterEnv cuts L cid t none iter) M₀ = some (.int (if t ≠ 0 then 1 else 0)) := by
+      rw [evalVal_fn2_setp rfl rfl]
+      have htid_lt : t < 128 := hgrid.2.2.2
+      simp only [↓reduceIte, Cmp.eval, decide_eq_true_eq]
+      rw [toSigned_w32_of_nonneg (by omega) (by omega), toSigned_w32_of_nonneg (by omega) (by omega)]
+      congr 1; congr 1; split_ifs <;> omega
+    have heq : (SymTerm.app2 (Fn2.setp Cmp.eq { basic := .s, width := .w64 }) (.var (.param 112 .w64)) (.const 0)).evalVal
+        (cutIterEnv cuts L cid t none iter) M₀ = some (.int 1) := by
+      rw [evalVal_fn2_setp (by rw [SymTerm.evalVal, cutIterEnv_param, hp112.1, h0]) rfl]
+      rfl
+    have hor := evalVal_fn2_pbin (op := PBin.or) hne heq
+    have hnot := evalVal_fn1_pnot hor
+    simp only [w_0, HoldsIn, evalInt, hnot] at hguard
+    by_cases ht : t ≠ 0 <;> simp [ht] at hguard
+  have hSemSome : s.tile_count_semaphore.isSome = true := hF.hSemSome.mp hsem_nz
+  cases hsem : s.tile_count_semaphore with
+  | none => simp [hsem] at hSemSome
+  | some sem0 =>
+    dsimp only [memSpec, MemSpec.of, prepare_varlen_num_blocks_kernel_spec] at hlay
+    cases hlay
+    simp only [w_0, List.getElem?_cons_succ, List.getElem?_cons_zero] at hview
+    cases hview
+    refine ⟨.int 0, rfl, ?_⟩
+    intro k hk e _
+    cases e
+    have hk0 : k = 0 := by simp only [w_0] at hk; omega
+    subst hk0
+    refine ⟨.int 0, rfl, ?_⟩
+    intro f_layout hfl p target heval
+    cases hfl
+    have htarget : target = .int .w32 true := by
+      dsimp (config := { instances := true }) only [MemSpec.of, memSpec,
+        prepare_varlen_num_blocks_kernel_spec, Spec.TensorLayout.withAllocation,
+        Spec.TensorLayout.of, Spec.TensorLayout.withBuffer, Spec.HasShape.shape_dim,
+        Spec.HasShape.shape_scalar, Spec.Shape.getElem_eq_at, GetElem.getElem, Spec.Shape.at,
+        Spec.Lowering.tensor_nil] at heval
+      refine target_of_ptr_add_int (ty := .int .w32 true) (fun v hv => ?_) heval
+      lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params, hp112.2.1] at hv
+      exact ⟨paramInt L 112 .w64, hv.symm⟩
+    subst htarget
+    suffices hrhs : (srcValue _ : Option (SrcValue 𝕜)) = some (.int 0) by
+      change SrcValue.Same (some (.int 0)) _; rw [hrhs]; rfl
+    dsimp (config := { instances := true }) only [MemSpec.of, memSpec,
+      prepare_varlen_num_blocks_kernel_spec, Spec.TensorLayout.withAllocation,
+      Spec.TensorLayout.of, Spec.TensorLayout.withBuffer, Spec.HasShape.shape_dim,
+      Spec.HasShape.shape_scalar, Spec.Shape.getElem_eq_at, GetElem.getElem, Spec.Shape.at,
+      HasEntries.entriesOf, Option.entries]
+    rw [hsem]
+    exact srcValue_opt_int_some 0
+
+private theorem write_3_exact {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] :
+    summary.WriteExactValueAt (𝕜 := 𝕜) memSpec (fun _ _ _ => True) CutOk w_3 := by
+  intro L M₀ sz s i cuts env _ hL _ _ _ hpre hcut cid t iter hgrid _ hguard hbase _ layout hlay view hview idx hidx
+  have hF := extract_launchFacts hL hpre
+  obtain ⟨hlane, hb_lt, ht7⟩ := decode_t6_and_t7 hL hF hgrid hguard
+  have hp64 := hL.intParam_facts (off := 64) (w := .w32) (by decide) (by decide)
+  have hcut_b := hcut cid t hgrid hlane hb_lt
+  have hcx_lt : cid.x < 2 ^ 31 := by have := hgrid.1; have := hF.hGridX; have := hF.hB_raw.2; omega
+  have hcy0 : cid.y = 0 := by have := hgrid.2.1; rw [hF.hGridY] at this; omega
+  have hcz0 : cid.z = 0 := by have := hgrid.2.2.1; rw [hF.hGridZ] at this; omega
+  have ht5_env : t_5.evalVal env M₀ = some (.int 0) := by
+    have h5 := (evalVal_t5_of_env (L := L) (M₀ := M₀) (env := env) hF hgrid (env_tid_of_hbase hbase)
+      (env_sreg_ctaidX_eq hbase) (by rw [env_param_of_hbase hbase, hp64.1])).2.2
+    rw [h5, ite_eq_right_iff.mpr (by omega)]
+  have ht9_env : t_9.evalVal env M₀ = some (.int cid.x) :=
+    ctaId_eval hcx_lt
+      (env_sreg_ctaidX_eq hbase)
+      (env_sreg_ctaidY_eq hbase hcy0)
+      (env_sreg_ctaidZ_eq hbase hcz0)
+  have ht16_env : t_16.evalVal env M₀ = some (.int ((numMBlocks i ⟨_, hb_lt⟩ : ℤ) % 2 ^ 32)) :=
+    evalVal_cutValue_of_hbase hbase ht9_env hcut_b.1
+  have hval : exactVal env M₀ w_3.value = some (.int ((numMBlocks i ⟨_, hb_lt⟩ : ℤ) % 2 ^ 32)) := by
+    rw [exactVal, readExp_self_of_noMath (by decide)]
+    simp only [w_3, SymTerm.evalVal, ht5_env, ht16_env, Option.bind_some, Fn3.evalVal]
+    rfl
+  dsimp only [memSpec, MemSpec.of, prepare_varlen_num_blocks_kernel_spec] at hlay
+  cases hlay
+  simp only [w_3, List.getElem?_cons_succ, List.getElem?_cons_zero] at hview
+  cases hview
+  simp only [w_3, ViewElem.indicesAt, List.mapM, List.mapM.loop, evalInt, ht7, Option.bind_some,
+    Option.pure_def, List.reverse_cons, List.reverse_nil, List.nil_append] at hidx
+  cases hidx
+  refine ⟨.int ((numMBlocks i ⟨_, hb_lt⟩ : ℤ) % 2 ^ 32), hval, ?_⟩
+  intro k hk e he
+  rcases e with ⟨eb, ⟨⟩⟩
+  have hk0 : k = 0 := by simp only [w_3] at hk; omega
+  subst hk0
+  rw [bumpLast_zero] at he
+  dsimp (config := { instances := true }) only [Spec.TensorLayout.withAllocation,
+    Spec.TensorLayout.of, Spec.TensorLayout.withBuffer, Spec.HasShape.shape_dim,
+    Spec.HasShape.shape_scalar, Shape.Index.toInts] at he
+  simp only [List.cons.injEq, and_true] at he
+  have he_eq : eb = ⟨cid.x * 992 + (t / 32) * 31 + t % 32, hb_lt⟩ := Fin.ext (by exact_mod_cast he)
+  subst he_eq
+  refine ⟨.int ((numMBlocks i ⟨_, hb_lt⟩ : ℤ) % 2 ^ 32), rfl, ?_⟩
+  intro f_layout hfl p target heval
+  cases hfl
+  have htarget : target = .int .w32 true := by
+    dsimp (config := { instances := true }) only [MemSpec.of, memSpec,
+      prepare_varlen_num_blocks_kernel_spec, Spec.TensorLayout.withAllocation,
+      Spec.TensorLayout.of, Spec.TensorLayout.withBuffer, Spec.HasShape.shape_dim,
+      Spec.HasShape.shape_scalar, Spec.Shape.getElem_eq_at, GetElem.getElem, Spec.Shape.at,
+      Spec.Lowering.tensor_nil] at heval
+    simp only [cast_eq] at heval
+    refine target_of_ptr_add_int (ty := .int .w32 true) (fun v hv => ?_) heval
+    lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params] at hv
+    cases hm : MemRead.intAt? L.param 120 .w64 with
+    | none => simp [hm] at hv
+    | some z => simp [hm] at hv; exact ⟨z, hv.symm⟩
+  subst htarget
+  have hm_lt := numMBlocks_lt s i hF.specPre ⟨_, hb_lt⟩
+  rw [decodeVal_s32_mod_of_nonneg (Nat.cast_nonneg _) hm_lt]
+  suffices hrhs : (srcValue _ : Option (SrcValue 𝕜)) =
+      some (.int (numMBlocks i ⟨cid.x * 992 + (t / 32) * 31 + t % 32, hb_lt⟩ : ℤ)) by
+    rw [hrhs]; rfl
+  dsimp (config := { instances := true }) only [MemSpec.of, memSpec,
+    prepare_varlen_num_blocks_kernel_spec, Spec.TensorLayout.withAllocation,
+    Spec.TensorLayout.of, Spec.TensorLayout.withBuffer, Spec.HasShape.shape_dim,
+    Spec.HasShape.shape_scalar, Spec.Shape.getElem_eq_at, GetElem.getElem, Spec.Shape.at]
+  simp only [cast_eq, atPosition, hF.hSort, Bool.false_eq_true, ↓reduceIte]
+  exact srcValue_int _
+
+private theorem write_2_exact {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] :
+    summary.WriteExactValueAt (𝕜 := 𝕜) memSpec (fun _ _ _ => True) CutOk w_2 := by
+  intro L M₀ sz s i cuts env _ hL _ _ _ hpre hcut cid t iter hgrid _ hguard hbase _ layout hlay view hview idx hidx
+  have hF := extract_launchFacts hL hpre
+  obtain ⟨hlane, hb_lt, ht7⟩ := decode_t6_and_t7 hL hF hgrid hguard
+  have hcut_b := hcut cid t hgrid hlane hb_lt
+  have hcx_lt : cid.x < 2 ^ 31 := by have := hgrid.1; have := hF.hGridX; have := hF.hB_raw.2; omega
+  have hcy0 : cid.y = 0 := by have := hgrid.2.1; rw [hF.hGridY] at this; omega
+  have hcz0 : cid.z = 0 := by have := hgrid.2.2.1; rw [hF.hGridZ] at this; omega
+  have hp80 := hL.intParam_facts (off := 80) (w := .w32) (by decide) (by decide)
+  have ht8_env : t_8.evalVal env M₀ = some (.int (if 992 < sz.B ∨ i.num_splits_static = 1 then 1 else 0)) :=
+    evalVal_t8 hF
+      (env_sreg_nctaidX_eq hbase)
+      (by rw [env_param_of_hbase hbase, hp80.1])
+  have ht9_env : t_9.evalVal env M₀ = some (.int cid.x) :=
+    ctaId_eval hcx_lt
+      (env_sreg_ctaidX_eq hbase)
+      (env_sreg_ctaidY_eq hbase hcy0)
+      (env_sreg_ctaidZ_eq hbase hcz0)
+  have ht15_env : t_15.evalVal env M₀ = some (.int ((numSplits i ⟨_, hb_lt⟩) % 2 ^ 32)) :=
+    evalVal_cutValue_of_hbase hbase ht9_env hcut_b.2.2.1
+  have hval : exactVal env M₀ w_2.value = some (.int ((numSplits i ⟨_, hb_lt⟩) % 2 ^ 32)) := by
+    rw [exactVal, readExp_self_of_noMath (by decide)]
+    rw [w_2, evalVal_selp_int ht8_env (a := .const 1) (va := .int 1) rfl ht15_env]
+    congr 1
+    by_cases hc : 992 < sz.B ∨ i.num_splits_static = 1
+    · simp only [hc, ↓reduceIte, numSplits]; rfl
+    · simp only [hc, ↓reduceIte]
+  dsimp only [memSpec, MemSpec.of, prepare_varlen_num_blocks_kernel_spec] at hlay
+  cases hlay
+  simp only [w_2, List.getElem?_cons_zero] at hview
+  cases hview
+  simp only [w_2, ViewElem.indicesAt, List.mapM, List.mapM.loop, evalInt, ht7, Option.bind_some,
+    Option.pure_def, List.reverse_cons, List.reverse_nil, List.nil_append] at hidx
+  cases hidx
+  refine ⟨.int ((numSplits i ⟨_, hb_lt⟩) % 2 ^ 32), hval, ?_⟩
+  intro k hk e he
+  rcases e with ⟨eb, ⟨⟩⟩
+  have hk0 : k = 0 := by simp only [w_2] at hk; omega
+  subst hk0
+  rw [bumpLast_zero] at he
+  dsimp (config := { instances := true }) only [Spec.TensorLayout.withAllocation,
+    Spec.TensorLayout.of, Spec.TensorLayout.withBuffer, Spec.HasShape.shape_dim,
+    Spec.HasShape.shape_scalar, Shape.Index.toInts] at he
+  simp only [List.cons.injEq, and_true] at he
+  have he_eq : eb = ⟨cid.x * 992 + (t / 32) * 31 + t % 32, hb_lt⟩ := Fin.ext (by exact_mod_cast he)
+  subst he_eq
+  refine ⟨.int ((numSplits i ⟨_, hb_lt⟩) % 2 ^ 32), rfl, ?_⟩
+  intro f_layout hfl p target heval
+  cases hfl
+  have htarget : target = .int .w32 true := by
+    dsimp (config := { instances := true }) only [MemSpec.of, memSpec,
+      prepare_varlen_num_blocks_kernel_spec, Spec.TensorLayout.withAllocation,
+      Spec.TensorLayout.of, Spec.TensorLayout.withBuffer, Spec.HasShape.shape_dim,
+      Spec.HasShape.shape_scalar, Spec.Shape.getElem_eq_at, GetElem.getElem, Spec.Shape.at,
+      Spec.Lowering.tensor_nil] at heval
+    simp only [cast_eq] at heval
+    refine target_of_ptr_add_int (ty := .int .w32 true) (fun v hv => ?_) heval
+    lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params] at hv
+    cases hm : MemRead.intAt? L.param 128 .w64 with
+    | none => simp [hm] at hv
+    | some z => simp [hm] at hv; exact ⟨z, hv.symm⟩
+  subst htarget
+  have hbd := numNBlocksSplit_bounds s i hF.specPre ⟨_, hb_lt⟩
+  have hnslt := hF.hNS_raw.2
+  rw [decodeVal_s32_mod_of_nonneg (by omega) (by omega)]
+  suffices hrhs : (srcValue _ : Option (SrcValue 𝕜)) =
+      some (.int (numSplits i ⟨cid.x * 992 + (t / 32) * 31 + t % 32, hb_lt⟩)) by
+    rw [hrhs]; rfl
+  dsimp (config := { instances := true }) only [MemSpec.of, memSpec,
+    prepare_varlen_num_blocks_kernel_spec, Spec.TensorLayout.withAllocation,
+    Spec.TensorLayout.of, Spec.TensorLayout.withBuffer, Spec.HasShape.shape_dim,
+    Spec.HasShape.shape_scalar, Spec.Shape.getElem_eq_at, GetElem.getElem, Spec.Shape.at]
+  simp only [cast_eq, atPosition, hF.hSort, Bool.false_eq_true, ↓reduceIte]
+  exact srcValue_int _
+
+private theorem write_1_exact {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] :
+    summary.WriteExactValueAt (𝕜 := 𝕜) memSpec (fun _ _ _ => True) CutOk w_1 := by
+  intro L M₀ sz s i cuts env _ hL _ _ _ hpre hcut cid t iter hgrid _ hguard hbase _ layout hlay view hview idx hidx
+  have hF := extract_launchFacts hL hpre
+  have hp144 := hL.intParam_facts (off := 144) (w := .w64) (by decide) (by decide)
+  have hp154 := hL.intParam_facts (off := 154) (w := .w8) (by decide) (by decide)
+  have hp156 := hL.intParam_facts (off := 156) (w := .w32) (by decide) (by decide)
+  have hp68 := hL.intParam_facts (off := 68) (w := .w32) (by decide) (by decide)
+  have hp72 := hL.intParam_facts (off := 72) (w := .w32) (by decide) (by decide)
+  have hp80 := hL.intParam_facts (off := 80) (w := .w32) (by decide) (by decide)
+  have hguard_split : HoldsIn (cutIterEnv cuts L cid t none iter) M₀ t_6 ∧ paramInt L 144 .w64 ≠ 0 := by
+    have heq : (SymTerm.app2 (Fn2.setp Cmp.eq { basic := .s, width := .w64 })
+        (.var (.param 144 .w64)) (.const 0)).evalVal (cutIterEnv cuts L cid t none iter) M₀ =
+        some (.int (if paramInt L 144 .w64 = 0 then 1 else 0)) := by
+      rw [evalVal_fn2_setp (by rw [SymTerm.evalVal, cutIterEnv_param, hp144.1]) rfl]
+      simp only [Width.bits, toSigned, Cmp.eval, ↓reduceIte, decide_eq_true_eq]
+      have h0 := hp144.2.2.1; have h1 := hp144.2.2.2; simp only [Width.bits] at h1
+      congr 1; congr 1
+      split_ifs <;> omega
+    have hnot : (SymTerm.app1 Fn1.pnot (SymTerm.app2 (Fn2.setp Cmp.eq { basic := .s, width := .w64 })
+        (.var (.param 144 .w64)) (.const 0))).evalVal (cutIterEnv cuts L cid t none iter) M₀ =
+        some (.int (if paramInt L 144 .w64 = 0 then 0 else 1)) := by
+      rw [evalVal_fn1_pnot heq]; split_ifs <;> rfl
+    have hp64 := hL.intParam_facts (off := 64) (w := .w32) (by decide) (by decide)
+    obtain ⟨_, _, ht5⟩ := evalVal_t5_of_env (L := L) (M₀ := M₀) (env := cutIterEnv cuts L cid t none iter)
+      hF hgrid rfl rfl (by rw [cutIterEnv_param, hp64.1])
+    have ht6 : t_6.evalVal (cutIterEnv cuts L cid t none iter) M₀ =
+        some (.int (if t % 32 = 31 ∨ sz.B ≤ cid.x * 992 + (t / 32) * 31 + t % 32 then 0 else 1)) := by
+      rw [t_6, evalVal_fn1_pnot ht5]; split_ifs <;> rfl
+    have hand := evalVal_fn2_pbin (op := PBin.and) ht6 hnot
+    simp only [w_1, HoldsIn, evalInt, hand] at hguard
+    by_cases hpz : paramInt L 144 .w64 = 0 <;>
+      by_cases hc : t % 32 = 31 ∨ sz.B ≤ cid.x * 992 + (t / 32) * 31 + t % 32
+    · simp [hpz, hc] at hguard
+    · simp [hpz, hc] at hguard
+    · simp [hpz, hc] at hguard
+    · exact ⟨by simp [HoldsIn, evalInt, ht6, hc], hpz⟩
+  have hL2Some : s.num_nheads_in_l2.isSome = true := hF.hL2Some.mp hguard_split.2
+  cases hl2opt : s.num_nheads_in_l2 with
+  | none => simp [hl2opt] at hL2Some
+  | some l2t =>
+    obtain ⟨hlane, hb_lt, ht7⟩ := decode_t6_and_t7 hL hF hgrid hguard_split.1
+    have hp64 := hL.intParam_facts (off := 64) (w := .w32) (by decide) (by decide)
+    have hcut_b := hcut cid t hgrid hlane hb_lt
+    have hcx_lt : cid.x < 2 ^ 31 := by have := hgrid.1; have := hF.hGridX; have := hF.hB_raw.2; omega
+    have hcy0 : cid.y = 0 := by have := hgrid.2.1; rw [hF.hGridY] at this; omega
+    have hcz0 : cid.z = 0 := by have := hgrid.2.2.1; rw [hF.hGridZ] at this; omega
+    have ht5_env : t_5.evalVal env M₀ = some (.int 0) := by
+      have h5 := (evalVal_t5_of_env (L := L) (M₀ := M₀) (env := env) hF hgrid (env_tid_of_hbase hbase)
+        (env_sreg_ctaidX_eq hbase) (by rw [env_param_of_hbase hbase, hp64.1])).2.2
+      rw [h5, ite_eq_right_iff.mpr (by omega)]
+    have ht8_env : t_8.evalVal env M₀ = some (.int (if 992 < sz.B ∨ i.num_splits_static = 1 then 1 else 0)) :=
+      evalVal_t8 hF
+        (env_sreg_nctaidX_eq hbase)
+        (by rw [env_param_of_hbase hbase, hp80.1])
+    have ht9_env : t_9.evalVal env M₀ = some (.int cid.x) :=
+      ctaId_eval hcx_lt
+        (env_sreg_ctaidX_eq hbase)
+        (env_sreg_ctaidY_eq hbase hcy0)
+        (env_sreg_ctaidZ_eq hbase hcz0)
+    have ht10_env : t_10.evalVal env M₀ = some (.int ((numNBlocks i ⟨_, hb_lt⟩ : ℤ) % 2 ^ 32)) :=
+      evalVal_cutValue_of_hbase hbase ht9_env hcut_b.2.1
+    have ht11_env : t_11.evalVal env M₀ = some (.int ((numNBlocks i ⟨_, hb_lt⟩ : ℤ) % 2 ^ 32)) := by
+      simp only [t_11, SymTerm.evalVal, ht5_env, ht10_env, Option.bind_some, Fn3.evalVal]; rfl
+    have ht12_env : t_12.evalVal env M₀ = some (.int ((numNBlocksSplit i ⟨_, hb_lt⟩) % 2 ^ 32)) :=
+      evalVal_cutValue_of_hbase hbase ht9_env hcut_b.2.2.2
+    have hbd := numNBlocksSplit_bounds s i hF.specPre ⟨_, hb_lt⟩
+    have hsel_nb : (SymTerm.app3 Fn3.selp t_8 t_11 t_12).evalVal env M₀ =
+        some (.int ((numNBlocksSplit i ⟨_, hb_lt⟩) % 2 ^ 32)) := by
+      rw [evalVal_selp_int ht8_env ht11_env ht12_env]
+      congr 1
+      by_cases hc : 992 < sz.B ∨ i.num_splits_static = 1
+      · simp only [hc, ↓reduceIte, numNBlocksSplit, numSplits]
+        congr 1; congr 1; omega
+      · simp only [hc, ↓reduceIte]
+    have ht13_env : t_13.evalVal env M₀ = some (.int ((max (numNBlocksSplit i ⟨_, hb_lt⟩) 1) % 2 ^ 32)) := by
+      rw [t_13, evalVal_fn2_ibin hsel_nb rfl]
+      simp only [IBin.eval, ITy.read, ↓reduceIte, Width.bits, Option.map_some]
+      rw [toSigned_w32_mod (by omega) (by omega), toSigned_w32_of_nonneg (by omega) (by omega)]
+    have ht14_env : t_14.evalVal env M₀ = some (.int (if i.packgqa = false then 1 else 0)) := by
+      rw [t_14, evalVal_cvt_s8_s16_eq0 hp154.2.2.1 hp154.2.2.2
+        (by rw [SymTerm.evalVal, env_param_of_hbase hbase, hp154.1])]
+      congr 1; congr 1
+      have hiff := hF.hPack
+      cases hp : i.packgqa <;> simp [hp] at hiff ⊢ <;> omega
+    have hval_eval := evalVal_get_nheads_in_l2
+      (n := max (numNBlocksSplit i ⟨_, hb_lt⟩) 1)
+      (l2Raw := paramInt L 156 .w32) (l2 := i.max_kvblocks_in_l2)
+      (qpk := (i.qhead_per_khead : ℤ)) (nh := (i.num_head : ℤ)) (packgqa := i.packgqa)
+      (by omega) hbd.2.2.2.2 hF.hL2_raw
+      (by have := hF.specPre.2.2.2.1; omega) (by have := hF.specPre.2.2.2.2.2.2.1; omega)
+      (by have := hF.specPre.2.2.1; omega) hF.hNH_raw.2
+      ht13_env ht14_env
+      (by rw [env_param_of_hbase hbase, hp156.1])
+      (by rw [env_param_of_hbase hbase, hp72.1, hF.hQPK_raw.1])
+      (by rw [env_param_of_hbase hbase, hp68.1, hF.hNH_raw.1])
+    have hval : exactVal env M₀ w_1.value = some (.int ((numHeadsInL2 i ⟨_, hb_lt⟩) % 2 ^ 32)) := by
+      rw [exactVal, readExp_self_of_noMath (by decide)]
+      dsimp only [w_1, numHeadsInL2]
+      convert hval_eval using 3
+      cases i.packgqa <;> simp
+    dsimp only [memSpec, MemSpec.of, prepare_varlen_num_blocks_kernel_spec] at hlay
+    cases hlay
+    simp only [w_1, List.getElem?_cons_succ, List.getElem?_cons_zero] at hview
+    cases hview
+    simp only [w_1, ViewElem.indicesAt, List.mapM, List.mapM.loop, evalInt, ht7, Option.bind_some,
+      Option.pure_def, List.reverse_cons, List.reverse_nil, List.nil_append] at hidx
+    cases hidx
+    refine ⟨.int ((numHeadsInL2 i ⟨_, hb_lt⟩) % 2 ^ 32), hval, ?_⟩
+    intro k hk e he
+    rcases e with ⟨eb, ⟨⟩⟩
+    have hk0 : k = 0 := by simp only [w_1] at hk; omega
+    subst hk0
+    rw [bumpLast_zero] at he
+    dsimp (config := { instances := true }) only [Spec.TensorLayout.withAllocation,
+      Spec.TensorLayout.of, Spec.TensorLayout.withBuffer, Spec.HasShape.shape_dim,
+      Spec.HasShape.shape_scalar, Shape.Index.toInts] at he
+    simp only [List.cons.injEq, and_true] at he
+    have he_eq : eb = ⟨cid.x * 992 + (t / 32) * 31 + t % 32, hb_lt⟩ := Fin.ext (by exact_mod_cast he)
+    subst he_eq
+    refine ⟨.int ((numHeadsInL2 i ⟨_, hb_lt⟩) % 2 ^ 32), rfl, ?_⟩
+    intro f_layout hfl p target heval
+    cases hfl
+    have htarget : target = .int .w32 true := by
+      dsimp (config := { instances := true }) only [MemSpec.of, memSpec,
+        prepare_varlen_num_blocks_kernel_spec, Spec.TensorLayout.withAllocation,
+        Spec.TensorLayout.of, Spec.TensorLayout.withBuffer, Spec.HasShape.shape_dim,
+        Spec.HasShape.shape_scalar, Spec.Shape.getElem_eq_at, GetElem.getElem, Spec.Shape.at,
+        Spec.Lowering.tensor_nil] at heval
+      simp only [cast_eq] at heval
+      refine target_of_ptr_add_int (ty := .int .w32 true) (fun v hv => ?_) heval
+      lowered_simp [↓reduceSrcVarFast, ↓reduceBindingIsSome, srcVarFromOpt, params, hp144.2.1] at hv
+      exact ⟨paramInt L 144 .w64, hv.symm⟩
+    subst htarget
+    have hl2_bounds : 0 ≤ numHeadsInL2 i ⟨_, hb_lt⟩ ∧ numHeadsInL2 i ⟨_, hb_lt⟩ < 2 ^ 31 := by
+      dsimp only [numHeadsInL2]
+      have hnh := hF.hNH_raw.2
+      have hqpk := hF.specPre.2.2.2.1
+      have hnh0 := hF.specPre.2.2.1
+      split_ifs <;> omega
+    rw [decodeVal_s32_mod_of_nonneg hl2_bounds.1 hl2_bounds.2]
+    suffices hrhs : (srcValue _ : Option (SrcValue 𝕜)) =
+        some (.int (numHeadsInL2 i ⟨cid.x * 992 + (t / 32) * 31 + t % 32, hb_lt⟩)) by
+      rw [hrhs]; rfl
+    dsimp (config := { instances := true }) only [MemSpec.of, memSpec,
+      prepare_varlen_num_blocks_kernel_spec, Spec.TensorLayout.withAllocation,
+      Spec.TensorLayout.of, Spec.TensorLayout.withBuffer, Spec.HasShape.shape_dim,
+      Spec.HasShape.shape_scalar, Spec.Shape.getElem_eq_at, GetElem.getElem, Spec.Shape.at,
+      HasEntries.entriesOf, Option.entries]
+    rw [hl2opt]
+    simp only [cast_eq, id_eq, Option.map_some, atPosition, hF.hSort, Bool.false_eq_true, ↓reduceIte]
+    exact srcValue_opt_int_some _
+
+/-! ## 5. Top-Level Decoupled Functional Correctness Theorem -/
+
+/-- End-to-end decoupled `ProofCore`-only Functional Correctness for
+`FA-3/prepare_varlen_num_blocks_kernel` (`sm90`, `a95185ec75`, `NumWarps=4, Sort=false`). -/
+theorem final_values {𝕜 : Type} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
+    [FloorRing 𝕜] [Spec.Transcendental 𝕜] :
+    summary.AllFinalValuesWithCuts (𝕜 := 𝕜) memSpec (fun _ _ _ => True) CutOk := by
+  intro j hj
+  simp only [summary, List.length_cons, List.length_nil] at hj
+  match j with
+  | 0 => exact write_0_exact
+  | 1 => exact write_1_exact
+  | 2 => exact write_2_exact
+  | 3 => exact write_3_exact
+  | j + 4 => omega
+
+#print axioms cutOk_satisfiable
+#print axioms final_values
+
+end FA_3.prepare_varlen_num_blocks_kernel.a95185ec75.Functional

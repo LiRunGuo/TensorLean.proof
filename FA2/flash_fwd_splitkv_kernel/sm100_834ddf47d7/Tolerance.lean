@@ -1,0 +1,5 @@
+import FA2.flash_fwd_splitkv_kernel.sm100_834ddf47d7.Internal.Numerics.WriteFits
+
+namespace FA2.flash_fwd_splitkv_kernel.sm100_834ddf47d7.Tolerance
+abbrev main := @FA_2.flash_fwd_splitkv_kernel.sm100_834ddf47d7.Numerics.write_fits
+end FA2.flash_fwd_splitkv_kernel.sm100_834ddf47d7.Tolerance
